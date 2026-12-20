@@ -2724,8 +2724,7 @@ function approvalVendorKo(inv) {
 function approvalMemoKo(memo) {
   var m = String(memo || '').trim();
   if (!m) return '';
-  if (hasThai(m)) return thKoTranslate(m);
-  return m;
+  return hasThai(m) ? thKoTranslate(m) : '';
 }
 function dmY(ymd, sep) {
   var p = String(ymd || '').split('-');
