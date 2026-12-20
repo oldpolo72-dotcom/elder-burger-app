@@ -1,6 +1,6 @@
 {
-  "name": "엘더버거 올인원",
-  "short_name": "엘더버거",
+  "name": "Elder Burger",
+  "short_name": "Elder Burger",
   "description": "엘더버거 통로 매장 관리 — 직원 로그인·출퇴근/휴식 · 영수증 OCR·미결제/거래처 폴더 · 단가 변동 추적 · 매출 리포트",
   "lang": "ko",
   "id": "./",
