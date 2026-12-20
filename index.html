@@ -2520,7 +2520,7 @@ function selectableInvoicesInList() {
   unpaid.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.row - a.row); });
   paid.sort(function (a, b) { return String(b.paidDate || b.date).localeCompare(String(a.paidDate || a.date)) || (b.row - a.row); });
   var rows = unpaid.filter(invSelectable);
-  if (!uploadOnly) paid.slice(0, 8).forEach(function (x) { if (invSelectable(x)) rows.push(x); });
+  if (!uploadOnly) paid.forEach(function (x, idx) { if ((idx < 8 || x.review === '확인필요') && invSelectable(x)) rows.push(x); });
   return rows;
 }
 function pruneInvoiceSelection() {
@@ -2994,7 +2994,8 @@ function renderInvoices() {
     html += unpaid.map(function (inv) { return invoiceRowHtml(inv, false); }).join('');
     if (paid.length && !uploadOnly) {
       html += '<div class="inv-section-label">' + esc(t('paidSection')) + ' (' + paid.length + ')</div>';
-      html += paid.slice(0, 8).map(function (inv) { return invoiceRowHtml(inv, true); }).join('');
+      var paidShown = paid.filter(function (x, idx) { return idx < 8 || x.review === '확인필요'; });
+      html += paidShown.map(function (inv) { return invoiceRowHtml(inv, true); }).join('');
     }
   }
   $('invList').innerHTML = html;
