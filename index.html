@@ -750,7 +750,7 @@ body:not(.demo) .demo-only{display:none !important}
   body.exec-report-open{background:#fff !important}
   body.exec-report-open > #app{display:block !important; position:static !important; max-width:none !important; width:auto !important; min-height:0 !important; margin:0 !important; background:#fff !important; box-shadow:none !important}
   body.exec-report-open > #app > *{display:none !important}
-  body.exec-report-open > #app > #execReportOverlay{display:block !important; position:static !important; inset:auto !important; background:#fff !important; padding:0 !important; overflow:visible !important; box-shadow:none !important; z-index:auto !important}
+  body.exec-report-open > #app > #execReportSheet{display:block !important; position:static !important; inset:auto !important; background:#fff !important; padding:0 !important; overflow:visible !important; box-shadow:none !important; z-index:auto !important}
   body.exec-report-open .exec-shell{max-width:none !important; margin:0 !important}
   body.exec-report-open .exec-toolbar{display:none !important}
   body.exec-report-open .exec-doc{display:block !important; page:exec-report-a4; width:auto !important; max-width:none !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; font-size:9.8px; line-height:1.36; print-color-adjust:exact; -webkit-print-color-adjust:exact}
@@ -1295,7 +1295,7 @@ body:not(.demo) .demo-only{display:none !important}
   </div>
 
   <!-- ================= v7.4: 월간 마감 경영 보고서 (A4 1페이지 인쇄) ================= -->
-  <div class="exec-overlay" id="execReportOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="execDocTitle">
+  <div class="exec-overlay" id="execReportSheet" hidden role="dialog" aria-modal="true" aria-labelledby="execDocTitle">
     <div class="exec-shell">
       <div class="exec-toolbar" id="execToolbar">
         <div class="exec-langseg" id="execLangSeg" role="group" aria-label="Language">
@@ -1991,7 +1991,7 @@ function showLogin() {
   state.report.priceTrends = []; state.report.priceLoaded = false;
   state.report.exec = { open: false, lang: '' };
   document.body.classList.remove('exec-report-open');
-  if ($('execReportOverlay')) $('execReportOverlay').hidden = true;
+  if ($('execReportSheet')) $('execReportSheet').hidden = true;
   state.summary = null;
   state.notices = { loaded: false, loading: false, list: [], open: false, filter: 'ALL' };
   state.staff.loaded = false; state.staff.data = null; state.staff.loading = false;
@@ -3698,7 +3698,7 @@ function buildExecReportHtml(lang, D, m) {
 }
 function renderExecReport() {
   var ex = state.report.exec || (state.report.exec = { open: false, lang: '' });
-  var ov = $('execReportOverlay');
+  var ov = $('execReportSheet');
   if (!ov) return;
   if (!ex.open) {
     ov.hidden = true;
@@ -3727,12 +3727,12 @@ function openExecReport() {
   state.report.exec = { open: true, lang: (state.lang === 'th' ? 'th' : 'ko') };
   if (!(state.invoice.list || []).length && state.auth.token) loadInvoices();
   renderExecReport();
-  var ov = $('execReportOverlay');
+  var ov = $('execReportSheet');
   if (ov) ov.scrollTop = 0;
 }
 function closeExecReport() {
   state.report.exec = { open: false, lang: '' };
-  var ov = $('execReportOverlay');
+  var ov = $('execReportSheet');
   if (ov) ov.hidden = true;
   document.body.classList.remove('exec-report-open');
 }
@@ -4370,7 +4370,7 @@ function bindEvents() {
   $('execReportOpenBtn').addEventListener('click', openExecReport);
   $('execCloseBtn').addEventListener('click', closeExecReport);
   $('execPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
-  $('execReportOverlay').addEventListener('click', function (ev) { if (ev.target === this) closeExecReport(); });
+  $('execReportSheet').addEventListener('click', function (ev) { if (ev.target === this) closeExecReport(); });
   $('execLangSeg').addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('button[data-exlang]') : null;
     if (!b) return;
