@@ -510,6 +510,105 @@ main{
 .inv-owner{font-size:9px; color:var(--muted); margin-top:2px}
 body.demo .live-only{display:none !important}
 body:not(.demo) .demo-only{display:none !important}
+
+/* ---------- v7: 직원관리 · 공지·매뉴얼 · 급여명세서 ---------- */
+.bottom-nav.nav-4{grid-template-columns:repeat(4,1fr); gap:4px}
+.bottom-nav.nav-4 .nav-btn{font-size:9.5px}
+.sheet.tall{max-height:90vh; overflow-y:auto; -webkit-overflow-scrolling:touch}
+.text-area{width:100%; min-height:80px; border-radius:13px; border:1.5px solid var(--line); background:var(--cream); padding:10px 12px; font-size:13px; font-weight:500; outline:none; color:var(--ink); resize:vertical; line-height:1.5; font-family:inherit}
+.text-area:focus{border-color:var(--denim); background:#fff}
+.sel-input{width:100%; height:44px; border-radius:13px; border:1.5px solid var(--line); background:var(--cream); padding:0 10px; font-size:12.5px; font-weight:600; outline:none; color:var(--ink)}
+.sel-input:focus{border-color:var(--denim); background:#fff}
+.field-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.toggle-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 2px; border-bottom:1px solid var(--line)}
+.toggle-row:last-child{border-bottom:0}
+.toggle-label{font-size:12px; font-weight:600}
+.toggle-btn{min-width:52px; height:30px; border-radius:999px; background:var(--sand); color:var(--muted); font-size:11px; font-weight:800}
+.toggle-btn.on{background:var(--denim); color:#fff}
+.staff-card{padding:12px 13px}
+.staff-top{display:flex; align-items:center; gap:9px}
+.staff-avatar{width:34px; height:34px; border-radius:50%; background:var(--bun-soft); color:var(--bun); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; flex-shrink:0}
+.staff-name{font-size:13px; font-weight:700; line-height:1.25}
+.staff-sub{font-size:10px; color:var(--muted); margin-top:1px}
+.staff-role{margin-left:auto; padding:3px 8px; border-radius:999px; background:var(--sand); color:var(--muted); font-size:9.5px; font-weight:700; white-space:nowrap}
+.staff-role.owner{background:#F6D06B; color:#4A2A10}
+.staff-chips{display:flex; flex-wrap:wrap; gap:4px; margin-top:8px}
+.chip{padding:2px 7px; border-radius:999px; font-size:9px; font-weight:700; background:var(--sand); color:var(--muted); white-space:nowrap}
+.chip.on{background:#E3ECF4; color:var(--denim)}
+.chip.off{background:var(--cream); color:var(--muted); opacity:.65}
+.chip.warn{background:var(--warn-bg); color:var(--warn)}
+.chip.ok{background:var(--green-bg); color:var(--green)}
+.staff-meta-row{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:7px; font-size:10px; color:var(--muted); font-weight:600; line-height:1.4}
+.staff-actions{display:flex; gap:6px; margin-top:10px}
+.mini-btn{flex:1; min-width:70px; height:34px; border-radius:10px; background:var(--sand); color:var(--denim); font-size:11px; font-weight:700; white-space:nowrap; padding:0 8px}
+.mini-btn.primary{background:var(--denim); color:#fff}
+.mini-btn.danger{background:var(--red-bg); color:var(--red)}
+.mini-btn:disabled{opacity:.5}
+.admin-sec-card{padding:4px 14px}
+.admin-row{display:flex; align-items:flex-start; gap:8px; padding:10px 0; border-bottom:1px solid var(--line)}
+.admin-row:last-child{border-bottom:0}
+.admin-row-main{flex:1; min-width:0}
+.admin-row-title{font-size:12px; font-weight:700; line-height:1.35; word-break:break-word}
+.admin-row-sub{font-size:9.5px; color:var(--muted); margin-top:2px; line-height:1.45; white-space:pre-wrap; word-break:break-word}
+.admin-row-actions{display:flex; gap:4px; flex-shrink:0}
+.icon-btn{min-width:30px; height:30px; padding:0 7px; border-radius:9px; background:var(--sand); display:flex; align-items:center; justify-content:center; color:var(--denim); font-size:10px; font-weight:700}
+.icon-btn.danger{background:var(--red-bg); color:var(--red)}
+.icon-btn.on{background:var(--denim); color:#fff}
+.filter-row{display:flex; gap:5px; flex-wrap:wrap; margin:8px 0 10px}
+.filter-chip{padding:5px 10px; border-radius:999px; background:var(--sand); color:var(--muted); font-size:10.5px; font-weight:700}
+.filter-chip.active{background:var(--denim); color:#fff}
+.notice-card{padding:0 14px}
+.notice-head{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:12px 1px; cursor:pointer}
+.notice-head-l{display:flex; align-items:center; gap:9px; min-width:0}
+.notice-ico{width:30px; height:30px; border-radius:10px; background:#E3ECF4; color:var(--denim); display:flex; align-items:center; justify-content:center; flex-shrink:0}
+.notice-title{font-size:12.5px; font-weight:700}
+.notice-count{font-size:10px; color:var(--muted); font-weight:600; margin-top:1px}
+.notice-body-wrap{padding-bottom:12px}
+.notice-item{padding:10px 0; border-top:1px solid var(--line)}
+.notice-item-top{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.notice-item-title{font-size:12px; font-weight:700; line-height:1.35; flex:1; min-width:0}
+.notice-item-meta{font-size:9.5px; color:var(--muted); margin-top:3px}
+.notice-item-text{font-size:11.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; margin-top:6px; color:var(--ink)}
+.notice-link{display:inline-block; margin-top:6px; font-size:10.5px; font-weight:700; color:var(--denim); text-decoration:none}
+.pay-select-row{display:grid; grid-template-columns:1.2fr 1fr; gap:8px; margin-bottom:10px}
+/* payslip overlay (direct child of body, outside #app) */
+.ps-overlay{position:fixed; inset:0; z-index:95; background:rgba(29,27,25,.55); overflow-y:auto; padding:18px 12px 44px; display:flex; flex-direction:column; align-items:center}
+.ps-overlay[hidden]{display:none}
+.ps-toolbar{display:flex; gap:8px; width:100%; max-width:720px; margin-bottom:10px}
+.ps-toolbar button{flex:1; height:42px; border-radius:12px; font-size:12.5px; font-weight:700; background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ps-toolbar button.primary{background:var(--denim); color:#fff}
+.ps-doc{width:100%; max-width:720px; background:#fff; border-radius:14px; padding:26px 24px; color:#1D1B19; font-size:12px; line-height:1.5; box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.ps-head{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; border-bottom:2px solid #1D1B19; padding-bottom:10px; margin-bottom:12px}
+.ps-company{font-size:17px; font-weight:800; letter-spacing:.01em}
+.ps-doc-title{font-size:14px; font-weight:800; margin-top:2px}
+.ps-meta{font-size:10.5px; color:#555; text-align:right; line-height:1.6}
+.ps-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px 16px; margin-bottom:12px}
+.ps-kv{display:flex; justify-content:space-between; gap:8px; border-bottom:1px dotted #bbb; padding:4px 0; font-size:11.5px}
+.ps-kv .k{color:#555; white-space:nowrap}
+.ps-kv b{font-weight:700; text-align:right}
+.ps-sec-title{font-size:12px; font-weight:800; margin:14px 0 4px; padding-top:8px; border-top:1px solid #ddd}
+.ps-tbl{width:100%; border-collapse:collapse; margin-top:8px; font-size:10.5px}
+.ps-tbl th,.ps-tbl td{border:1px solid #ccc; padding:4px 6px; text-align:right}
+.ps-tbl th{background:#F2F0EB; font-weight:700}
+.ps-tbl th:first-child,.ps-tbl td:first-child{text-align:left}
+.ps-tbl tr.total td{font-weight:800; background:#F7F9FC}
+.ps-total{display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; padding:12px 14px; border-radius:10px; background:#F3F6FA; border:1.5px solid #2F4F6F}
+.ps-total .k{font-size:12.5px; font-weight:700}
+.ps-total .v{font-size:20px; font-weight:800}
+.ps-total .krw{font-size:10.5px; color:#555; text-align:right; line-height:1.5}
+.ps-note{font-size:9.5px; color:#666; margin-top:12px; line-height:1.55}
+.ps-dates{font-size:10.5px; color:#333; margin-top:4px; line-height:1.6}
+@media print{
+  @page{size:A4; margin:12mm}
+  body{background:#fff !important}
+  body > #app{display:none !important}
+  body > .ps-overlay{position:static !important; display:block !important; background:#fff !important; padding:0 !important; overflow:visible !important}
+  .ps-overlay[hidden]{display:none !important}
+  .ps-toolbar{display:none !important}
+  .ps-doc{max-width:none !important; width:auto !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important}
+  .toast{display:none !important}
+  .ps-tbl tr,.ps-total{page-break-inside:avoid}
+}
 </style>
 </head>
 <body class="logged-out">
@@ -645,6 +744,22 @@ body:not(.demo) .demo-only{display:none !important}
 
     <!-- ================= ATTENDANCE ================= -->
     <section class="tab-panel" id="tab-attendance">
+      <div class="card notice-card" id="noticeCard">
+        <div class="notice-head" id="noticeToggle" role="button" tabindex="0" aria-expanded="false">
+          <div class="notice-head-l">
+            <span class="notice-ico"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16l-3-2-2.5 2L11 18l-2.5 2L6 18l-1-1z"/><path d="M9 8.5h6M9 12h6"/></svg></span>
+            <div>
+              <div class="notice-title" data-i18n="noticeCardTitle">공지·매뉴얼</div>
+              <div class="notice-count" id="noticeCount">—</div>
+            </div>
+          </div>
+          <span class="chip" id="noticeToggleChip">—</span>
+        </div>
+        <div class="notice-body-wrap" id="noticeBodyWrap" hidden>
+          <div class="filter-row" id="noticeFilter"></div>
+          <div id="noticeList"></div>
+        </div>
+      </div>
       <div class="card att-me-card">
         <div class="att-me-top">
           <span class="att-me-label" data-i18n="attMeLabel">내 출퇴근</span>
@@ -795,12 +910,35 @@ body:not(.demo) .demo-only{display:none !important}
 
       <div class="rep-foot" id="repFoot">—</div>
     </section>
+
+    <!-- ================= STAFF ADMIN (owner only) ================= -->
+    <section class="tab-panel" id="tab-staff">
+      <div class="sec-title"><span data-i18n="staffTitle">직원 관리</span><span class="sec-date" id="staffCount">—</span></div>
+      <div class="card admin-sec-card" id="staffPayslipCard" style="padding:13px 14px">
+        <div class="panel-head" style="margin-bottom:8px">
+          <span class="panel-title" data-i18n="payCardTitle">급여명세서</span>
+          <span class="panel-sub" data-i18n="payCardSub">일할 SC 3% · 대체휴무 포함</span>
+        </div>
+        <div class="pay-select-row">
+          <select id="payslipStaff" class="sel-input" aria-label="staff"></select>
+          <select id="payslipMonth" class="sel-input" aria-label="month"></select>
+        </div>
+        <button type="button" class="btn-primary" id="payslipOpenBtn" style="height:44px; margin-top:0"><span data-i18n="payViewBtn">급여명세서 보기</span></button>
+      </div>
+      <div class="sec-title"><span data-i18n="staffListTitle">직원 목록</span><button type="button" class="mini-btn primary" id="staffAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="staffAdd">직원 추가</button></div>
+      <div id="staffList"></div>
+      <div class="sec-title"><span data-i18n="staffNoticeAdminTitle">공지·매뉴얼 관리</span><button type="button" class="mini-btn primary" id="noticeAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="noticeAdd">새 공지/매뉴얼</button></div>
+      <div class="card admin-sec-card" id="adminNoticeList"></div>
+      <div class="sec-title"><span data-i18n="staffHolidayTitle">지정 공휴일</span><button type="button" class="mini-btn primary" id="holidayAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="holidayAdd">공휴일 추가</button></div>
+      <div class="card admin-sec-card" id="adminHolidayList"></div>
+    </section>
   </main>
 
   <nav class="bottom-nav" id="bottomNav" role="tablist">
     <button type="button" class="nav-btn active" data-tab="invoice"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span data-i18n="navInvoice">인보이스</span></button>
     <button type="button" class="nav-btn" data-tab="attendance"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span data-i18n="navAttendance">출퇴근</span></button>
     <button type="button" class="nav-btn" id="navReportBtn" data-tab="report"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 20v-6M12 20V6M17 20v-9"/></svg></span><span data-i18n="navReport">리포트</span></button>
+    <button type="button" class="nav-btn" id="navStaffBtn" data-tab="staff" style="display:none"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M16 5.4a3 3 0 0 1 0 5.2"/><path d="M17.5 14.2a4.5 4.5 0 0 1 3 4.3"/></svg></span><span data-i18n="navStaff">직원관리</span></button>
   </nav>
 
   <!-- ================= PAY SHEET ================= -->
@@ -867,7 +1005,106 @@ body:not(.demo) .demo-only{display:none !important}
     <div class="vd-sheet-list" id="vendorSheetList"></div>
   </div>
 
+  <!-- ================= STAFF FORM SHEET ================= -->
+  <div class="sheet-backdrop" id="staffBackdrop" hidden></div>
+  <div class="sheet tall" id="staffSheet" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><span id="staffSheetTitle" data-i18n="staffFormTitle">직원 정보</span></div>
+    <div style="margin-top:10px">
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="fieldId">직원 ID</div><input id="sfId" class="text-input" type="text" autocapitalize="characters" spellcheck="false" data-i18n-ph="fieldIdPh" placeholder="자동 (예: E10)"></div>
+        <div class="field"><div class="field-label" data-i18n="fieldLogin">로그인ID</div><input id="sfLogin" class="text-input" type="text" autocapitalize="none" spellcheck="false"></div>
+      </div>
+      <div class="field"><div class="field-label" data-i18n="fieldName">이름</div><input id="sfName" class="text-input" type="text"></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="fieldJob">직군</div><input id="sfJob" class="text-input" type="text"></div>
+        <div class="field"><div class="field-label" data-i18n="fieldNat">국적</div><input id="sfNat" class="text-input" type="text"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="fieldShift">시프트</div><input id="sfShift" class="text-input" type="text"></div>
+        <div class="field"><div class="field-label" data-i18n="fieldRole">역할</div><select id="sfRole" class="sel-input"><option value="staff">staff</option><option value="owner">owner</option></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="fieldBase">기본급 (THB)</div><input id="sfBase" class="text-input" type="number" inputmode="decimal" min="0" step="100"></div>
+        <div class="field"><div class="field-label" data-i18n="fieldCompUsed">대체휴무 사용일</div><input id="sfComp" class="text-input" type="number" inputmode="numeric" min="0" step="1"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="fieldJoin">입사일</div><input id="sfJoin" class="text-input" type="date"></div>
+        <div class="field"><div class="field-label" data-i18n="fieldContract">계약만료일</div><input id="sfContract" class="text-input" type="date"></div>
+      </div>
+      <div class="field"><div class="field-label" data-i18n="fieldVisa">비자/WP만료일</div><input id="sfVisa" class="text-input" type="date"></div>
+      <div class="field"><div class="field-label" data-i18n="fieldMemo">비고</div><input id="sfMemo" class="text-input" type="text"></div>
+      <div class="field">
+        <div class="field-label" data-i18n="fieldPerms">앱 권한</div>
+        <div id="sfPerms">
+          <div class="toggle-row"><span class="toggle-label" data-i18n="perm_attendance">출퇴근</span><button type="button" class="toggle-btn" data-perm="attendance">N</button></div>
+          <div class="toggle-row"><span class="toggle-label" data-i18n="perm_invoiceUpload">인보이스 등록</span><button type="button" class="toggle-btn" data-perm="invoiceUpload">N</button></div>
+          <div class="toggle-row"><span class="toggle-label" data-i18n="perm_invoicePay">결제 처리</span><button type="button" class="toggle-btn" data-perm="invoicePay">N</button></div>
+          <div class="toggle-row"><span class="toggle-label" data-i18n="perm_report">매출 리포트</span><button type="button" class="toggle-btn" data-perm="report">N</button></div>
+        </div>
+      </div>
+      <div class="toggle-row" style="margin-bottom:12px"><span class="toggle-label" data-i18n="fieldSc">SC 3% 대상</span><button type="button" class="toggle-btn" id="sfSc">Y</button></div>
+      <div class="form-error" id="staffError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="staffCancel" data-i18n="cancel">취소</button>
+        <button type="button" class="btn-primary" id="staffSave"><span id="staffSaveText" data-i18n="save">저장</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= HOLIDAY FORM SHEET ================= -->
+  <div class="sheet-backdrop" id="holidayBackdrop" hidden></div>
+  <div class="sheet" id="holidaySheet" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><span id="holidaySheetTitle" data-i18n="holidayFormTitle">지정 공휴일</span></div>
+    <div style="margin-top:10px">
+      <div class="field"><div class="field-label" data-i18n="holidayDate">날짜</div><input id="hfDate" class="text-input" type="date"></div>
+      <div class="field"><div class="field-label" data-i18n="holidayNameKo">명칭 (한국어)</div><input id="hfNameKo" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="holidayNameTh">명칭 (태국어)</div><input id="hfNameTh" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="holidayNameEn">명칭 (영어)</div><input id="hfNameEn" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="holidayNote">비고</div><input id="hfNote" class="text-input" type="text"></div>
+      <div class="form-error" id="holidayError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="holidayCancel" data-i18n="cancel">취소</button>
+        <button type="button" class="btn-primary" id="holidaySave"><span id="holidaySaveText" data-i18n="save">저장</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NOTICE FORM SHEET ================= -->
+  <div class="sheet-backdrop" id="noticeBackdrop" hidden></div>
+  <div class="sheet tall" id="noticeSheet" hidden>
+    <div class="sheet-grip"></div>
+    <div class="sheet-title"><span id="noticeSheetTitle" data-i18n="noticeFormTitle">공지·매뉴얼</span></div>
+    <div style="margin-top:10px">
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="noticeTypeLabel">유형</div><select id="nfType" class="sel-input"><option value="NOTICE">NOTICE</option><option value="MANUAL">MANUAL</option></select></div>
+        <div class="field"><div class="field-label" data-i18n="noticeCategory">카테고리</div><input id="nfCategory" class="text-input" type="text"></div>
+      </div>
+      <div class="toggle-row" style="margin-bottom:10px"><span class="toggle-label" data-i18n="noticePinned">고정 (상단 표시)</span><button type="button" class="toggle-btn" id="nfPinned">N</button></div>
+      <div class="field"><div class="field-label" data-i18n="noticeTitleKo">제목 (한국어)</div><input id="nfTitleKo" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="noticeTitleTh">제목 (태국어)</div><input id="nfTitleTh" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="noticeBodyKo">본문 (한국어)</div><textarea id="nfBodyKo" class="text-area"></textarea></div>
+      <div class="field"><div class="field-label" data-i18n="noticeBodyTh">본문 (태국어)</div><textarea id="nfBodyTh" class="text-area"></textarea></div>
+      <div class="field"><div class="field-label" data-i18n="noticeLink">첨부링크 (URL)</div><input id="nfLink" class="text-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://"></div>
+      <div class="form-error" id="noticeError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="noticeCancel" data-i18n="cancel">취소</button>
+        <button type="button" class="btn-primary" id="noticeSave"><span id="noticeSaveText" data-i18n="save">저장</span></button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
+</div>
+
+<!-- ================= PAYSLIP OVERLAY (outside #app — print only) ================= -->
+<div class="ps-overlay" id="payslipOverlay" hidden>
+  <div class="ps-toolbar">
+    <button type="button" id="psCloseBtn" data-i18n="payClose">닫기</button>
+    <button type="button" id="psPrintBtn" class="primary" data-i18n="payPrint">인쇄 / PDF 저장</button>
+  </div>
+  <div class="ps-doc" id="psDoc"></div>
 </div>
 
 <script>
@@ -952,7 +1189,16 @@ var Bridge = {
   markInvoicePaid: function (token, rowOrInv, payMethod, paidDate) { return gsRun('markInvoicePaid', token, rowOrInv, payMethod, paidDate); },
   getInvoices: function (token) { return gsRun('getInvoices', token); },
   getPriceTrends: function (token) { return gsRun('getPriceTrends', token); },
-  getSummary: function (token) { return gsRun('getDashboardSummary', token); }
+  getSummary: function (token) { return gsRun('getDashboardSummary', token); },
+  getStaffAdminData: function (token) { return gsRun('getStaffAdminData', token); },
+  saveStaffMember: function (token, payload) { return gsRun('saveStaffMember', token, payload); },
+  resetStaffPin: function (token, id) { return gsRun('resetStaffPin', token, id); },
+  getPayslip: function (token, staffId, month) { return gsRun('getPayslip', token, staffId, month); },
+  getNotices: function (token) { return gsRun('getNotices', token); },
+  saveHoliday: function (token, payload) { return gsRun('saveHoliday', token, payload); },
+  deleteHoliday: function (token, key) { return gsRun('deleteHoliday', token, key); },
+  saveNotice: function (token, payload) { return gsRun('saveNotice', token, payload); },
+  deleteNotice: function (token, key) { return gsRun('deleteNotice', token, key); }
 };
 
 /* Service worker 등록 — 오프라인 셸 캐시(sw.js). 실패해도 앱 동작에는 영향 없음 */
@@ -977,7 +1223,7 @@ var APP = { VERSION: 'v2' };
 var I18N = {
   ko: {
     appTitle: 'Elder Burger', modeDemo: '데모', modeLive: 'LIVE',
-    navInvoice: '인보이스', navAttendance: '출퇴근', navReport: '리포트',
+    navInvoice: '인보이스', navAttendance: '출퇴근', navReport: '리포트', navStaff: '직원관리',
     /* login */
     loginTitle: '직원 로그인', loginSub: '본인 아이디와 PIN으로 로그인하세요',
     loginIdLabel: '직원 ID', loginIdPh: '로그인 ID', loginPinLabel: 'PIN (4자리)', loginBtn: '로그인', loginBtnLoading: '로그인 중…',
@@ -1050,11 +1296,56 @@ var I18N = {
     subMonth: '월 목표 ฿{goal}의 {pct} · 잔여 ฿{rem}', subSource: '기준일 {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: '데모 데이터',
     footAfterPayroll: '인건비 차감 후 손익 ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: '기본급 ฿{basic} + SC ฿{sc} − SSO ฿{sso} = 실수령 ฿{net} · 지급대기 {n}명',
     contractD: '계약 D-{d}', visaD: '비자 D-{d}', dDayToday: 'D-DAY', expired: '만료', cardPay: '카드', cashPay: '현금',
-    pay_cash: '현금', pay_transfer: '계좌이체', pay_credit: '외상'
+    pay_cash: '현금', pay_transfer: '계좌이체', pay_credit: '외상',
+    /* v7 staff admin */
+    staffTitle: '직원 관리', staffListTitle: '직원 목록', staffCountFmt: '{n}명', staffAdd: '직원 추가',
+    staffFormTitle: '직원 정보', staffNewTitle: '신규 직원 추가', staffEditTitle: '직원 정보 수정',
+    staffSaved: '직원 정보가 저장되었습니다', staffAdded: '신규 직원이 추가되었습니다', staffSaveFail: '저장에 실패했습니다',
+    staffNoData: '불러오는 중…', staffNone: '등록된 직원이 없습니다.',
+    staffPinResetBtn: 'PIN 초기화', staffPinResetDone: '{name} 님 PIN을 0000으로 초기화했습니다', staffPinResetFail: 'PIN 초기화에 실패했습니다',
+    staffPinDefaultChip: '초기 PIN(0000)', staffPinChangedChip: 'PIN 변경됨',
+    staffCompFmt: '대체휴무 발생 {e} · 사용 {u} · 잔여 {r}',
+    staffNoPerm: '점주 전용 기능입니다.',
+    fieldId: '직원 ID', fieldIdPh: '자동 (예: E10)', fieldLogin: '로그인ID', fieldName: '이름', fieldJob: '직군',
+    fieldNat: '국적', fieldShift: '시프트', fieldRole: '역할', fieldBase: '기본급 (THB)',
+    fieldJoin: '입사일', fieldContract: '계약만료일', fieldVisa: '비자/WP만료일', fieldCompUsed: '대체휴무 사용일',
+    fieldMemo: '비고', fieldPerms: '앱 권한', fieldSc: 'SC 3% 대상',
+    staffErrName: '이름을 입력해 주세요.', staffErrDupId: '이미 사용 중인 직원 ID입니다.', staffErrId: '직원 ID는 영문·숫자로 입력해 주세요.',
+    save: '저장', saving: '저장 중…', close: '닫기', edit: '수정', del: '삭제', openTxt: '열기',
+    /* payslip */
+    payCardTitle: '급여명세서', payCardSub: '일할 SC 3% · 대체휴무 포함',
+    paySelectStaff: '직원 선택', paySelectMonth: '월 선택', payViewBtn: '급여명세서 보기',
+    payTitle: '급여명세서', payDocTitle: '급여명세서 · Payslip · สลิปเงินเดือน',
+    payMonth: '정산 월', payEmployee: '직원', payJob: '직군', payStaffId: '직원 ID',
+    payEarnings: '지급 내역', payBase: '기본급', payDays: '출근일수', payDayUnit: '{n}일',
+    paySc: '일할 SC 3% 합계', payTips: '팁/기타', payDeduct: '가불/공제', paySso: 'SSO (5%, 상한 750)',
+    payComp: '지정 공휴일 대체휴무', payCompEarned: '발생', payCompUsed: '사용', payCompRemain: '잔여', payCompUnit: '{n}일',
+    payCompDates: '출근한 지정 공휴일', payNet: '실수령액', payKrwFmt: '참고 원화 (1 THB = {fx} KRW)',
+    payScDetail: 'SC 3% 일자별 계산 근거', payColDate: '날짜', payColSales: '일매출(할인후)',
+    payColPool: 'SC 풀(3%)', payColStaff: '출근 인원', payColShare: '내 배분액',
+    payUnentered: '미입력', payTotal: '합계',
+    payNote: '※ 기본급·팁·공제는 시트에 입력된 값만 표시합니다. SC 3%는 일일 매출×3%를 그날 SC 대상 출근 인원수로 나눈 금액의 출근일 합계입니다. SSO는 기본급×5%(상한 750 THB)입니다.',
+    payScExcluded: 'SC 미대상 직군(마케팅 등) — 배분액 0', payGenAt: '생성 {ts}',
+    payLoading: '불러오는 중…', payFail: '급여명세서를 불러오지 못했습니다.', payPrint: '인쇄 / PDF 저장', payClose: '닫기',
+    /* notices */
+    noticeCardTitle: '공지·매뉴얼', noticeCardCount: '공지 {n} · 매뉴얼 {m}', noticeToggleOpen: '열기', noticeToggleClose: '접기',
+    noticeFilterAll: '전체', noticeEmpty: '등록된 공지·매뉴얼이 없습니다.', noticeOpenLink: '링크 열기',
+    noticePinnedTag: '고정', noticeTypeNotice: '공지', noticeTypeManual: '매뉴얼',
+    noticeAdminTitle: '공지·매뉴얼 관리', noticeAdd: '새 공지/매뉴얼', noticeFormTitle: '공지·매뉴얼',
+    noticeEditTitle: '공지·매뉴얼 수정', noticeNewTitle: '새 공지·매뉴얼',
+    noticeSaved: '저장되었습니다', noticeDeleted: '삭제되었습니다', noticeSaveFail: '저장에 실패했습니다',
+    noticeErrTitle: '제목을 입력해 주세요.', noticeTypeLabel: '유형', noticeCategory: '카테고리', noticePinned: '고정 (상단 표시)',
+    noticeTitleKo: '제목 (한국어)', noticeTitleTh: '제목 (태국어)', noticeBodyKo: '본문 (한국어)', noticeBodyTh: '본문 (태국어)',
+    noticeLink: '첨부링크 (URL)', noticeEmptyAdmin: '등록된 공지·매뉴얼이 없습니다.',
+    /* holidays */
+    staffHolidayTitle: '지정 공휴일', holidayAdd: '공휴일 추가', holidayFormTitle: '지정 공휴일',
+    holidayDate: '날짜', holidayNameKo: '명칭 (한국어)', holidayNameTh: '명칭 (태국어)', holidayNameEn: '명칭 (영어)', holidayNote: '비고',
+    holidaySaved: '공휴일이 저장되었습니다', holidayDeleted: '공휴일이 삭제되었습니다', holidaySaveFail: '공휴일 저장에 실패했습니다',
+    holidayErrDate: '날짜를 입력해 주세요.', holidayErrName: '명칭을 입력해 주세요.'
   },
   th: {
     appTitle: 'Elder Burger', modeDemo: 'เดโม', modeLive: 'LIVE',
-    navInvoice: 'บิล', navAttendance: 'ลงเวลา', navReport: 'รายงาน',
+    navInvoice: 'บิล', navAttendance: 'ลงเวลา', navReport: 'รายงาน', navStaff: 'พนักงาน',
     loginTitle: 'พนักงานเข้าสู่ระบบ', loginSub: 'เข้าสู่ระบบด้วยรหัสพนักงานและ PIN ของคุณ',
     loginIdLabel: 'รหัสพนักงาน', loginIdPh: 'ชื่อผู้ใช้', loginPinLabel: 'PIN (4 หลัก)', loginBtn: 'เข้าสู่ระบบ', loginBtnLoading: 'กำลังเข้าสู่ระบบ…',
     loginInvalid: 'รหัสพนักงานหรือ PIN ไม่ถูกต้อง', loginMissing: 'กรุณากรอกรหัสพนักงานและ PIN',
@@ -1086,14 +1377,14 @@ var I18N = {
     resFootLink: 'เปิดไฟล์ต้นฉบับใน Drive', ocrFailed: 'อ่านบิลไม่สำเร็จ', toastSaved: 'บันทึกเป็นยังไม่จ่ายแล้ว',
     segUnpaid: 'ยังไม่จ่าย·ทั้งหมด', segVendors: 'แฟ้มตามร้านค้า',
     unpaidTitle: 'ถังรายการยังไม่จ่าย', unpaidSubFmt: 'ยังไม่จ่าย {n} รายการ · ฿{amt} / ทั้งหมด {total} รายการ',
-    wait: 'ยังไม่จ่าย', paid: 'ชำระแล้ว', credit: 'เครดิต',
+    wait: 'ค้างชำระ', paid: 'ชำระแล้ว', credit: 'เครดิต',
     payBtn: 'ชำระเงิน', onlyManagerPay: 'ชำระได้เฉพาะพนักงานที่มีสิทธิ์ชำระเงิน', paySheetTitle: 'ยืนยันการชำระเงิน',
     payMethodLabel2: 'เลือกช่องทางชำระ', paidDateLabel: 'วันที่ชำระ', payConfirm: 'ยืนยันชำระ', payLoading: 'กำลังบันทึก…', cancel: 'ยกเลิก',
     payDone: 'ชำระแล้ว — ย้ายเข้าแฟ้ม {vendor}', payFail: 'ชำระเงินไม่สำเร็จ', alreadyPaid: 'บิลนี้ชำระแล้ว',
     vendorsTitle: 'แฟ้มตามร้านค้า', vendorsSubFmt: 'ชำระแล้ว {n} รายการ · ฿{amt} · {f} แฟ้ม',
     folderItems: '{n} รายการ', folderEmpty: 'ยังไม่มีบิลที่ชำระแล้ว', noInvoices: 'ยังไม่มีบิลในระบบ',
     vdClose: 'ปิด', vdEmpty: 'ไม่มีรายละเอียด', vdStatus: 'สถานะชำระ', vdMethod: 'ช่องทางชำระ', vdCategory: 'หมวดหมู่', vdPaid: 'วันที่ชำระ', vdNote: 'หมายเหตุ', vdStorage: 'ที่เก็บ',
-    paidSection: 'ชำระแล้วล่าสุด', dupBadge: 'อาจซ้ำ', reviewBadge: 'ตรวจสอบ', noVendorPaid: 'ไม่มีรายการชำระแล้วให้เปิดดู',
+    paidSection: 'ชำระแล้วล่าสุด', dupBadge: 'อาจซ้ำ', reviewBadge: 'ต้องตรวจสอบ', noVendorPaid: 'ไม่มีรายการชำระแล้วให้เปิดดู',
     priceAlertTitle: 'เตือนราคาเปลี่ยนแปลง', sev_SURGE: 'พุ่งสูง', sev_DROP: 'ดิ่งลง', sev_UP: '▲ ขึ้นเล็กน้อย', sev_DOWN: '▼ ลงเล็กน้อย', sev_FLAT: '-',
     priceTitle: 'ราคาวัตถุดิบเปลี่ยนแปลง', period1m: 'เดือน', period3m: 'ไตรมาส', period6m: 'ครึ่งปี', period1y: '1 ปี',
     avgLabel1m: 'เฉลี่ย 1 เดือน', avgLabel3m: 'เฉลี่ย 3 เดือน', avgLabel6m: 'เฉลี่ย 6 เดือน', avgLabel1y: 'เฉลี่ย 1 ปี',
@@ -1121,9 +1412,134 @@ var I18N = {
     subMonth: 'เป้าเดือน ฿{goal} ทำได้ {pct} · เหลืออีก ฿{rem}', subSource: 'ข้อมูล ณ {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: 'ข้อมูลเดโม',
     footAfterPayroll: 'กำไรหลังหักค่าแรง ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: 'เงินเดือน ฿{basic} + SC ฿{sc} − SSO ฿{sso} = สุทธิ ฿{net} · รอจ่าย {n} คน',
     contractD: 'สัญญา D-{d}', visaD: 'วีซ่า D-{d}', dDayToday: 'D-DAY', expired: 'หมดอายุ', cardPay: 'บัตร', cashPay: 'เงินสด',
-    pay_cash: 'เงินสด', pay_transfer: 'โอน'
+    pay_cash: 'เงินสด', pay_transfer: 'โอน',
+    /* v7 staff admin */
+    staffTitle: 'จัดการพนักงาน', staffListTitle: 'รายชื่อพนักงาน', staffCountFmt: '{n} คน', staffAdd: 'เพิ่มพนักงาน',
+    staffFormTitle: 'ข้อมูลพนักงาน', staffNewTitle: 'เพิ่มพนักงานใหม่', staffEditTitle: 'แก้ไขข้อมูลพนักงาน',
+    staffSaved: 'บันทึกข้อมูลพนักงานแล้ว', staffAdded: 'เพิ่มพนักงานใหม่แล้ว', staffSaveFail: 'บันทึกไม่สำเร็จ',
+    staffNoData: 'กำลังโหลด…', staffNone: 'ยังไม่มีพนักงาน',
+    staffPinResetBtn: 'รีเซ็ต PIN', staffPinResetDone: 'รีเซ็ต PIN ของ {name} เป็น 0000 แล้ว', staffPinResetFail: 'รีเซ็ต PIN ไม่สำเร็จ',
+    staffPinDefaultChip: 'PIN เริ่มต้น (0000)', staffPinChangedChip: 'เปลี่ยน PIN แล้ว',
+    staffCompFmt: 'ชดเชย สะสม {e} · ใช้ {u} · คงเหลือ {r}',
+    staffNoPerm: 'ฟังก์ชันสำหรับเจ้าของร้านเท่านั้น',
+    fieldId: 'รหัสพนักงาน', fieldIdPh: 'อัตโนมัติ (เช่น E10)', fieldLogin: 'รหัสเข้าสู่ระบบ', fieldName: 'ชื่อ', fieldJob: 'ตำแหน่ง',
+    fieldNat: 'สัญชาติ', fieldShift: 'กะ', fieldRole: 'บทบาท', fieldBase: 'เงินเดือนพื้นฐาน (THB)',
+    fieldJoin: 'วันที่เริ่มงาน', fieldContract: 'วันสิ้นสุดสัญญา', fieldVisa: 'วันหมดอายุวีซ่า/WP', fieldCompUsed: 'วันหยุดชดเชยที่ใช้แล้ว',
+    fieldMemo: 'หมายเหตุ', fieldPerms: 'สิทธิ์ใช้งาน', fieldSc: 'รับ SC 3%',
+    staffErrName: 'กรุณากรอกชื่อ', staffErrDupId: 'รหัสพนักงานนี้ถูกใช้แล้ว', staffErrId: 'รหัสพนักงานใช้ตัวอักษรหรือตัวเลข',
+    save: 'บันทึก', saving: 'กำลังบันทึก…', close: 'ปิด', edit: 'แก้ไข', del: 'ลบ', openTxt: 'เปิด',
+    /* payslip */
+    payCardTitle: 'สลิปเงินเดือน', payCardSub: 'SC 3% ตามวันทำงาน · รวมวันหยุดชดเชย',
+    paySelectStaff: 'เลือกพนักงาน', paySelectMonth: 'เลือกเดือน', payViewBtn: 'ดูสลิปเงินเดือน',
+    payTitle: 'สลิปเงินเดือน', payDocTitle: 'Payslip · สลิปเงินเดือน',
+    payMonth: 'เดือน', payEmployee: 'พนักงาน', payJob: 'ตำแหน่ง', payStaffId: 'รหัสพนักงาน',
+    payEarnings: 'รายการรายได้', payBase: 'เงินเดือนพื้นฐาน', payDays: 'จำนวนวันทำงาน', payDayUnit: '{n} วัน',
+    paySc: 'รวม SC 3% ตามวันทำงาน', payTips: 'ทิป/อื่นๆ', payDeduct: 'เบิกล่วงหน้า/หัก', paySso: 'ประกันสังคม (5% สูงสุด 750)',
+    payComp: 'วันหยุดชดเชยวันหยุดกำหนด', payCompEarned: 'สะสม', payCompUsed: 'ใช้แล้ว', payCompRemain: 'คงเหลือ', payCompUnit: '{n} วัน',
+    payCompDates: 'วันหยุดที่เข้างาน', payNet: 'เงินสุทธิ', payKrwFmt: 'อ้างอิงเงินวอน (1 THB = {fx} KRW)',
+    payScDetail: 'รายละเอียด SC 3% รายวัน', payColDate: 'วันที่', payColSales: 'ยอดขาย (หลังส่วนลด)',
+    payColPool: 'กอง SC (3%)', payColStaff: 'พนักงานเข้างาน', payColShare: 'ส่วนของฉัน',
+    payUnentered: 'ยังไม่กรอก', payTotal: 'รวม',
+    payNote: '※ เงินเดือนพื้นฐาน ทิป และรายการหัก แสดงเฉพาะค่าที่กรอกในชีต · SC 3% คำนวณจาก ยอดขายรายวัน × 3% ÷ จำนวนพนักงานที่เข้างานและรับ SC ในวันนั้น แล้วรวมเฉพาะวันที่พนักงานเข้างาน · ประกันสังคม = เงินเดือนพื้นฐาน × 5% (สูงสุด 750 บาท)',
+    payScExcluded: 'ไม่ได้รับ SC (เช่น ฝ่ายการตลาด) — ส่วนแบ่ง 0', payGenAt: 'สร้างเมื่อ {ts}',
+    payLoading: 'กำลังโหลด…', payFail: 'โหลดสลิปเงินเดือนไม่สำเร็จ', payPrint: 'พิมพ์ / บันทึก PDF', payClose: 'ปิด',
+    /* notices */
+    noticeCardTitle: 'ประกาศและคู่มือ', noticeCardCount: 'ประกาศ {n} · คู่มือ {m}', noticeToggleOpen: 'เปิด', noticeToggleClose: 'ปิด',
+    noticeFilterAll: 'ทั้งหมด', noticeEmpty: 'ยังไม่มีประกาศหรือคู่มือ', noticeOpenLink: 'เปิดลิงก์',
+    noticePinnedTag: 'ปักหมุด', noticeTypeNotice: 'ประกาศ', noticeTypeManual: 'คู่มือ',
+    noticeAdminTitle: 'จัดการประกาศและคู่มือ', noticeAdd: 'เพิ่มประกาศ/คู่มือ', noticeFormTitle: 'ประกาศ/คู่มือ',
+    noticeEditTitle: 'แก้ไขประกาศ/คู่มือ', noticeNewTitle: 'ประกาศ/คู่มือใหม่',
+    noticeSaved: 'บันทึกแล้ว', noticeDeleted: 'ลบแล้ว', noticeSaveFail: 'บันทึกไม่สำเร็จ',
+    noticeErrTitle: 'กรุณากรอกหัวข้อ', noticeTypeLabel: 'ประเภท', noticeCategory: 'หมวดหมู่', noticePinned: 'ปักหมุด (แสดงด้านบน)',
+    noticeTitleKo: 'หัวข้อ (ภาษาเกาหลี)', noticeTitleTh: 'หัวข้อ (ภาษาไทย)', noticeBodyKo: 'เนื้อหา (ภาษาเกาหลี)', noticeBodyTh: 'เนื้อหา (ภาษาไทย)',
+    noticeLink: 'ลิงก์แนบ (URL)', noticeEmptyAdmin: 'ยังไม่มีประกาศหรือคู่มือ',
+    /* holidays */
+    staffHolidayTitle: 'วันหยุดกำหนด', holidayAdd: 'เพิ่มวันหยุด', holidayFormTitle: 'วันหยุดกำหนด',
+    holidayDate: 'วันที่', holidayNameKo: 'ชื่อ (ภาษาเกาหลี)', holidayNameTh: 'ชื่อ (ภาษาไทย)', holidayNameEn: 'ชื่อ (ภาษาอังกฤษ)', holidayNote: 'หมายเหตุ',
+    holidaySaved: 'บันทึกวันหยุดแล้ว', holidayDeleted: 'ลบวันหยุดแล้ว', holidaySaveFail: 'บันทึกวันหยุดไม่สำเร็จ',
+    holidayErrDate: 'กรุณากรอกวันที่', holidayErrName: 'กรุณากรอกชื่อ'
   }
 };
+
+/* =====================================================================
+ *  v7 — 태국어 모드 표시 매핑 (한글 잔여 0건)
+ * ===================================================================== */
+var TH_JOB_MAP = {
+  '대표/매니저': 'เจ้าของ/ผู้จัดการ', '매니저': 'ผู้จัดการ', '슈퍼바이저': 'หัวหน้ากะ',
+  '홀': 'เสิร์ฟ', '주방': 'ครัว', '주방 (수셰프)': 'ครัว (ซูเชฟ)', '설거지': 'ล้างจาน',
+  '메이드 (파트타임)': 'แม่บ้าน (พาร์ทไทม์)', '마케팅': 'การตลาด'
+};
+var TH_NAT_MAP = { '태국': 'ไทย', '미얀마': 'เมียนมา', '한국': 'เกาหลี', '기타': 'อื่นๆ' };
+var TH_SHIFT_MAP = { '오픈': 'เปิดร้าน', '미들': 'กลางวัน', '클로즈': 'ปิดร้าน', '풀타임': 'ฟูลไทม์' };
+var TH_VENDOR_MAP = {
+  '광고/인플루언서': 'โฆษณา/อินฟลูเอนเซอร์', '임대료': 'ค่าเช่า', '급여/SSO': 'เงินเดือน/SSO',
+  '법무/회계': 'กฎหมาย/บัญชี', '콘도(쿤차)': 'คอนโด (Khun Cha)',
+  '콘도(셰프 데이비드)': 'คอนโด (Chef David)', '기타': 'อื่นๆ'
+};
+var TH_CAT_MAP = {
+  '식재료-육류': 'เนื้อสัตว์', '식재료-채소/과일': 'ผัก/ผลไม้', '식재료-소스/유제품': 'ซอส/นมเนย',
+  '포장/소모품': 'บรรจุภัณฑ์', '음료/주류': 'เครื่องดื่ม', '공과금/통신': 'สาธารณูปโภค/เน็ต',
+  '위생/청소': 'ความสะอาด', '장비/수리': 'อุปกรณ์/ซ่อมแซม', '임대료': 'ค่าเช่า', '급여/SSO': 'เงินเดือน/SSO',
+  '광고/인플루언서': 'โฆษณา/อินฟลูเอนเซอร์', '법무/회계': 'กฎหมาย/บัญชี', '배달수수료': 'ค่าคอมมิชชันจัดส่ง', '기타': 'อื่นๆ'
+};
+var TH_NOTICE_CAT_MAP = {
+  '공휴일': 'วันหยุด', '공지': 'ประกาศ', '오픈·마감': 'เปิด-ปิดร้าน', '주방': 'ครัว', '홀': 'เสิร์ฟ',
+  '위생': 'สุขอนามัย', '정산': 'ปิดยอด', '기타': 'อื่นๆ'
+};
+var TH_FREE_MAP = [
+  ['태국 공휴일(대체)', 'วันหยุดไทย (ชดเชย)'], ['태국 공휴일', 'วันหยุดไทย'],
+  ['시트 이관', 'นำเข้าจากชีต'], ['퇴사 예정', 'จะลาออก'], ['대리 의심', 'สงสัยทำแทน'],
+  ['휴식 초과', 'พักเกินเกณฑ์'], ['샘플', 'ตัวอย่าง'], ['테스트', 'ทดสอบ'], ['정상', 'ปกติ'], ['주의', 'ระวัง']
+];
+
+/** 태국어 모드에서 자유 입력/원본 데이터의 한글을 알려진 치환 후 제거(0건 보장) */
+function thClean(s) {
+  var out = String(s == null ? '' : s);
+  for (var i = 0; i < TH_FREE_MAP.length; i++) out = out.split(TH_FREE_MAP[i][0]).join(TH_FREE_MAP[i][1]);
+  if (/[\uAC00-\uD7A3]/.test(out)) out = out.replace(/[\uAC00-\uD7A3]+/g, ' ').replace(/\s{2,}/g, ' ').trim() || '—';
+  return out;
+}
+function jobLabel(v) {
+  var s = String(v || '');
+  if (state.lang !== 'th') return s;
+  if (TH_JOB_MAP[s] !== undefined) return TH_JOB_MAP[s];
+  return thClean(s);
+}
+function natLabel(v) { var s = String(v || ''); return state.lang === 'th' ? (TH_NAT_MAP[s] || thClean(s)) : s; }
+function shiftLabel(v) { var s = String(v || ''); return state.lang === 'th' ? (TH_SHIFT_MAP[s] || thClean(s)) : s; }
+function vendorLabel(v) {
+  var s = String(v == null ? '' : v);
+  if (state.lang !== 'th') return s;
+  return TH_VENDOR_MAP[s] !== undefined ? TH_VENDOR_MAP[s] : thClean(s);
+}
+function categoryLabel(v) {
+  var s = String(v == null ? '' : v);
+  if (state.lang !== 'th') return s;
+  return TH_CAT_MAP[s] !== undefined ? TH_CAT_MAP[s] : thClean(s);
+}
+function noticeCatLabel(c) {
+  var s = String(c == null ? '' : c);
+  if (state.lang !== 'th') return s;
+  return TH_NOTICE_CAT_MAP[s] !== undefined ? TH_NOTICE_CAT_MAP[s] : thClean(s);
+}
+function storageLabel(v) {
+  var s = String(v == null ? '' : v);
+  if (state.lang !== 'th') return s;
+  s = s.split('거래처별_정산완료').join('แฟ้มตามร้านค้า').split('00_미결제_인보이스').join('00_บิลค้างชำระ');
+  Object.keys(TH_VENDOR_MAP).forEach(function (k) { s = s.split(k).join(TH_VENDOR_MAP[k]); });
+  return thClean(s);
+}
+function rawFree(v) { return state.lang === 'th' ? thClean(v) : String(v == null ? '' : v); }
+function personName(name, fallback) {
+  var s = String(name == null ? '' : name).trim();
+  if (state.lang !== 'th') return s || String(fallback || '');
+  var m = s.match(/\(([^)]+)\)/);
+  var inner = m ? m[1].trim() : '';
+  if (inner && !/[\uAC00-\uD7A3]/.test(inner)) return inner;
+  if (inner) { var c = thClean(inner); return (c && c !== '—') ? c : String(fallback || 'Staff'); }
+  if (/[\uAC00-\uD7A3]/.test(s)) return String(fallback || 'Staff');
+  return s || String(fallback || 'Staff');
+}
 
 var state = {
   lang: 'ko',
@@ -1142,8 +1558,17 @@ var state = {
     me: null, logs: [], allLogs: [],
     gps: { status: 'checking', distance: null, lat: null, lng: null, mode: '' }, busy: false, pending: '', seq: 0
   },
-  report: { pricePeriod: '1m', priceTrends: [], priceLoaded: false, priceLoading: false }
+  report: { pricePeriod: '1m', priceTrends: [], priceLoaded: false, priceLoading: false },
+  staff: {
+    loaded: false, loading: false, data: null,
+    form: { open: false, row: 0, perms: { attendance: true, invoiceUpload: false, invoicePay: false, report: false }, sc: true, busy: false },
+    holiday: { open: false, row: 0, busy: false },
+    notice: { open: false, row: 0, id: '', busy: false }
+  },
+  notices: { loaded: false, loading: false, list: [], open: false, filter: 'ALL' },
+  payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '' }
 };
+var TH_FIX_DUMMY = null;
 
 function $(id) { return document.getElementById(id); }
 function t(key, params) {
@@ -1209,12 +1634,42 @@ function permOf() {
 }
 function can(perm) { return !!permOf()[perm]; }
 function canInvoiceTab() { var p = permOf(); return !!(p.invoiceUpload || p.invoicePay || p.report); }
+function isOwner() {
+  var s = state.auth.staff;
+  if (!s) return false;
+  if (s.isOwner) return true;
+  return String(s.role || '').toLowerCase() === 'owner';
+}
 function tabAllowed(tab) {
   if (!state.auth.staff) return false;
   if (tab === 'invoice') return canInvoiceTab();
   if (tab === 'attendance') return can('attendance');
-  if (tab === 'report') return can('report');
+  if (tab === 'report') return can('report') && isOwner();
+  if (tab === 'staff') return isOwner();
   return false;
+}
+/** 역할별 하단 탭 순서 — owner: 리포트→인보이스→출퇴근→직원관리 / 인보이스 권한 직원: 인보이스→출퇴근 / 일반: 출퇴근 */
+function navOrder() {
+  if (!state.auth.staff) return [];
+  if (isOwner()) {
+    var o = [];
+    if (can('report')) o.push('report');
+    if (canInvoiceTab()) o.push('invoice');
+    if (can('attendance')) o.push('attendance');
+    o.push('staff');
+    return o;
+  }
+  var arr = [];
+  if (canInvoiceTab()) arr.push('invoice');
+  if (can('attendance')) arr.push('attendance');
+  if (!arr.length && can('report')) arr.push('report');
+  return arr;
+}
+function defaultTab() {
+  if (!state.auth.staff) return '';
+  if (isOwner()) return tabAllowed('report') ? 'report' : (navOrder()[0] || '');
+  var ord = navOrder();
+  return ord[0] || '';
 }
 function roleCanReport() { return can('report'); }
 function roleCanPay() { return can('invoicePay'); }
@@ -1228,6 +1683,8 @@ function setLang(lang) {
   for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-lang') === state.lang);
   var els = document.querySelectorAll('[data-i18n]');
   for (var j = 0; j < els.length; j++) els[j].textContent = t(els[j].getAttribute('data-i18n'));
+  var tst = $('toast');
+  if (tst && tst.classList.contains('show')) { tst.classList.remove('show'); tst.textContent = ''; }
   var phs = document.querySelectorAll('[data-i18n-ph]');
   for (var p = 0; p < phs.length; p++) phs[p].setAttribute('placeholder', t(phs[p].getAttribute('data-i18n-ph')));
   $('modeText').textContent = state.source === 'live' ? t('modeLive') : t('modeDemo');
@@ -1241,6 +1698,10 @@ function setLang(lang) {
   renderLoginTexts();
   renderPinTexts();
   renderGpsBadge();
+  renderNotices();
+  renderStaffTab();
+  renderPayslip();
+  renderStaffFormTexts();
   updateClock();
 }
 function renderLoginTexts() {
@@ -1259,8 +1720,9 @@ function setTab(tab) {
   var navs = document.querySelectorAll('.nav-btn');
   for (var j = 0; j < navs.length; j++) navs[j].classList.toggle('active', navs[j].getAttribute('data-tab') === tab);
   window.scrollTo(0, 0);
-  if (tab === 'attendance') { updateClock(); ensureGps(); if (state.auth.token) loadAttendance(); }
+  if (tab === 'attendance') { updateClock(); ensureGps(); if (state.auth.token) { loadAttendance(); loadNotices(false); } }
   if (tab === 'report' && can('report') && !state.report.priceLoaded) loadPriceTrends();
+  if (tab === 'staff' && isOwner()) loadStaffAdmin(false);
 }
 
 /* ---------------- auth / session ---------------- */
@@ -1285,6 +1747,11 @@ function showLogin() {
   if ($('vendorBackdrop')) $('vendorBackdrop').hidden = true;
   state.report.priceTrends = []; state.report.priceLoaded = false;
   state.summary = null;
+  state.notices = { loaded: false, loading: false, list: [], open: false, filter: 'ALL' };
+  state.staff.loaded = false; state.staff.data = null; state.staff.loading = false;
+  state.payslip = { open: false, loading: false, data: null, staffId: '', month: '', error: '' };
+  if ($('payslipOverlay')) $('payslipOverlay').hidden = true;
+  closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet();
   $('resultCard').hidden = true;
   closePaySheet();
   closePinSheet();
@@ -1331,7 +1798,8 @@ function enterApp(session, token, restore) {
     id: session.staffId, loginId: session.loginId || session.staffId,
     name: session.name || session.staffId, role: session.role || 'staff',
     permissions: session.permissions || null,
-    pinIsDefault: !!session.pinIsDefault
+    pinIsDefault: !!session.pinIsDefault,
+    isOwner: !!session.isOwner
   };
   saveToken(token);
   document.body.classList.remove('logged-out');
@@ -1339,9 +1807,8 @@ function enterApp(session, token, restore) {
   $('userStrip').hidden = false;
   applyRoleUI();
   renderUserStrip();
-  // 기본 탭: 직원은 출퇴근, 매니저/슈퍼바이저는 인보이스 — 권한이 없으면 가능한 탭으로
-  var pref = (state.auth.staff.role === 'staff') ? 'attendance' : 'invoice';
-  if (!tabAllowed(pref)) pref = tabAllowed('attendance') ? 'attendance' : (tabAllowed('invoice') ? 'invoice' : (tabAllowed('report') ? 'report' : ''));
+  // 기본 탭: owner=리포트 / 인보이스 권한 직원=인보이스 / 일반 직원=출퇴근
+  var pref = defaultTab();
   state.tab = pref || 'invoice';
   if (pref) setTab(pref);
   else {
@@ -1349,6 +1816,7 @@ function enterApp(session, token, restore) {
     for (var pi = 0; pi < panels0.length; pi++) panels0[pi].classList.remove('active');
   }
   if (can('attendance') && pref !== 'attendance') loadAttendance(); // 출퇴근이 기본 탭이면 setTab()이 이미 조회한다
+  if (can('attendance')) loadNotices(false);
   if (canInvoiceTab()) loadInvoices();
   if (can('report')) { loadSummary(); loadPriceTrends(); }
   else { renderReport(); }
@@ -1359,23 +1827,24 @@ function applyRoleUI() {
   var role = staff ? staff.role : '';
   document.body.classList.remove('role-owner', 'role-manager', 'role-staff');
   if (role) document.body.classList.add('role-' + role);
-  var showInvoice = !!staff && canInvoiceTab();
-  var showAtt = !!staff && can('attendance');
-  var showReport = !!staff && can('report');
-  var invBtn = document.querySelector('.nav-btn[data-tab="invoice"]');
-  var attBtn = document.querySelector('.nav-btn[data-tab="attendance"]');
-  var reportBtn = $('navReportBtn');
-  if (invBtn) invBtn.style.display = showInvoice ? '' : 'none';
-  if (attBtn) attBtn.style.display = showAtt ? '' : 'none';
-  reportBtn.style.display = showReport ? '' : 'none';
-  var count = (showInvoice ? 1 : 0) + (showAtt ? 1 : 0) + (showReport ? 1 : 0);
   var nav = $('bottomNav');
-  nav.classList.toggle('nav-2', count === 2);
-  nav.classList.toggle('nav-1', count === 1);
-  nav.style.display = count ? '' : 'none';
+  var allBtns = nav.querySelectorAll('.nav-btn');
+  var btns = {};
+  for (var i = 0; i < allBtns.length; i++) { btns[allBtns[i].getAttribute('data-tab')] = allBtns[i]; }
+  for (var k in btns) { btns[k].style.display = 'none'; }
+  var order = staff ? navOrder() : [];
+  for (var j = 0; j < order.length; j++) {
+    var b = btns[order[j]];
+    if (!b) continue;
+    b.style.display = '';
+    nav.appendChild(b);
+  }
+  nav.classList.remove('nav-1', 'nav-2', 'nav-3', 'nav-4');
+  if (order.length) nav.classList.add('nav-' + order.length);
+  nav.style.display = order.length ? '' : 'none';
   applyPermissionUI();
   var notice = $('noPermNotice');
-  if (notice) notice.hidden = !(staff && count === 0);
+  if (notice) notice.hidden = !(staff && order.length === 0);
 }
 function applyPermissionUI() {
   var staff = state.auth.staff;
@@ -1396,8 +1865,9 @@ function applyPermissionUI() {
 function renderUserStrip() {
   var staff = state.auth.staff;
   if (!staff) return;
-  $('userAvatar').textContent = String(staff.name || staff.id || '?').trim().charAt(0) || '?';
-  $('userName').textContent = staff.name;
+  var dn = personName(staff.name || staff.id, staff.loginId || staff.id);
+  $('userAvatar').textContent = (String(dn || '?').trim().charAt(0) || '?').toUpperCase();
+  $('userName').textContent = dn;
   var p = permOf();
   var bits = [];
   if (p.attendance) bits.push(t('perm_attendance'));
@@ -1584,7 +2054,7 @@ function renderLogs() {
     var proxy = l.proxy ? '<span class="log-flag">' + esc(t('proxyBadge')) + '</span>' : '';
     var dist = (l.distance != null && l.distance !== '') ? '<span class="log-dist">' + Math.round(l.distance) + ' m</span>' : '';
     return '<div class="log-item"><span class="log-time">' + esc(l.time || '') + '</span>' +
-      '<span class="log-name">' + esc(l.name || '') + '</span>' +
+      '<span class="log-name">' + esc(personName(l.name, l.id)) + '</span>' +
       '<span class="log-act ' + cls + '">' + esc(t('act' + code)) + '</span>' + proxy + extra + dist + '</div>';
   }).join('');
 }
@@ -1820,9 +2290,9 @@ function renderResult() {
     '</div>' +
     '<div class="res-body">' +
       '<div class="res-vendor">' +
-        '<div><div class="res-vendor-name">' + esc(inv.vendorOriginal || '—') + '</div>' +
-        '<div class="res-vendor-norm">→ <b>' + esc(inv.vendorNormalized || inv.vendorOriginal || '—') + '</b></div></div>' +
-        '<span class="res-cat">' + esc(inv.category || '기타') + '</span>' +
+        '<div><div class="res-vendor-name" data-raw-memo="1">' + esc(rawFree(inv.vendorOriginal) || '—') + '</div>' +
+        '<div class="res-vendor-norm">→ <b>' + esc(vendorLabel(inv.vendorNormalized || inv.vendorOriginal) || '—') + '</b></div></div>' +
+        '<span class="res-cat">' + esc(categoryLabel(inv.category || '기타')) + '</span>' +
       '</div>' +
       '<div class="res-grid">' + grid + '</div>' +
       '<div class="res-items">' + shown + '</div>' + alertBox +
@@ -1837,10 +2307,18 @@ function payLabel(v) {
   return v || '';
 }
 function statusLabel(v) {
-  if (v === '결제완료' || v === '지급완료') return t('paid');
+  if (isPaidStatus(v)) return t('paid');
+  if (state.lang === 'th') return 'ค้างชำระ';
   return t('wait');
 }
 function isPaidStatus(v) { return v === '결제완료' || v === '지급완료'; }
+function payLabelTh(v) {
+  if (v === '현금') return t('pay_cash');
+  if (v === '계좌이체') return t('pay_transfer');
+  if (v === '외상') return t('credit');
+  if (state.lang === 'th') return thClean(v);
+  return v || '';
+}
 
 /* ---------------- invoice list / vendor folders ---------------- */
 function loadInvoices() {
@@ -1869,6 +2347,7 @@ function invBadgesHtml(inv) {
   if (paid) {
     if (inv.paymentMethod === '현금') h += '<span class="inv-badge cash">' + esc(t('pay_cash')) + '</span>';
     else if (inv.paymentMethod === '계좌이체') h += '<span class="inv-badge cash">' + esc(t('pay_transfer')) + '</span>';
+    else if (inv.paymentMethod && state.lang === 'th') h += '<span class="inv-badge cash">' + esc(thClean(inv.paymentMethod)) + '</span>';
   } else {
     h += '<span class="inv-badge credit">' + esc(t('credit')) + '</span>';
   }
@@ -1888,12 +2367,13 @@ function invoiceRowHtml(inv, compact) {
     else if (!paid && !can('invoicePay')) right += '<span class="inv-lock">' + esc(t('onlyManagerPay')) + '</span>';
     right += '</div>';
   }
-  var title = esc(inv.vendorNormalized || inv.vendorOriginal || '—');
-  var orig = inv.vendorOriginal && inv.vendorOriginal !== inv.vendorNormalized ? ' <em>← ' + esc(inv.vendorOriginal) + '</em>' : '';
-  var metaBits = [inv.date, inv.invoiceNumber];
+  var title = esc(vendorLabel(inv.vendorNormalized || inv.vendorOriginal || '—'));
+  var origRaw = inv.vendorOriginal && inv.vendorOriginal !== inv.vendorNormalized ? ' <em>← ' + esc(vendorLabel(inv.vendorOriginal)) + '</em>' : '';
+  var orig = origRaw;
+  var metaBits = [inv.date, rawFree(inv.invoiceNumber)];
   if (paid && inv.paidDate) metaBits.push((state.lang === 'ko' ? '결제일 ' : 'ชำระ ') + inv.paidDate);
-  if (paid && inv.storage) metaBits.push(inv.storage);
-  if (showMoney && inv.uploadedBy) metaBits.push((state.lang === 'ko' ? '등록 ' : 'ลง ') + inv.uploadedBy);
+  if (paid && inv.storage) metaBits.push(storageLabel(inv.storage));
+  if (showMoney && inv.uploadedBy) metaBits.push((state.lang === 'ko' ? '등록 ' : 'ลง ') + rawFree(inv.uploadedBy));
   return '<div class="inv-item' + (compact ? ' compact' : '') + '">' + invoiceThumbHtml(inv) +
     '<div class="inv-main"><div class="inv-vendor">' + title + (compact ? '' : orig) + '</div>' +
     '<div class="inv-meta">' + esc(metaBits.filter(Boolean).join(' · ')) + '</div>' +
@@ -1976,7 +2456,7 @@ function renderInvoices() {
   $('vendorFolders').innerHTML = folders.map(function (g) {
     var active = g.vendor === activeVendor;
     return '<button type="button" class="vendor-folder' + (active ? ' active' : '') + '" data-vendor="' + esc(g.vendor) + '">' +
-      '<span class="vf-name">' + esc(g.vendor) + '</span>' +
+      '<span class="vf-name">' + esc(vendorLabel(g.vendor)) + '</span>' +
       '<span class="vf-meta">' + esc(t('folderItems', { n: g.count })) + ' · ' + thb(g.total) + '</span>' +
       '<span class="vf-meta">' + esc(g.lastPaid) + '</span></button>';
   }).join('');
@@ -1992,21 +2472,21 @@ function vendorSheetItemsHtml(g) {
     var status = paid ? t('paid') : t('wait');
     if (inv.duplicate) status += ' · ' + t('dupBadge');
     if (inv.review === '확인필요') status += ' · ' + t('reviewBadge');
-    var method = inv.paymentMethod ? payLabel(inv.paymentMethod) : (paid ? '' : t('credit'));
+    var method = inv.paymentMethod ? payLabelTh(inv.paymentMethod) : (paid ? '' : t('credit'));
     var rows = '';
-    var row = function (k, v) {
-      rows += '<span class="k">' + esc(t(k)) + '</span><span class="v">' + esc(v || '—') + '</span>';
+    var row = function (k, v, raw) {
+      rows += '<span class="k">' + esc(t(k)) + '</span><span class="v"' + (raw ? ' data-raw-memo="1"' : '') + '>' + esc(v || '—') + '</span>';
     };
     row('vdStatus', status);
     row('vdMethod', method);
-    row('vdCategory', inv.category);
+    row('vdCategory', categoryLabel(inv.category));
     if (inv.paidDate) row('vdPaid', inv.paidDate);
-    row('vdNote', inv.memo);
-    if (inv.storage) row('vdStorage', inv.storage);
+    row('vdNote', inv.memo, true);
+    if (inv.storage) row('vdStorage', storageLabel(inv.storage));
     return '<div class="vd-item" data-row="' + esc(inv.row) + '">' +
       '<div class="vd-item-top"><span class="vd-date">' + esc(inv.date || '—') + '</span>' +
       '<span class="vd-amount">' + esc(thb(inv.total)) + '</span></div>' +
-      '<div class="vd-invno">' + esc(inv.invoiceNumber || '—') + '</div>' +
+      '<div class="vd-invno">' + esc(rawFree(inv.invoiceNumber) || '—') + '</div>' +
       '<div class="vd-grid">' + rows + '</div></div>';
   }).join('');
 }
@@ -2021,7 +2501,7 @@ function renderVendorSheet(groups) {
     return;
   }
   g.items.sort(function (a, b) { return String(b.paidDate || b.date).localeCompare(String(a.paidDate || a.date)) || (b.row - a.row); });
-  $('vendorSheetName').textContent = g.vendor;
+  $('vendorSheetName').textContent = vendorLabel(g.vendor);
   $('vendorSheetMeta').textContent = t('folderItems', { n: g.count }) + ' · ' + thb(g.total);
   $('vendorSheetList').innerHTML = vendorSheetItemsHtml(g);
   sheet.hidden = false; backdrop.hidden = false;
@@ -2137,7 +2617,7 @@ function renderReport() {
   $('miniUnpaid').textContent = thb(k.unpaid);
   $('miniUnpaidSub').textContent = t('subUnpaid', { n: k.unpaidCount, r: (k.reviewCount != null ? k.reviewCount : 0) });
   $('miniCash').textContent = (k.cashDiff < 0 ? '-฿' : '฿') + fmt2(Math.abs(k.cashDiff));
-  var cashStatusText = (k.cashStatus === '주의') ? (state.lang === 'ko' ? '주의' : 'ระวัง') : (k.cashStatus || '—');
+  var cashStatusText = (k.cashStatus === '주의') ? (state.lang === 'ko' ? '주의' : 'ระวัง') : ((k.cashStatus === '정상') ? (state.lang === 'ko' ? '정상' : 'ปกติ') : ((k.cashStatus === '미확인') ? (state.lang === 'ko' ? '미확인' : 'ยังไม่ตรวจ') : (state.lang === 'th' ? thClean(k.cashStatus || '—') : (k.cashStatus || '—'))));
   $('miniCashSub').textContent = t('subCash', { date: (s.asOf || '').slice(5).replace('-', '/'), status: cashStatusText });
   $('miniWarn').textContent = (state.lang === 'ko' ? (k.warnCount + '명') : (k.warnCount + ' คน'));
 
@@ -2169,9 +2649,9 @@ function renderReport() {
       var cdOk = isFinite(cd) && cd !== '' && cd !== null;
       var pick = (cdOk && cd <= vd) ? { kind: 'c', d: cd } : { kind: 'v', d: vd };
       var ddText = (pick.d <= 0) ? t('expired') : (pick.d === 0 ? t('dDayToday') : (pick.kind === 'c' ? t('contractD', { d: pick.d }) : t('visaD', { d: pick.d })));
-      var initial = String(w.name || '?').trim().charAt(0);
+      var initial = personName(w.name, w.id || '?').trim().charAt(0).toUpperCase();
       return '<div class="warn-item"><div class="warn-avatar">' + esc(initial) + '</div>' +
-        '<div class="warn-body"><div class="warn-name">' + esc(w.name) + '</div><div class="warn-role">' + esc(w.role || '') + '</div></div>' +
+        '<div class="warn-body"><div class="warn-name">' + esc(personName(w.name, w.id)) + '</div><div class="warn-role">' + esc(jobLabel(w.role || '')) + '</div></div>' +
         '<span class="warn-dday">' + esc(ddText) + '</span></div>';
     }).join('');
   }
@@ -2237,7 +2717,7 @@ function renderPriceTrends() {
     var avg = it[avgKey];
     var deltaCls = (it.deltaPct || 0) > 0 ? 'up' : ((it.deltaPct || 0) < 0 ? 'down' : '');
     return '<div class="pt-row" data-status="' + esc(it.status) + '">' +
-      '<div class="pt-top"><span class="pt-name">' + esc(it.name) + '</span>' +
+      '<div class="pt-top"><span class="pt-name">' + esc(state.lang === 'th' ? thClean(it.name) : it.name) + '</span>' +
       '<span class="pt-badge ' + cls + '">' + esc(badge) + (it.deltaPct ? ' ' + signedPct(it.deltaPct) : '') + '</span></div>' +
       '<div class="pt-prices"><span>' + esc(t('ptLatest')) + ' ' + thb(it.latestPrice) + '</span>' +
       '<span>' + esc(t('ptPrev')) + ' ' + (it.prevPrice != null ? thb(it.prevPrice) : '—') + '</span>' +
@@ -2247,6 +2727,484 @@ function renderPriceTrends() {
       '<span class="pt-avg-count">' + esc(t('ptCount', { n: it.count != null ? it.count : 0 })) + '</span></div>' +
       '</div>';
   }).join('');
+}
+
+/* ---------------- v7: 공지·매뉴얼 (전 직원 · 출퇴근 탭) ---------------- */
+function loadNotices(force) {
+  if (!state.auth.token) return;
+  if (state.notices.loading) return;
+  if (state.notices.loaded && !force) { renderNotices(); return; }
+  state.notices.loading = true;
+  Bridge.getNotices(state.auth.token).then(function (res) {
+    state.notices.loading = false;
+    if (res && res.ok) { state.notices.list = res.notices || []; state.notices.loaded = true; renderNotices(); }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+  }, function () { state.notices.loading = false; });
+}
+function noticeTitle(n) {
+  if (!n) return '';
+  if (state.lang === 'th') return String(n.titleTh || n.titleEn || '').trim();
+  return String(n.titleKo || n.titleTh || '').trim();
+}
+function noticeBody(n) {
+  if (!n) return '';
+  if (state.lang === 'th') return String(n.bodyTh || '');
+  return String(n.bodyKo || n.bodyTh || '');
+}
+function renderNotices() {
+  var card = $('noticeCard'); if (!card) return;
+  var list = state.notices.list || [];
+  var nn = 0, nm = 0;
+  list.forEach(function (n) { if (n.type === 'MANUAL') nm++; else nn++; });
+  $('noticeCount').textContent = state.notices.loaded ? t('noticeCardCount', { n: nn, m: nm }) : t('staffNoData');
+  $('noticeToggleChip').textContent = state.notices.open ? t('noticeToggleClose') : t('noticeToggleOpen');
+  $('noticeToggle').setAttribute('aria-expanded', state.notices.open ? 'true' : 'false');
+  $('noticeBodyWrap').hidden = !state.notices.open;
+  if (!state.notices.open) return;
+  var cats = [];
+  list.forEach(function (n) { var c = String(n.category || '').trim(); if (c && cats.indexOf(c) < 0) cats.push(c); });
+  var flt = state.notices.filter || 'ALL';
+  if (flt !== 'ALL' && cats.indexOf(flt) < 0) { flt = 'ALL'; state.notices.filter = 'ALL'; }
+  var fh = '<button type="button" class="filter-chip' + (flt === 'ALL' ? ' active' : '') + '" data-filter="ALL">' + esc(t('noticeFilterAll')) + '</button>';
+  cats.forEach(function (c) { fh += '<button type="button" class="filter-chip' + (flt === c ? ' active' : '') + '" data-filter="' + esc(c) + '">' + esc(noticeCatLabel(c)) + '</button>'; });
+  $('noticeFilter').innerHTML = fh;
+  var items = list.filter(function (n) { return flt === 'ALL' || String(n.category || '').trim() === flt; });
+  if (!items.length) { $('noticeList').innerHTML = '<div class="inv-empty">' + esc(t('noticeEmpty')) + '</div>'; return; }
+  $('noticeList').innerHTML = items.map(function (n) {
+    var title = noticeTitle(n) || '—';
+    var body = noticeBody(n) || '';
+    var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+    var link = (n.link && /^https?:\/\//i.test(n.link)) ? '<a class="notice-link" href="' + esc(n.link) + '" target="_blank" rel="noopener">' + esc(t('noticeOpenLink')) + '</a>' : '';
+    return '<div class="notice-item" data-id="' + esc(n.id) + '">' +
+      '<div class="notice-item-top">' +
+        '<span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '">' + esc(typeLbl) + '</span>' +
+        (n.category ? '<span class="chip">' + esc(noticeCatLabel(n.category)) + '</span>' : '') +
+        (n.pinned ? '<span class="chip ok" style="margin-left:auto">' + esc(t('noticePinnedTag')) + '</span>' : '') +
+      '</div>' +
+      '<div class="notice-item-title" style="margin-top:6px">' + esc(title) + '</div>' +
+      '<div class="notice-item-meta">' + esc([n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '</div>' +
+      (body ? '<div class="notice-item-text">' + esc(body) + '</div>' : '') +
+      link +
+    '</div>';
+  }).join('');
+}
+
+/* ---------------- v7: 직원관리 (owner) ---------------- */
+function loadStaffAdmin(force) {
+  if (!isOwner() || !state.auth.token) return;
+  if (state.staff.loading) return;
+  if (state.staff.loaded && !force) { renderStaffTab(); return; }
+  state.staff.loading = true;
+  Bridge.getStaffAdminData(state.auth.token).then(function (res) {
+    state.staff.loading = false;
+    if (res && res.ok) {
+      state.staff.data = res; state.staff.loaded = true;
+      if (res.notices) { state.notices.list = res.notices; state.notices.loaded = true; }
+      renderStaffTab(); renderNotices();
+    } else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+  }, function () { state.staff.loading = false; });
+}
+function staffRoleLabel(r) {
+  return String(r || '').toLowerCase() === 'owner' ? t('role_owner') : t('role_staff');
+}
+function holidayName(h) {
+  if (!h) return '';
+  if (state.lang === 'th') return String(h.nameTh || h.nameEn || '').trim();
+  return String(h.nameKo || h.nameTh || h.nameEn || '').trim();
+}
+function renderStaffTab() {
+  var sec = $('tab-staff'); if (!sec || !isOwner()) return;
+  var d = state.staff.data;
+  if (!d) {
+    $('staffCount').textContent = t('staffNoData');
+    $('staffList').innerHTML = '<div class="card"><div class="inv-empty">' + esc(state.staff.loading ? t('staffNoData') : t('staffNone')) + '</div></div>';
+    $('adminNoticeList').innerHTML = ''; $('adminHolidayList').innerHTML = '';
+    return;
+  }
+  var staff = d.staff || [];
+  $('staffCount').textContent = t('staffCountFmt', { n: staff.length });
+  var ps = $('payslipStaff'), pm = $('payslipMonth');
+  var curStaff = ps.value || (staff[0] ? staff[0].id : '');
+  ps.innerHTML = staff.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(personName(s.name, s.id) + ' · ' + s.id) + '</option>'; }).join('');
+  if (curStaff) ps.value = curStaff;
+  var months = (d.months && d.months.length) ? d.months.slice() : [d.currentMonth];
+  if (months.indexOf(d.currentMonth) < 0) months.unshift(d.currentMonth);
+  var curMonth = pm.value || d.currentMonth || months[0];
+  pm.innerHTML = months.map(function (m) { return '<option value="' + esc(m) + '">' + esc(m) + '</option>'; }).join('');
+  if (months.indexOf(curMonth) >= 0) pm.value = curMonth;
+  $('staffList').innerHTML = staff.map(function (s) {
+    var dn = personName(s.name, s.id);
+    var init = (String(dn).trim().charAt(0) || '?').toUpperCase();
+    var p = s.permissions || {};
+    var chips = '';
+    chips += '<span class="chip ' + (p.attendance ? 'on' : 'off') + '">' + esc(t('perm_attendance')) + '</span>';
+    chips += '<span class="chip ' + (p.invoiceUpload ? 'on' : 'off') + '">' + esc(t('perm_invoiceUpload')) + '</span>';
+    chips += '<span class="chip ' + (p.invoicePay ? 'on' : 'off') + '">' + esc(t('perm_invoicePay')) + '</span>';
+    chips += '<span class="chip ' + (p.report ? 'on' : 'off') + '">' + esc(t('perm_report')) + '</span>';
+    chips += '<span class="chip ' + (s.pinIsDefault ? 'warn' : 'ok') + '">' + esc(s.pinIsDefault ? t('staffPinDefaultChip') : t('staffPinChangedChip')) + '</span>';
+    if (!s.scEligible) chips += '<span class="chip off">SC N</span>';
+    var meta = [];
+    meta.push(t('fieldBase').replace(' (THB)', '') + ' ' + (Number(s.baseSalary) > 0 ? thb(s.baseSalary) : '—'));
+    if (s.joinDate) meta.push(t('fieldJoin') + ' ' + s.joinDate);
+    if (s.contractEnd) meta.push(t('fieldContract') + ' ' + s.contractEnd);
+    if (s.visaEnd) meta.push(t('fieldVisa') + ' ' + s.visaEnd);
+    if (s.memo) meta.push(t('fieldMemo') + ' ' + rawFree(s.memo));
+    return '<div class="card staff-card" data-staff="' + esc(s.id) + '" data-row="' + esc(s.row) + '">' +
+      '<div class="staff-top"><span class="staff-avatar">' + esc(init) + '</span>' +
+        '<div style="min-width:0"><div class="staff-name">' + esc(dn) + '</div>' +
+        '<div class="staff-sub">' + esc(jobLabel(s.job) + ' · ' + rawFree(s.loginId) + ' · ' + s.id) + '</div></div>' +
+        '<span class="staff-role ' + (String(s.role).toLowerCase() === 'owner' ? 'owner' : '') + '">' + esc(staffRoleLabel(s.role)) + '</span></div>' +
+      '<div class="staff-chips">' + chips + '</div>' +
+      '<div class="staff-meta-row">' + meta.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>' +
+      '<div class="staff-meta-row"><span>' + esc(t('staffCompFmt', { e: s.compEarned, u: s.compUsed, r: s.compRemaining })) + '</span></div>' +
+      '<div class="staff-actions">' +
+        '<button type="button" class="mini-btn primary" data-act="edit">' + esc(t('edit')) + '</button>' +
+        '<button type="button" class="mini-btn" data-act="payslip">' + esc(t('payCardTitle')) + '</button>' +
+        '<button type="button" class="mini-btn danger" data-act="pin">' + esc(t('staffPinResetBtn')) + '</button>' +
+      '</div></div>';
+  }).join('') || '<div class="card"><div class="inv-empty">' + esc(t('staffNone')) + '</div></div>';
+  renderAdminNotices(); renderAdminHolidays();
+}
+function renderAdminNotices() {
+  var d = state.staff.data; if (!d) return;
+  var list = d.notices || [];
+  if (!list.length) { $('adminNoticeList').innerHTML = '<div class="inv-empty">' + esc(t('noticeEmptyAdmin')) + '</div>'; return; }
+  $('adminNoticeList').innerHTML = list.map(function (n) {
+    var title = noticeTitle(n) || '—';
+    var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+    return '<div class="admin-row" data-row="' + esc(n.row) + '" data-id="' + esc(n.id) + '">' +
+      '<div class="admin-row-main"><div class="admin-row-title">' + (n.pinned ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '</div>' +
+      '<div class="admin-row-sub">' + esc([typeLbl, noticeCatLabel(n.category), n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '</div></div>' +
+      '<div class="admin-row-actions">' +
+        '<button type="button" class="icon-btn ' + (n.pinned ? 'on' : '') + '" data-act="pin">' + esc(t('noticePinnedTag')) + '</button>' +
+        '<button type="button" class="icon-btn" data-act="edit">' + esc(t('edit')) + '</button>' +
+        '<button type="button" class="icon-btn danger" data-act="del">' + esc(t('del')) + '</button>' +
+      '</div></div>';
+  }).join('');
+}
+function renderAdminHolidays() {
+  var d = state.staff.data; if (!d) return;
+  var list = d.holidays || [];
+  if (!list.length) { $('adminHolidayList').innerHTML = '<div class="inv-empty">' + esc(t('noticeEmptyAdmin')) + '</div>'; return; }
+  $('adminHolidayList').innerHTML = list.map(function (h) {
+    var sub = state.lang === 'th' ? (h.nameEn || '') : [h.nameEn, h.note].filter(Boolean).join(' · ');
+    return '<div class="admin-row" data-row="' + esc(h.row) + '" data-date="' + esc(h.date) + '">' +
+      '<div class="admin-row-main"><div class="admin-row-title">' + esc(h.date + ' · ' + holidayName(h)) + '</div>' +
+      '<div class="admin-row-sub">' + esc(sub) + '</div></div>' +
+      '<div class="admin-row-actions">' +
+        '<button type="button" class="icon-btn" data-act="edit">' + esc(t('edit')) + '</button>' +
+        '<button type="button" class="icon-btn danger" data-act="del">' + esc(t('del')) + '</button>' +
+      '</div></div>';
+  }).join('');
+}
+function renderStaffFormTexts() {
+  if ($('staffSaveText')) $('staffSaveText').textContent = state.staff.form.busy ? t('saving') : t('save');
+  if ($('staffSheetTitle') && state.staff.form.open) $('staffSheetTitle').textContent = state.staff.form.row ? t('staffEditTitle') : t('staffNewTitle');
+  if ($('holidaySaveText')) $('holidaySaveText').textContent = state.staff.holiday.busy ? t('saving') : t('save');
+  if ($('noticeSaveText')) $('noticeSaveText').textContent = state.staff.notice.busy ? t('saving') : t('save');
+  if ($('noticeSheetTitle') && state.staff.notice.open) $('noticeSheetTitle').textContent = state.staff.notice.row ? t('noticeEditTitle') : t('noticeNewTitle');
+}
+function findStaff(id) {
+  var list = (state.staff.data && state.staff.data.staff) || [];
+  for (var i = 0; i < list.length; i++) { if (String(list[i].row) === String(id) || String(list[i].id) === String(id)) return list[i]; }
+  return null;
+}
+function findNotice(rowOrId) {
+  var list = (state.staff.data && state.staff.data.notices) || [];
+  for (var i = 0; i < list.length; i++) { if (String(list[i].row) === String(rowOrId) || String(list[i].id) === String(rowOrId)) return list[i]; }
+  return null;
+}
+function findHoliday(row) {
+  var list = (state.staff.data && state.staff.data.holidays) || [];
+  for (var i = 0; i < list.length; i++) { if (String(list[i].row) === String(row)) return list[i]; }
+  return null;
+}
+function setToggle(btn, on) { if (!btn) return; btn.classList.toggle('on', !!on); btn.textContent = on ? 'Y' : 'N'; }
+
+function openStaffSheet(s) {
+  var f = state.staff.form;
+  f.open = true; f.row = s ? s.row : 0; f.busy = false;
+  f.perms = (s && s.permissions) ? { attendance: !!s.permissions.attendance, invoiceUpload: !!s.permissions.invoiceUpload, invoicePay: !!s.permissions.invoicePay, report: !!s.permissions.report } : { attendance: true, invoiceUpload: false, invoicePay: false, report: false };
+  f.sc = s ? !!s.scEligible : true;
+  $('sfId').value = s ? s.id : '';
+  $('sfLogin').value = s ? (s.loginId || '') : '';
+  $('sfName').value = s ? (s.name || '') : '';
+  $('sfJob').value = s ? (s.job || '') : '';
+  $('sfNat').value = s ? (s.nationality || '') : '';
+  $('sfShift').value = s ? (s.shift || '') : '';
+  $('sfRole').value = s && String(s.role).toLowerCase() === 'owner' ? 'owner' : 'staff';
+  $('sfBase').value = s && Number(s.baseSalary) > 0 ? s.baseSalary : '';
+  $('sfComp').value = s ? (s.compUsed || 0) : 0;
+  $('sfJoin').value = s ? (s.joinDate || '') : '';
+  $('sfContract').value = s ? (s.contractEnd || '') : '';
+  $('sfVisa').value = s ? (s.visaEnd || '') : '';
+  $('sfMemo').value = s ? (s.memo || '') : '';
+  var pbtns = document.querySelectorAll('#sfPerms .toggle-btn');
+  for (var i = 0; i < pbtns.length; i++) { var k = pbtns[i].getAttribute('data-perm'); setToggle(pbtns[i], f.perms[k]); }
+  setToggle($('sfSc'), f.sc);
+  $('staffError').hidden = true;
+  $('staffSheetTitle').textContent = s ? t('staffEditTitle') : t('staffNewTitle');
+  $('staffSheet').hidden = false; $('staffBackdrop').hidden = false;
+  $('staffSheet').scrollTop = 0;
+}
+function closeStaffSheet() {
+  var sh = $('staffSheet'); if (!sh) return;
+  sh.hidden = true; $('staffBackdrop').hidden = true; state.staff.form.open = false; state.staff.form.busy = false;
+}
+function saveStaffForm() {
+  var f = state.staff.form; if (f.busy || !f.open) return;
+  var name = ($('sfName').value || '').trim();
+  if (!name) { $('staffError').textContent = t('staffErrName'); $('staffError').hidden = false; return; }
+  var idVal = ($('sfId').value || '').trim();
+  var payload = {
+    name: name, job: ($('sfJob').value || '').trim(), nationality: ($('sfNat').value || '').trim(),
+    shift: ($('sfShift').value || '').trim(), baseSalary: Number($('sfBase').value || 0) || 0,
+    joinDate: $('sfJoin').value || '', contractEnd: $('sfContract').value || '', visaEnd: $('sfVisa').value || '',
+    memo: ($('sfMemo').value || '').trim(), loginId: ($('sfLogin').value || '').trim() || (idVal || '').toLowerCase(),
+    role: $('sfRole').value === 'owner' ? 'owner' : 'staff',
+    permissions: { attendance: !!f.perms.attendance, invoiceUpload: !!f.perms.invoiceUpload, invoicePay: !!f.perms.invoicePay, report: !!f.perms.report },
+    scEligible: !!f.sc, compUsed: Number($('sfComp').value || 0) || 0
+  };
+  if (idVal) payload.id = idVal;
+  if (f.row) payload.row = f.row;
+  f.busy = true; $('staffSave').disabled = true; renderStaffFormTexts(); $('staffError').hidden = true;
+  Bridge.saveStaffMember(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('staffSave').disabled = false; renderStaffFormTexts();
+    if (res && res.ok) {
+      if (res.data && res.data.ok) { state.staff.data = res.data; if (res.data.notices) { state.notices.list = res.data.notices; state.notices.loaded = true; } }
+      var created = !!res.created;
+      closeStaffSheet();
+      showToast(created ? t('staffAdded') : t('staffSaved'));
+      renderStaffTab(); renderNotices();
+    } else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeStaffSheet(); handleSessionExpired(); }
+    else {
+      var msg = (res && res.message) ? res.message : t('staffSaveFail');
+      if (res && res.error === 'DUPLICATE_ID') msg = t('staffErrDupId');
+      else if (res && res.error === 'INVALID_ID') msg = t('staffErrId');
+      else if (res && res.error === 'FORBIDDEN') msg = t('staffNoPerm');
+      else if (res && res.error === 'INVALID_INPUT') msg = t('staffErrName');
+      $('staffError').textContent = msg; $('staffError').hidden = false;
+    }
+  }, function () {
+    f.busy = false; $('staffSave').disabled = false; renderStaffFormTexts();
+    $('staffError').textContent = t('staffSaveFail'); $('staffError').hidden = false;
+  });
+}
+function resetPinFor(id) {
+  var s = findStaff(id); if (!s) return;
+  Bridge.resetStaffPin(state.auth.token, id).then(function (res) {
+    if (res && res.ok) { showToast(t('staffPinResetDone', { name: personName(s.name, id) })); loadStaffAdmin(true); }
+    else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('staffPinResetFail'));
+  }, function () { showToast(t('staffPinResetFail')); });
+}
+
+/* ---------------- v7: 지정 공휴일 관리 (owner) ---------------- */
+function openHolidaySheet(h) {
+  var f = state.staff.holiday;
+  f.open = true; f.row = h ? h.row : 0; f.busy = false;
+  $('hfDate').value = h ? h.date : '';
+  $('hfNameKo').value = h ? (h.nameKo || '') : '';
+  $('hfNameTh').value = h ? (h.nameTh || '') : '';
+  $('hfNameEn').value = h ? (h.nameEn || '') : '';
+  $('hfNote').value = h ? (h.note || '') : '';
+  $('holidayError').hidden = true;
+  $('holidaySheet').hidden = false; $('holidayBackdrop').hidden = false;
+}
+function closeHolidaySheet() {
+  var sh = $('holidaySheet'); if (!sh) return;
+  sh.hidden = true; $('holidayBackdrop').hidden = true; state.staff.holiday.open = false; state.staff.holiday.busy = false;
+}
+function saveHolidayForm() {
+  var f = state.staff.holiday; if (f.busy || !f.open) return;
+  var date = ($('hfDate').value || '').trim();
+  var nk = ($('hfNameKo').value || '').trim(), nt = ($('hfNameTh').value || '').trim(), ne = ($('hfNameEn').value || '').trim();
+  if (!date) { $('holidayError').textContent = t('holidayErrDate'); $('holidayError').hidden = false; return; }
+  if (!nk && !nt) { $('holidayError').textContent = t('holidayErrName'); $('holidayError').hidden = false; return; }
+  var payload = { date: date, nameKo: nk, nameTh: nt, nameEn: ne, note: ($('hfNote').value || '').trim() };
+  if (f.row) payload.row = f.row;
+  f.busy = true; $('holidaySave').disabled = true; renderStaffFormTexts(); $('holidayError').hidden = true;
+  Bridge.saveHoliday(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('holidaySave').disabled = false; renderStaffFormTexts();
+    if (res && res.ok) {
+      if (state.staff.data) state.staff.data.holidays = res.holidays || [];
+      closeHolidaySheet(); showToast(t('holidaySaved')); renderStaffTab();
+    } else if (res && res.error === 'FORBIDDEN') { $('holidayError').textContent = t('staffNoPerm'); $('holidayError').hidden = false; }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeHolidaySheet(); handleSessionExpired(); }
+    else { $('holidayError').textContent = (res && res.message) ? res.message : t('holidaySaveFail'); $('holidayError').hidden = false; }
+  }, function () {
+    f.busy = false; $('holidaySave').disabled = false; renderStaffFormTexts();
+    $('holidayError').textContent = t('holidaySaveFail'); $('holidayError').hidden = false;
+  });
+}
+function deleteHolidayRow(row) {
+  Bridge.deleteHoliday(state.auth.token, row).then(function (res) {
+    if (res && res.ok) { if (state.staff.data) state.staff.data.holidays = res.holidays || []; showToast(t('holidayDeleted')); renderStaffTab(); }
+    else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('holidaySaveFail'));
+  }, function () { showToast(t('holidaySaveFail')); });
+}
+
+/* ---------------- v7: 공지·매뉴얼 관리 (owner) ---------------- */
+function openNoticeSheet(n) {
+  var f = state.staff.notice;
+  f.open = true; f.row = n ? n.row : 0; f.id = n ? (n.id || '') : ''; f.busy = false;
+  $('nfType').value = n && n.type === 'MANUAL' ? 'MANUAL' : 'NOTICE';
+  $('nfCategory').value = n ? (n.category || '') : '';
+  setToggle($('nfPinned'), n ? !!n.pinned : false);
+  $('nfTitleKo').value = n ? (n.titleKo || '') : '';
+  $('nfTitleTh').value = n ? (n.titleTh || '') : '';
+  $('nfBodyKo').value = n ? (n.bodyKo || '') : '';
+  $('nfBodyTh').value = n ? (n.bodyTh || '') : '';
+  $('nfLink').value = n ? (n.link || '') : '';
+  $('noticeError').hidden = true;
+  $('noticeSheetTitle').textContent = n ? t('noticeEditTitle') : t('noticeNewTitle');
+  $('noticeSheet').hidden = false; $('noticeBackdrop').hidden = false;
+  $('noticeSheet').scrollTop = 0;
+}
+function closeNoticeSheet() {
+  var sh = $('noticeSheet'); if (!sh) return;
+  sh.hidden = true; $('noticeBackdrop').hidden = true; state.staff.notice.open = false; state.staff.notice.busy = false;
+}
+function saveNoticeForm() {
+  var f = state.staff.notice; if (f.busy || !f.open) return;
+  var tk = ($('nfTitleKo').value || '').trim(), tt = ($('nfTitleTh').value || '').trim();
+  if (!tk && !tt) { $('noticeError').textContent = t('noticeErrTitle'); $('noticeError').hidden = false; return; }
+  var editing = f.row ? findNotice(f.row) : null;
+  var payload = {
+    type: $('nfType').value === 'MANUAL' ? 'MANUAL' : 'NOTICE', category: ($('nfCategory').value || '').trim(),
+    pinned: $('nfPinned').classList.contains('on'),
+    titleKo: tk, titleTh: tt, bodyKo: $('nfBodyKo').value || '', bodyTh: $('nfBodyTh').value || '',
+    link: ($('nfLink').value || '').trim()
+  };
+  if (f.row) { payload.row = f.row; payload.id = f.id; }
+  if (editing && editing.date) payload.date = editing.date;
+  f.busy = true; $('noticeSave').disabled = true; renderStaffFormTexts(); $('noticeError').hidden = true;
+  Bridge.saveNotice(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('noticeSave').disabled = false; renderStaffFormTexts();
+    if (res && res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      closeNoticeSheet(); showToast(t('noticeSaved'));
+      renderStaffTab(); renderNotices();
+    } else if (res && res.error === 'FORBIDDEN') { $('noticeError').textContent = t('staffNoPerm'); $('noticeError').hidden = false; }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeNoticeSheet(); handleSessionExpired(); }
+    else { $('noticeError').textContent = (res && res.message) ? res.message : t('noticeSaveFail'); $('noticeError').hidden = false; }
+  }, function () {
+    f.busy = false; $('noticeSave').disabled = false; renderStaffFormTexts();
+    $('noticeError').textContent = t('noticeSaveFail'); $('noticeError').hidden = false;
+  });
+}
+function toggleNoticePin(rowOrId) {
+  var n = findNotice(rowOrId); if (!n) return;
+  var payload = { row: n.row, id: n.id, type: n.type, category: n.category, pinned: !n.pinned, titleKo: n.titleKo, titleTh: n.titleTh, bodyKo: n.bodyKo, bodyTh: n.bodyTh, link: n.link, date: n.date, author: n.author };
+  Bridge.saveNotice(state.auth.token, payload).then(function (res) {
+    if (res && res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      showToast(t('noticeSaved')); renderStaffTab(); renderNotices();
+    } else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('noticeSaveFail'));
+  }, function () { showToast(t('noticeSaveFail')); });
+}
+function deleteNoticeRow(rowOrId) {
+  Bridge.deleteNotice(state.auth.token, rowOrId).then(function (res) {
+    if (res && res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      showToast(t('noticeDeleted')); renderStaffTab(); renderNotices();
+    } else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('noticeSaveFail'));
+  }, function () { showToast(t('noticeSaveFail')); });
+}
+
+/* ---------------- v7: 급여명세서 (A4/모바일 인쇄) ---------------- */
+function closePayslip() {
+  state.payslip.open = false; state.payslip.data = null; state.payslip.error = '';
+  var ov = $('payslipOverlay'); if (ov) ov.hidden = true;
+}
+function openPayslip(staffId, month) {
+  if (!staffId) return;
+  state.payslip = { open: true, loading: true, data: null, staffId: staffId, month: month || '', error: '' };
+  $('payslipOverlay').hidden = false;
+  $('payslipOverlay').scrollTop = 0;
+  $('psDoc').innerHTML = '<div class="inv-empty">' + esc(t('payLoading')) + '</div>';
+  Bridge.getPayslip(state.auth.token, staffId, month).then(function (res) {
+    state.payslip.loading = false;
+    if (res && res.ok) { state.payslip.data = res; state.payslip.month = res.month; renderPayslip(); }
+    else if (res && res.error === 'FORBIDDEN') { closePayslip(); showToast(t('staffNoPerm')); }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closePayslip(); handleSessionExpired(); }
+    else { state.payslip.error = (res && (res.message || res.error)) ? (res.message || res.error) : t('payFail'); renderPayslip(); }
+  }, function (err) { state.payslip.loading = false; state.payslip.error = String(err && err.message || err) || t('payFail'); renderPayslip(); });
+}
+function psKv(k, v) { return '<div class="ps-kv"><span class="k">' + esc(k) + '</span><b>' + esc(v) + '</b></div>'; }
+function psMoney(v) { return thb(v); }
+function renderPayslip() {
+  var ov = $('payslipOverlay'); var doc = $('psDoc');
+  if (!ov || !doc) return;
+  if (!state.payslip.open) { ov.hidden = true; return; }
+  if (state.payslip.loading) { doc.innerHTML = '<div class="inv-empty">' + esc(t('payLoading')) + '</div>'; return; }
+  if (state.payslip.error || !state.payslip.data) {
+    doc.innerHTML = '<div class="inv-empty">' + esc(t('payFail')) + (state.payslip.error ? ' · ' + esc(state.payslip.error) : '') + '</div>';
+    return;
+  }
+  var d = state.payslip.data;
+  var st = d.staff || {};
+  var dn = personName(st.name, st.id);
+  var monthTxt = d.month;
+  var comp = d.compLeave || { earned: 0, used: 0, remaining: 0, dates: [] };
+  var baseTxt = d.baseEntered ? psMoney(d.baseSalary) : ('— (' + t('payUnentered') + ')');
+  var html = '';
+  html += '<div class="ps-head"><div><div class="ps-company">Elder Burger Thonglor</div><div class="ps-doc-title">' + esc(t('payDocTitle')) + '</div></div>' +
+    '<div class="ps-meta">' + esc(t('payMonth') + ' ' + monthTxt) + '<br>' + esc(t('payGenAt', { ts: d.generatedAt || '' })) + '</div></div>';
+  html += '<div class="ps-grid">' +
+    psKv(t('payEmployee'), dn) + psKv(t('payJob'), jobLabel(st.job)) +
+    psKv(t('payStaffId'), st.id || '') + psKv(t('payDays'), t('payDayUnit', { n: d.daysAttended })) +
+    '</div>';
+  html += '<div class="ps-sec-title">' + esc(t('payEarnings')) + '</div>';
+  html += psKv(t('payBase'), baseTxt);
+  html += psKv(t('paySc'), psMoney(d.scTotal));
+  html += psKv(t('payTips'), psMoney(d.tips));
+  html += psKv(t('payDeduct'), '-฿' + fmt2(d.deduction));
+  html += psKv(t('paySso'), '-฿' + fmt2(d.sso));
+  if (!d.scEligible) html += '<div class="ps-note">' + esc(t('payScExcluded')) + '</div>';
+  html += '<div class="ps-total"><div><div class="k">' + esc(t('payNet')) + '</div></div>' +
+    '<div style="text-align:right"><div class="v">' + esc(psMoney(d.net)) + '</div>' +
+    '<div class="krw">' + esc(krw(d.krw)) + ' · ' + esc(t('payKrwFmt', { fx: d.fx })) + '</div></div></div>';
+  html += '<div class="ps-sec-title">' + esc(t('payComp')) + '</div>';
+  html += '<div class="ps-grid">' +
+    psKv(t('payCompEarned'), t('payCompUnit', { n: comp.earned })) +
+    psKv(t('payCompUsed'), t('payCompUnit', { n: comp.used })) +
+    psKv(t('payCompRemain'), t('payCompUnit', { n: comp.remaining })) +
+    '</div>';
+  if (comp.dates && comp.dates.length) {
+    var dts = comp.dates.map(function (x) {
+      var nm = state.lang === 'th' ? (x.nameTh || x.nameEn || '') : (x.nameKo || x.nameTh || x.nameEn || '');
+      return x.date + ' ' + nm;
+    }).join(' / ');
+    html += '<div class="ps-dates">' + esc(t('payCompDates') + ': ' + dts) + '</div>';
+  }
+  html += '<div class="ps-sec-title">' + esc(t('payScDetail')) + '</div>';
+  var det = d.details || [];
+  if (det.length) {
+    html += '<table class="ps-tbl"><thead><tr><th>' + esc(t('payColDate')) + '</th><th>' + esc(t('payColSales')) + '</th><th>' + esc(t('payColPool')) + '</th><th>' + esc(t('payColStaff')) + '</th><th>' + esc(t('payColShare')) + '</th></tr></thead><tbody>';
+    det.forEach(function (x) {
+      html += '<tr><td>' + esc(x.date) + '</td><td>' + esc(fmt2(x.baseSales)) + '</td><td>' + esc(fmt2(x.pool)) + '</td><td>' + esc(String(x.staffCount)) + '</td><td>' + esc(fmt2(x.share)) + '</td></tr>';
+    });
+    html += '<tr class="total"><td>' + esc(t('payTotal')) + '</td><td></td><td></td><td></td><td>' + esc(fmt2(d.scTotal)) + '</td></tr></tbody></table>';
+  } else {
+    html += '<div class="ps-note">' + esc(t('payUnentered')) + '</div>';
+  }
+  html += '<div class="ps-note">' + esc(t('payNote')) + '</div>';
+  doc.innerHTML = html;
 }
 
 /* ---------------- init ---------------- */
@@ -2335,6 +3293,88 @@ function bindEvents() {
       renderPriceTrends();
     });
   }
+  // v7: notices card (attendance tab)
+  $('noticeToggle').addEventListener('click', function () {
+    state.notices.open = !state.notices.open;
+    renderNotices();
+    if (state.notices.open && !state.notices.loaded) loadNotices(false);
+  });
+  $('noticeToggle').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.click(); }
+  });
+  $('noticeFilter').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.filter-chip') : null;
+    if (!b) return;
+    state.notices.filter = b.getAttribute('data-filter') || 'ALL';
+    renderNotices();
+  });
+  // v7: staff admin tab
+  $('staffAddBtn').addEventListener('click', function () { openStaffSheet(null); });
+  $('staffList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.staff-card'); if (!card) return;
+    var id = card.getAttribute('data-staff');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openStaffSheet(findStaff(id));
+    else if (act === 'payslip') { $('payslipStaff').value = id; openPayslip(id, $('payslipMonth').value); }
+    else if (act === 'pin') resetPinFor(id);
+  });
+  $('staffCancel').addEventListener('click', closeStaffSheet);
+  $('staffBackdrop').addEventListener('click', closeStaffSheet);
+  $('staffSave').addEventListener('click', saveStaffForm);
+  $('sfPerms').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.toggle-btn') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-perm');
+    state.staff.form.perms[k] = !state.staff.form.perms[k];
+    setToggle(b, state.staff.form.perms[k]);
+  });
+  $('sfSc').addEventListener('click', function () {
+    state.staff.form.sc = !state.staff.form.sc;
+    setToggle(this, state.staff.form.sc);
+  });
+  // v7: holidays admin
+  $('holidayAddBtn').addEventListener('click', function () { openHolidaySheet(null); });
+  $('adminHolidayList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var row = btn.closest('.admin-row'); if (!row) return;
+    var r = row.getAttribute('data-row');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openHolidaySheet(findHoliday(r));
+    else if (act === 'del') deleteHolidayRow(r);
+  });
+  $('holidayCancel').addEventListener('click', closeHolidaySheet);
+  $('holidayBackdrop').addEventListener('click', closeHolidaySheet);
+  $('holidaySave').addEventListener('click', saveHolidayForm);
+  // v7: notices admin
+  $('noticeAddBtn').addEventListener('click', function () { openNoticeSheet(null); });
+  $('adminNoticeList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var row = btn.closest('.admin-row'); if (!row) return;
+    var r = row.getAttribute('data-row');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openNoticeSheet(findNotice(r));
+    else if (act === 'pin') toggleNoticePin(r);
+    else if (act === 'del') deleteNoticeRow(r);
+  });
+  $('noticeCancel').addEventListener('click', closeNoticeSheet);
+  $('noticeBackdrop').addEventListener('click', closeNoticeSheet);
+  $('noticeSave').addEventListener('click', saveNoticeForm);
+  $('nfPinned').addEventListener('click', function () { setToggle(this, !this.classList.contains('on')); });
+  // v7: payslip
+  $('payslipOpenBtn').addEventListener('click', function () { openPayslip($('payslipStaff').value, $('payslipMonth').value); });
+  $('psCloseBtn').addEventListener('click', closePayslip);
+  $('psPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (state.payslip.open) closePayslip();
+    else if (state.staff.form.open) closeStaffSheet();
+    else if (state.staff.holiday.open) closeHolidaySheet();
+    else if (state.staff.notice.open) closeNoticeSheet();
+  });
 }
 function initApp() {
   document.body.classList.toggle('demo', IS_DEMO);
