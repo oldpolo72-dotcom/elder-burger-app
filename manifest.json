@@ -1,0 +1,27 @@
+{
+  "name": "엘더버거 올인원",
+  "short_name": "엘더버거",
+  "description": "엘더버거 통로 매장 관리 — 직원 로그인·출퇴근/휴식 · 영수증 OCR·미결제/거래처 폴더 · 단가 변동 추적 · 매출 리포트",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1B365D",
+  "background_color": "#FBF7EE",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
