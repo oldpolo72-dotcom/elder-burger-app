@@ -299,6 +299,65 @@ main{
 .vd-grid .k{color:var(--muted); font-weight:600; white-space:nowrap}
 .vd-grid .v{color:var(--ink); word-break:break-word}
 
+/* ---------- v7.3: 결재 요청 요약 (다중 선택 · 플로팅 바 · 모달) ---------- */
+.inv-select-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 0 2px; margin-top:2px; border-top:1px solid var(--line)}
+.inv-select-row[hidden]{display:none}
+.inv-select-all{display:inline-flex; align-items:center; gap:7px; padding:6px 11px 6px 8px; border-radius:999px; background:var(--cream); border:1px solid var(--line); font-size:11px; font-weight:700; color:var(--denim)}
+.inv-select-all .box{width:16px; height:16px; border-radius:5px; border:1.6px solid rgba(29,27,25,.28); background:var(--paper); position:relative; display:block; flex-shrink:0}
+.inv-select-all.on{background:#EAF0F5; border-color:var(--denim)}
+.inv-select-all.on .box{background:var(--denim); border-color:var(--denim)}
+.inv-select-all.on .box:after{content:""; position:absolute; left:4.5px; top:1.5px; width:4px; height:8px; border:solid #fff; border-width:0 1.8px 1.8px 0; transform:rotate(45deg)}
+.inv-select-count{font-size:10px; font-weight:700; color:var(--denim)}
+.inv-check{appearance:none; -webkit-appearance:none; width:22px; height:22px; border-radius:7px; border:1.8px solid rgba(29,27,25,.28); background:var(--paper); flex-shrink:0; margin-top:15px; margin-right:-3px; position:relative; cursor:pointer; transition:background .12s, border-color .12s}
+.inv-check:checked{background:var(--denim); border-color:var(--denim)}
+.inv-check:checked:after{content:""; position:absolute; left:6.5px; top:2.5px; width:5px; height:10px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg)}
+.inv-item.compact .inv-check{width:20px; height:20px; border-radius:6px; margin-top:8px}
+.inv-item.compact .inv-check:checked:after{left:6px; top:2px; width:4.5px; height:9px}
+.approval-bar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(var(--nav-h) + 10px + env(safe-area-inset-bottom)); width:calc(100% - 24px); max-width:406px; z-index:36; display:flex; flex-direction:column; gap:8px; padding:11px 12px 12px; border-radius:18px; background:linear-gradient(135deg,var(--denim),var(--denim-deep)); color:#fff; box-shadow:0 10px 24px rgba(36,64,92,.34)}
+.approval-bar[hidden]{display:none}
+.ap-bar-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px}
+.ap-bar-count{font-size:9.5px; font-weight:600; color:rgba(255,255,255,.78); letter-spacing:.01em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0}
+.ap-bar-amt{font-size:13px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; flex-shrink:0}
+.ap-open-btn{width:100%; height:42px; border-radius:13px; background:#fff; color:var(--denim); font-size:13px; font-weight:700; white-space:nowrap; box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.ap-open-btn:active{transform:translateY(1px)}
+body.ap-active main{padding-bottom:calc(var(--nav-h) + 124px + env(safe-area-inset-bottom))}
+.ap-sheet{max-height:88vh; display:flex; flex-direction:column; overflow:hidden}
+.ap-sheet[hidden]{display:none}
+.ap-head{display:flex; flex-direction:column; gap:9px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.ap-langseg{display:flex; align-self:flex-start; gap:2px; padding:3px; border-radius:999px; background:var(--cream)}
+.ap-langseg button{font-size:11px; font-weight:700; padding:6px 11px; border-radius:999px; color:var(--muted)}
+.ap-langseg button.active{background:var(--denim); color:#fff}
+.ap-text{flex:1; min-height:160px; max-height:46vh; margin-top:11px; padding:13px 14px; border-radius:14px; background:var(--cream); border:1px solid var(--line); font-size:12.5px; line-height:1.6; white-space:pre-wrap; word-break:break-word; overflow-y:auto; -webkit-overflow-scrolling:touch; color:var(--ink); user-select:text; -webkit-user-select:text}
+.ap-fallback{position:fixed; left:-9999px; top:0; width:1px; height:1px; opacity:0}
+.ap-sheet .sheet-actions{flex-shrink:0; margin-top:12px}
+.ap-sheet .sheet-actions .btn-ghost{padding:0 4px; font-size:12px}
+.ap-sheet [hidden]{display:none !important}
+.ap-viewseg{display:flex; gap:4px; padding:3px; border-radius:13px; background:var(--cream)}
+.ap-viewseg button{flex:1; min-height:32px; padding:6px 8px; border-radius:10px; font-size:11px; font-weight:700; color:var(--muted); line-height:1.25}
+.ap-viewseg button.active{background:var(--paper); color:var(--denim); box-shadow:0 1px 4px rgba(29,27,25,.14)}
+.apr-wrap{flex:1; min-height:160px; max-height:58vh; overflow-y:auto; -webkit-overflow-scrolling:touch; margin-top:11px; border-radius:14px; background:#fff; border:1px solid var(--line); padding:12px 10px}
+.apr-doc{color:#111; font-size:8.5px; line-height:1.3}
+.apr-title{text-align:center; font-size:13px; font-weight:800; letter-spacing:.01em; margin:1px 0 6px}
+.apr-meta{font-size:9px; line-height:1.45; margin-bottom:5px}
+.apr-meta b{font-weight:700}
+.apr-tbl{width:100%; border-collapse:collapse; table-layout:fixed}
+.apr-tbl th,.apr-tbl td{border:1px solid #111; padding:2px 3px; font-size:8px; vertical-align:middle; word-break:break-word; color:#111}
+.apr-tbl th{font-weight:700; text-align:center}
+.apr-c-date{white-space:nowrap; text-align:center; font-size:7.5px}
+.apr-c-qty,.apr-c-price{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.apr-c-unit{text-align:center}
+.apr-c-prod{text-align:left}
+.apr-memo{color:#333}
+.apr-ko{color:#444; font-style:italic}
+.apr-blank td{height:12px}
+.apr-total-row td{font-weight:800; text-align:center}
+.apr-total-row .apr-c-price{text-align:right}
+.apr-approve-cap{width:62%; margin-left:auto; text-align:center; font-size:10px; font-weight:800; margin-top:8px; margin-bottom:2px}
+.apr-approve{width:62%; margin-left:auto; border-collapse:collapse; table-layout:fixed}
+.apr-approve td{border:1px solid #111; text-align:center; font-size:8px; padding:2px 3px; vertical-align:middle; color:#111; word-break:break-word}
+.apr-sign-row td{height:34px}
+.apr-who{font-weight:700}
+
 /* ---------- attendance tab ---------- */
 .att-me-card{padding:13px 14px}
 .att-me-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:9px}
@@ -609,6 +668,26 @@ body:not(.demo) .demo-only{display:none !important}
   .toast{display:none !important}
   .ps-tbl tr,.ps-total{page-break-inside:avoid}
 }
+/* ---------- v7.3: Payment Requisition Form A4 print (body.apr-form-open 일 때만) ---------- */
+@media print{
+  @page{size:A4; margin:12mm}
+  body.apr-form-open{background:#fff !important}
+  body.apr-form-open > #app{display:block !important; position:static !important; max-width:none !important; width:auto !important; min-height:0 !important; margin:0 !important; background:#fff !important; box-shadow:none !important}
+  body.apr-form-open > #app > *{display:none !important}
+  body.apr-form-open > #app > #approvalSheet{display:block !important; position:static !important; left:auto !important; bottom:auto !important; transform:none !important; width:auto !important; max-width:none !important; max-height:none !important; overflow:visible !important; box-shadow:none !important; border-radius:0 !important; padding:0 !important; background:#fff !important; z-index:auto !important}
+  body.apr-form-open #approvalSheet > *{display:none !important}
+  body.apr-form-open #approvalSheet > #aprWrap{display:block !important; max-height:none !important; overflow:visible !important; border:0 !important; border-radius:0 !important; padding:0 !important; margin:0 !important; background:#fff !important}
+  body.apr-form-open .apr-doc{font-size:11px; line-height:1.4; padding:0}
+  body.apr-form-open .apr-title{font-size:20px; margin:0 0 10px; letter-spacing:.01em}
+  body.apr-form-open .apr-meta{font-size:12px; margin-bottom:8px}
+  body.apr-form-open .apr-tbl th, body.apr-form-open .apr-tbl td{font-size:10px; padding:5px 6px}
+  body.apr-form-open .apr-blank td{height:20px}
+  body.apr-form-open .apr-approve-cap{font-size:13px; margin-top:18px}
+  body.apr-form-open .apr-approve td{font-size:11px; padding:5px 6px}
+  body.apr-form-open .apr-sign-row td{height:70px}
+  body.apr-form-open .apr-tbl tr, body.apr-form-open .apr-approve tr{page-break-inside:avoid}
+  body.apr-form-open .toast, body.apr-form-open .sheet-backdrop{display:none !important}
+}
 </style>
 </head>
 <body class="logged-out">
@@ -727,6 +806,10 @@ body:not(.demo) .demo-only{display:none !important}
               <div class="inv-list-sub" id="unpaidSummary">—</div>
             </div>
             <span class="inv-chip" id="unpaidChip">0</span>
+          </div>
+          <div class="inv-select-row" id="invSelectRow" hidden>
+            <button type="button" class="inv-select-all" id="invSelectAllBtn" aria-pressed="false"><span class="box" aria-hidden="true"></span><span id="invSelectAllTxt">전체 선택</span></button>
+            <span class="inv-select-count" id="invSelectCount"></span>
           </div>
           <div id="invList" class="inv-list"></div>
         </div>
@@ -941,6 +1024,15 @@ body:not(.demo) .demo-only{display:none !important}
     <button type="button" class="nav-btn" id="navStaffBtn" data-tab="staff" style="display:none"><span class="nav-ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><path d="M16 5.4a3 3 0 0 1 0 5.2"/><path d="M17.5 14.2a4.5 4.5 0 0 1 3 4.3"/></svg></span><span data-i18n="navStaff">직원관리</span></button>
   </nav>
 
+  <!-- ================= APPROVAL SUMMARY BAR (v7.3) ================= -->
+  <div class="approval-bar" id="approvalBar" hidden>
+    <div class="ap-bar-top">
+      <div class="ap-bar-count" id="apBarCount">—</div>
+      <div class="ap-bar-amt" id="apBarAmount">—</div>
+    </div>
+    <button type="button" class="ap-open-btn" id="apOpenBtn" data-i18n="apBtn">결재 요청 문구 만들기</button>
+  </div>
+
   <!-- ================= PAY SHEET ================= -->
   <div class="sheet-backdrop" id="payBackdrop" hidden></div>
   <div class="sheet" id="paySheet" hidden>
@@ -1092,6 +1184,33 @@ body:not(.demo) .demo-only{display:none !important}
         <button type="button" class="btn-ghost" id="noticeCancel" data-i18n="cancel">취소</button>
         <button type="button" class="btn-primary" id="noticeSave"><span id="noticeSaveText" data-i18n="save">저장</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= APPROVAL SUMMARY SHEET (v7.3) ================= -->
+  <div class="sheet-backdrop" id="approvalBackdrop" hidden></div>
+  <div class="sheet tall ap-sheet" id="approvalSheet" hidden role="dialog" aria-modal="true" aria-labelledby="apSheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="ap-head">
+      <div class="sheet-title" id="apSheetTitle" data-i18n="apTitle">결재 요청 문구</div>
+      <div class="ap-viewseg" id="apViewSeg" role="tablist">
+        <button type="button" role="tab" data-apview="msg" class="active" data-i18n="apViewMsg">단체방 문구</button>
+        <button type="button" role="tab" data-apview="form" data-i18n="apViewForm">Payment Requisition Form (A4 인쇄)</button>
+      </div>
+      <div class="ap-langseg" id="apLangSeg" role="group" aria-label="Language">
+        <button type="button" data-aplang="ko" class="active">한국어</button>
+        <button type="button" data-aplang="th">ไทย</button>
+        <button type="button" data-aplang="mix" data-i18n="apLangMix">혼용(한·태)</button>
+      </div>
+    </div>
+    <div class="ap-text" id="apText" tabindex="0"></div>
+    <div class="apr-wrap" id="aprWrap" hidden><div class="apr-doc" id="aprDoc"></div></div>
+    <textarea id="apFallback" class="ap-fallback" readonly aria-hidden="true" tabindex="-1"></textarea>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="apClearBtn" data-i18n="apClear">선택 해제</button>
+      <button type="button" class="btn-ghost" id="apCloseBtn" data-i18n="apClose">닫기</button>
+      <button type="button" class="btn-primary" id="apCopyBtn"><span id="apCopyTxt" data-i18n="apCopy">문구 복사</span></button>
+      <button type="button" class="btn-primary" id="apPrintBtn" hidden data-i18n="apPrint">인쇄 / PDF 저장</button>
     </div>
   </div>
 
@@ -1341,7 +1460,14 @@ var I18N = {
     staffHolidayTitle: '지정 공휴일', holidayAdd: '공휴일 추가', holidayFormTitle: '지정 공휴일',
     holidayDate: '날짜', holidayNameKo: '명칭 (한국어)', holidayNameTh: '명칭 (태국어)', holidayNameEn: '명칭 (영어)', holidayNote: '비고',
     holidaySaved: '공휴일이 저장되었습니다', holidayDeleted: '공휴일이 삭제되었습니다', holidaySaveFail: '공휴일 저장에 실패했습니다',
-    holidayErrDate: '날짜를 입력해 주세요.', holidayErrName: '명칭을 입력해 주세요.'
+    holidayErrDate: '날짜를 입력해 주세요.', holidayErrName: '명칭을 입력해 주세요.',
+    /* v7.3 approval summary */
+    selAll: '전체 선택', selClear: '전체 해제', apSelectAria: '결재 요청에 포함',
+    apBtn: '결재 요청 문구 만들기', apTitle: '결재 요청 문구', apLangMix: '혼용(한·태)',
+    apClear: '선택 해제', apClose: '닫기', apCopy: '문구 복사',
+    apCopied: '문구가 복사되었습니다', apCopyFail: '복사에 실패했습니다 — 문구를 길게 눌러 직접 복사해 주세요', apCleared: '선택이 해제되었습니다',
+    apCountFmt: '선택 {n}건', apAmountHidden: '금액 비공개',
+    apViewMsg: '단체방 문구', apViewForm: 'Payment Requisition Form (A4 인쇄)', apPrint: '인쇄 / PDF 저장'
   },
   th: {
     appTitle: 'Elder Burger', modeDemo: 'เดโม', modeLive: 'LIVE',
@@ -1457,7 +1583,14 @@ var I18N = {
     staffHolidayTitle: 'วันหยุดกำหนด', holidayAdd: 'เพิ่มวันหยุด', holidayFormTitle: 'วันหยุดกำหนด',
     holidayDate: 'วันที่', holidayNameKo: 'ชื่อ (ภาษาเกาหลี)', holidayNameTh: 'ชื่อ (ภาษาไทย)', holidayNameEn: 'ชื่อ (ภาษาอังกฤษ)', holidayNote: 'หมายเหตุ',
     holidaySaved: 'บันทึกวันหยุดแล้ว', holidayDeleted: 'ลบวันหยุดแล้ว', holidaySaveFail: 'บันทึกวันหยุดไม่สำเร็จ',
-    holidayErrDate: 'กรุณากรอกวันที่', holidayErrName: 'กรุณากรอกชื่อ'
+    holidayErrDate: 'กรุณากรอกวันที่', holidayErrName: 'กรุณากรอกชื่อ',
+    /* v7.3 approval summary */
+    selAll: 'เลือกทั้งหมด', selClear: 'ยกเลิกการเลือกทั้งหมด', apSelectAria: 'รวมในข้อความขออนุมัติ',
+    apBtn: 'สร้างข้อความขออนุมัติชำระ', apTitle: 'ข้อความขออนุมัติชำระ', apLangMix: 'ไทย+เกาหลี',
+    apClear: 'ล้างการเลือก', apClose: 'ปิด', apCopy: 'คัดลอกข้อความ',
+    apCopied: 'คัดลอกข้อความแล้ว', apCopyFail: 'คัดลอกไม่สำเร็จ — กดข้อความค้างไว้เพื่อคัดลอกเอง', apCleared: 'ล้างการเลือกแล้ว',
+    apCountFmt: 'เลือก {n} รายการ', apAmountHidden: 'ไม่แสดงยอดเงิน',
+    apViewMsg: 'ข้อความกลุ่ม', apViewForm: 'Payment Requisition Form (A4)', apPrint: 'พิมพ์ / บันทึก PDF'
   }
 };
 
@@ -1552,7 +1685,8 @@ var state = {
   invoice: {
     base64: '', mimeType: 'image/jpeg', fileName: '', previewUrl: '', note: '',
     loading: false, result: null, error: '', view: 'unpaid', list: [], expandedVendor: '',
-    paySheet: { open: false, row: null, vendor: '', amount: 0, method: '현금', date: '', busy: false }, vendorSheet: { open: false, vendor: '' }
+    paySheet: { open: false, row: null, vendor: '', amount: 0, method: '현금', date: '', busy: false }, vendorSheet: { open: false, vendor: '' },
+    selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' }
   },
   att: {
     me: null, logs: [], allLogs: [],
@@ -1695,6 +1829,7 @@ function setLang(lang) {
   renderPriceTrends();
   renderResult();
   renderInvoices();
+  renderApprovalSheet();
   renderLoginTexts();
   renderPinTexts();
   renderGpsBadge();
@@ -1723,6 +1858,7 @@ function setTab(tab) {
   if (tab === 'attendance') { updateClock(); ensureGps(); if (state.auth.token) { loadAttendance(); loadNotices(false); } }
   if (tab === 'report' && can('report') && !state.report.priceLoaded) loadPriceTrends();
   if (tab === 'staff' && isOwner()) loadStaffAdmin(false);
+  renderApprovalBar();
 }
 
 /* ---------------- auth / session ---------------- */
@@ -1743,6 +1879,12 @@ function showLogin() {
   state.att.me = null; state.att.logs = []; state.att.allLogs = []; state.att.busy = false; state.att.pending = ''; state.att.seq = (state.att.seq || 0) + 1;
   state.invoice.list = []; state.invoice.result = null; state.invoice.view = 'unpaid'; state.invoice.expandedVendor = '';
   state.invoice.vendorSheet = { open: false, vendor: '' };
+  state.invoice.selected = {}; state.invoice.approval = { open: false, lang: '', view: 'msg', text: '' };
+  document.body.classList.remove('apr-form-open');
+  if ($('approvalSheet')) $('approvalSheet').hidden = true;
+  if ($('approvalBackdrop')) $('approvalBackdrop').hidden = true;
+  if ($('approvalBar')) $('approvalBar').hidden = true;
+  document.body.classList.remove('ap-active');
   if ($('vendorSheet')) $('vendorSheet').hidden = true;
   if ($('vendorBackdrop')) $('vendorBackdrop').hidden = true;
   state.report.priceTrends = []; state.report.priceLoaded = false;
@@ -2320,6 +2462,440 @@ function payLabelTh(v) {
   return v || '';
 }
 
+/* ---------------- v7.3: 결재 요청 요약 (다중 선택 · 플로팅 바 · 모달) ---------------- */
+var APPROVAL_FX = 39.2;
+var APPROVAL_TXT = {
+  ko: {
+    title: '{date} 결제 요청',
+    warn: '확인필요 항목 {n}건 포함 — 승인 전 금액·중복 여부 확인',
+    total: '총 결제 요청 금액: ฿{thb} · 총 {n}건',
+    totalHidden: '총 결제 요청 금액: {amt} · 총 {n}건',
+    krw: '참고 원화: {krw} (1 THB = {fx} KRW)',
+    inv: '인보이스', issued: '발행일', method: '결제수단', memo: '비고', review: '확인필요', dup: '중복 의심',
+    itemSep: ' · ', colon: ': ',
+    hiddenAmt: '금액 비공개',
+    footer: 'SCB 매장 통장 이체 예정 · 대표님 확인 및 토큰 승인 부탁드립니다.'
+  },
+  th: {
+    title: '{date} ขออนุมัติโอนชำระ',
+    warn: 'มีรายการ "ต้องตรวจสอบ" {n} รายการ — กรุณาตรวจสอบยอดเงินและรายการซ้ำก่อนอนุมัติ',
+    total: 'ยอดขออนุมัติรวม: ฿{thb} · ทั้งหมด {n} รายการ',
+    totalHidden: 'ยอดขออนุมัติรวม: {amt} · ทั้งหมด {n} รายการ',
+    krw: 'อ้างอิงเงินวอน: {krw} (1 THB = {fx} KRW)',
+    inv: 'เลขที่บิล', issued: 'วันที่ออกบิล', method: 'ช่องทางชำระ', memo: 'หมายเหตุ', review: 'ต้องตรวจสอบ', dup: 'อาจซ้ำ',
+    itemSep: ' · ', colon: ': ',
+    hiddenAmt: 'ไม่แสดงยอดเงิน',
+    footer: 'จะโอนเข้าบัญชีร้าน SCB · รบกวนเจ้าของร้านตรวจสอบและอนุมัติผ่าน token'
+  },
+  mix: {
+    title: '{date} 결제 요청 / ขออนุมัติโอนชำระ',
+    warn: '확인필요(ต้องตรวจสอบ) 항목 {n}건 포함 — 승인 전 금액·중복 여부 확인',
+    total: '총 결제 요청 금액 / ยอดขออนุมัติรวม: ฿{thb} · 총 {n}건 / ทั้งหมด {n} รายการ',
+    totalHidden: '총 결제 요청 금액 / ยอดขออนุมัติรวม: {amt} · 총 {n}건 / ทั้งหมด {n} รายการ',
+    krw: '참고 원화 / อ้างอิงเงินวอน: {krw} (1 THB = {fx} KRW)',
+    inv: '인보이스/เลขที่บิล', issued: '발행일/วันที่ออกบิล', method: '결제수단/ช่องทางชำระ', memo: '비고/หมายเหตุ', review: '확인필요/ต้องตรวจสอบ', dup: '중복 의심/อาจซ้ำ',
+    itemSep: ' · ', colon: ': ',
+    hiddenAmt: '금액 비공개 / ไม่แสดงยอดเงิน',
+    footer: 'SCB 매장 통장 이체 예정 · 대표님 확인 및 토큰 승인 부탁드립니다. / จะโอนเข้าบัญชีร้าน SCB · รบกวนเจ้าของร้านตรวจสอบและอนุมัติผ่าน token'
+  }
+};
+function apFill(tpl, map) {
+  var out = String(tpl == null ? '' : tpl);
+  Object.keys(map).forEach(function (k) { out = out.split('{' + k + '}').join(map[k]); });
+  return out;
+}
+function invSelectable(inv) { return !isPaidStatus(inv.payStatus) || inv.review === '확인필요'; }
+function selectedInvoices() {
+  var map = state.invoice.selected || {};
+  var list = state.invoice.list || [];
+  var out = [];
+  for (var i = 0; i < list.length; i++) if (map[String(list[i].row)] && invSelectable(list[i])) out.push(list[i]);
+  return out;
+}
+function selectableInvoicesInList() {
+  var list = state.invoice.list || [];
+  var uploadOnly = can('invoiceUpload') && !can('invoicePay') && !can('report');
+  var unpaid = list.filter(function (x) { return !isPaidStatus(x.payStatus); });
+  var paid = list.filter(function (x) { return isPaidStatus(x.payStatus); });
+  unpaid.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.row - a.row); });
+  paid.sort(function (a, b) { return String(b.paidDate || b.date).localeCompare(String(a.paidDate || a.date)) || (b.row - a.row); });
+  var rows = unpaid.filter(invSelectable);
+  if (!uploadOnly) paid.slice(0, 8).forEach(function (x) { if (invSelectable(x)) rows.push(x); });
+  return rows;
+}
+function pruneInvoiceSelection() {
+  var map = state.invoice.selected || {};
+  var valid = {};
+  var rows = selectableInvoicesInList();
+  for (var i = 0; i < rows.length; i++) if (map[String(rows[i].row)]) valid[String(rows[i].row)] = true;
+  state.invoice.selected = valid;
+}
+function invSelectionTotals(invs) {
+  var hiddenAll = invs.length > 0, total = 0;
+  for (var i = 0; i < invs.length; i++) {
+    var x = invs[i];
+    if (x.amountsHidden || x.total == null) continue;
+    hiddenAll = false;
+    total += Number(x.total) || 0;
+  }
+  return { total: total, hiddenAll: hiddenAll };
+}
+function updateSelectAllUi() {
+  var row = $('invSelectRow'), btn = $('invSelectAllBtn'), txt = $('invSelectAllTxt'), cnt = $('invSelectCount');
+  if (!row || !btn) return;
+  var rows = selectableInvoicesInList();
+  var sel = selectedInvoices();
+  row.hidden = rows.length === 0;
+  var smap = state.invoice.selected || {};
+  var allOn = rows.length > 0 && rows.every(function (x) { return !!smap[String(x.row)]; });
+  btn.classList.toggle('on', allOn);
+  btn.setAttribute('aria-pressed', allOn ? 'true' : 'false');
+  if (txt) txt.textContent = allOn ? t('selClear') : t('selAll');
+  if (cnt) cnt.textContent = sel.length ? t('apCountFmt', { n: sel.length }) : '';
+}
+function renderApprovalBar() {
+  var bar = $('approvalBar');
+  if (!bar) return;
+  var invs = selectedInvoices();
+  var apOpen = !!(state.invoice.approval && state.invoice.approval.open);
+  var show = !!state.auth.staff && state.tab === 'invoice' && state.invoice.view === 'unpaid' && canInvoiceTab() && invs.length > 0 && !apOpen;
+  bar.hidden = !show;
+  document.body.classList.toggle('ap-active', show);
+  if (!show) return;
+  var tt = invSelectionTotals(invs);
+  $('apBarCount').textContent = t('apCountFmt', { n: invs.length }) + (tt.hiddenAll ? '' : ' · 1 THB = ' + APPROVAL_FX + ' KRW');
+  $('apBarAmount').textContent = tt.hiddenAll ? t('apAmountHidden') : (thb(tt.total) + ' (' + krw(tt.total * APPROVAL_FX) + ')');
+}
+function approvalVendorName(lang, inv) {
+  var v = String(inv.vendorNormalized || inv.vendorOriginal || '—');
+  if (lang !== 'th') return v;
+  return TH_VENDOR_MAP[v] !== undefined ? TH_VENDOR_MAP[v] : thClean(v);
+}
+function approvalPayLabel(lang, v) {
+  var s = String(v == null ? '' : v);
+  if (lang === 'th') {
+    if (s === '현금') return 'เงินสด';
+    if (s === '계좌이체') return 'โอน';
+    if (s === '외상') return 'เครดิต';
+    return thClean(s);
+  }
+  if (lang === 'mix') {
+    if (s === '현금') return '현금/เงินสด';
+    if (s === '계좌이체') return '계좌이체/โอน';
+    if (s === '외상') return '외상/เครดิต';
+    return s;
+  }
+  return s;
+}
+function approvalFree(lang, v) { return lang === 'th' ? thClean(v) : String(v == null ? '' : v); }
+function buildApprovalText(lang) {
+  var L = APPROVAL_TXT[lang] || APPROVAL_TXT.ko;
+  var invs = selectedInvoices().slice().sort(function (a, b) {
+    return String(a.date || '').localeCompare(String(b.date || '')) || (a.row - b.row);
+  });
+  if (!invs.length) return '';
+  var date = todayBangkok();
+  var tt = invSelectionTotals(invs);
+  var reviewCount = invs.filter(function (x) { return x.review === '확인필요'; }).length;
+  var lines = [];
+  lines.push(apFill(L.title, { date: date }));
+  if (reviewCount > 0) lines.push(apFill(L.warn, { n: reviewCount }));
+  lines.push('');
+  if (tt.hiddenAll) lines.push(apFill(L.totalHidden, { amt: L.hiddenAmt, n: invs.length }));
+  else {
+    lines.push(apFill(L.total, { thb: fmt2(tt.total), n: invs.length }));
+    lines.push(apFill(L.krw, { krw: krw(tt.total * APPROVAL_FX), fx: APPROVAL_FX }));
+  }
+  lines.push('');
+  invs.forEach(function (x, i) {
+    var hid = !!x.amountsHidden || x.total == null;
+    lines.push((i + 1) + '. ' + approvalVendorName(lang, x) + ' — ' + (hid ? L.hiddenAmt : thb(x.total)));
+    var detail = L.inv + ' ' + approvalFree(lang, x.invoiceNumber || '—') + L.itemSep + L.issued + ' ' + (x.date || '—');
+    var pm = String(x.paymentMethod || '').trim();
+    if (pm && pm !== '외상') detail += L.itemSep + L.method + ' ' + approvalPayLabel(lang, pm);
+    if (x.review === '확인필요') detail += L.itemSep + L.review;
+    if (x.duplicate) detail += L.itemSep + L.dup;
+    lines.push('   ' + detail);
+    var memo = String(x.memo || '').trim();
+    if (memo) lines.push('   ' + L.memo + L.colon + approvalFree(lang, memo));
+  });
+  lines.push('');
+  lines.push(L.footer);
+  return lines.join('\n');
+}
+/* ---- Payment Requisition Form: 원문(태국어/영어) + 한국어 병기 ---- */
+var KO_VENDOR_NAMES = {
+  'Makro': '맥로', 'MAKRO': '맥로', 'Freshket': '프레시켓', 'SiamFood': '시암푸드', 'Siam Food Services': '시암푸드',
+  'Kingdom': '킹덤', 'KINGDOM': '킹덤', 'Jidubang': '지두방', 'ThaiNamthip': '타이남팁', 'True Internet': '트루 인터넷',
+  'TRUE INTERNET': '트루 인터넷', 'Shopee': '쇼피', 'Shopee (EasyLife)': '쇼피', 'Grab': '그랩', 'LINE MAN': '라인맨',
+  'The Clover': '더 클로버', 'Global Food': '글로벌 푸드', 'Delish Foods': '델리시 푸드',
+  'TikTok Ads': '틱톡 광고', 'Meta Ads': '메타 광고', 'GPF': 'GPF', 'Payroll': '급여', 'SSO': '사회보험'
+};
+var TH_KO_PERSON = { 'David': '데이비드', 'C.David': '데이비드', 'Dave': '데이비드', 'เดวิด': '데이비드' };
+var TH_KO_TERMS = [
+  ['ไม้เสียบเบอร์เกอร์', '버거 꼬치'], ['ไม้เสียบ', '꼬치'], ['น้ำยาทำความสะอาด', '세정제'], ['น้ำยาล้างจาน', '주방세제'], ['น้ำยาถูพื้น', '바닥세제'],
+  ['ค่าเช่าร้าน', '매장 임대료'], ['ค่าเช่า', '임대료'], ['ค่าน้ำประปา', '수도요금'], ['ค่าน้ำ', '수도요금'], ['ค่าไฟฟ้า', '전기요금'], ['ค่าไฟ', '전기요금'],
+  ['ค่าจ้าง', '인건비'], ['ค่าแรง', '인건비'], ['เงินเดือน', '급여'], ['ค่าขนส่ง', '운송비'], ['ค่าบริการ', '서비스료'], ['ค่าส่วนกลาง', '관리비'],
+  ['ค่าธรรมเนียม', '수수료'], ['ค่าโอน', '송금 수수료'], ['ค่าอินเทอร์เน็ต', '인터넷 요금'], ['ค่าโทรศัพท์', '전화요금'], ['ค่าไปรษณีย์', '우편요금'],
+  ['ค่าที่พัก', '숙박비'], ['ค่าเดินทาง', '교통비'], ['ค่าเบี้ยประกัน', '보험료'], ['ค่าซ่อม', '수리비'], ['ค่าอะไหล่', '부품비'], ['ค่าน้ำแข็ง', '얼음값'],
+  ['ค่าแก๊ส', '가스비'], ['ค่าส่ง', '배송비'], ['ส่งฟรี', '무료배송'], ['ภาษีมูลค่าเพิ่ม', '부가가치세(VAT)'], ['อากรแสตมป์', '수입인지세'], ['ภาษี', '세금'],
+  ['ประกันสังคม', '사회보험(SSO)'], ['เงินประกัน', '보증금'], ['มัดจำ', '계약금'], ['ส่วนลด', '할인'], ['ยอดรวม', '총액'], ['ราคา', '가격'], ['รวม', '합계'],
+  ['ใบกำกับภาษี', '세금계산서'], ['ใบเสร็จ', '영수증'], ['ชำระแล้ว', '결제완료'], ['ยังไม่ชำระ', '미결제'],
+  ['เนื้อวัว', '소고기'], ['เนื้อไก่', '닭고기'], ['เนื้อหมู', '돼지고기'], ['อกไก่', '닭가슴살'], ['น่องไก่', '닭다리'], ['ปีกไก่', '닭날개'], ['เนื้อบด', '다진 고기'],
+  ['เบคอน', '베이컨'], ['แฮม', '햄'], ['ไส้กรอก', '소시지'], ['ชีสเชดดาร์', '체다 치즈'], ['ชีสโมซซาเรลลา', '모차렐라 치즈'], ['ครีมชีส', '크림치즈'], ['ชีส', '치즈'],
+  ['เนยจืด', '무염 버터'], ['เนย', '버터'], ['นมสด', '생우유'], ['นมข้น', '연유'], ['นม', '우유'], ['ครีม', '크림'], ['ไข่ไก่', '계란'], ['ไข่', '계란'],
+  ['มายองเนส', '마요네즈'], ['ซอสมะเขือเทศ', '토마토소스(케첩)'], ['ซอสพริก', '칠리소스'], ['ซอส', '소스'], ['ซีอิ๊ว', '간장'], ['น้ำปลา', '액젓'],
+  ['น้ำส้มสายชู', '식초'], ['น้ำมันพืช', '식용유'], ['น้ำมันทอด', '튀김기름'], ['น้ำมัน', '기름'], ['น้ำตาลทราย', '설탕'], ['น้ำตาล', '설탕'], ['เกลือ', '소금'],
+  ['พริกไทย', '후추'], ['พริกป่น', '고춧가루'], ['พริก', '고추'], ['ผงกะหรี่', '카레 가루'], ['ผงฟู', '베이킹파우더'], ['แป้งสาลี', '밀가루'], ['แป้งทอด', '튀김가루'], ['แป้ง', '가루'],
+  ['ข้าวสาร', '쌀'], ['ข้าวโพด', '옥수수'], ['ข้าว', '쌀/밥'], ['ขนมปังเบอร์เกอร์', '버거 번'], ['ขนมปัง', '빵'], ['เฟรนช์ฟรายส์', '감자튀김'], ['มันฝรั่ง', '감자'], ['มันหวาน', '고구마'],
+  ['หอมใหญ่', '양파'], ['หอมแดง', '샬롯(적양파)'], ['หัวหอม', '양파'], ['กระเทียม', '마늘'], ['มะเขือเทศ', '토마토'], ['มะเขือ', '가지'], ['แตงกวา', '오이'],
+  ['ผักกาดแก้ว', '양상추'], ['ผักกาดหอม', '상추'], ['ผักกาด', '상추/배추'], ['ผักชี', '고수'], ['ขึ้นฉ่าย', '셀러리'], ['แครอท', '당근'], ['บร็อคโคลี่', '브로콜리'],
+  ['เห็ดเข็มทอง', '팽이버섯'], ['เห็ดหอม', '표고버섯'], ['เห็ด', '버섯'], ['อะโวคาโด', '아보카도'], ['มะนาว', '라임'], ['มะม่วง', '망고'], ['กล้วย', '바나나'],
+  ['สับปะรด', '파인애플'], ['แตงโม', '수박'], ['ส้ม', '오렌지'], ['องุ่น', '포도'], ['ถั่วลันเตา', '완두콩'], ['ถั่วแขก', '그린빈'], ['ถั่ว', '콩'], ['งา', '참깨'],
+  ['กุ้ง', '새우'], ['ปลา', '생선'], ['เป็ด', '오리'], ['เนื้อ', '고기'], ['ไก่', '닭고기'], ['หมู', '돼지고기'], ['แกะ', '양고기'],
+  ['น้ำดื่ม', '생수'], ['น้ำแร่', '미네랄워터'], ['น้ำแข็ง', '얼음'], ['น้ำอัดลม', '탄산음료'], ['น้ำผลไม้', '과일주스'], ['น้ำเชื่อม', '시럽'], ['โซดา', '소다수'],
+  ['โค้ก', '코카콜라'], ['เป๊ปซี่', '펩시'], ['สไปรท์', '스프라이트'], ['เบียร์', '맥주'], ['ไวน์', '와인'], ['เหล้า', '증류주'], ['กาแฟ', '커피'], ['ชา', '차'],
+  ['กะทิ', '코코넛밀크'], ['มะพร้าว', '코코넛'], ['ถุงมือ', '장갑'], ['ถุง', '봉지'], ['กล่อง', '용기/박스'], ['ฝา', '뚜껑'], ['หลอด', '빨대'], ['แก้ว', '컵'],
+  ['จาน', '접시'], ['ช้อน', '숟가락'], ['ส้อม', '포크'], ['มีด', '칼'], ['กระดาษห่อ', '포장지'], ['กระดาษ', '종이'], ['ทิชชู่', '티슈'], ['ผ้า', '천/행주'],
+  ['สบู่', '비누'], ['แชมพู', '샴푸'], ['แอลกอฮอล์', '알코올'], ['ถ่าน', '숯'], ['แก๊ส', '가스'], ['ไฟแช็ก', '라이터'], ['ขวด', '병'], ['กระป๋อง', '캔'],
+  ['ฝอยขัด', '수세미'], ['ฟองน้ำ', '스폰지'], ['หน้ากาก', '마스크'], ['น้ำหอม', '방향제'], ['ยาฆ่าแมลง', '살충제'],
+  ['จี๊ดุบัง', '지두방'], ['เฟรชเก็ต', '프레시켓'], ['ไทยน้ำทิพย์', '타이남팁'], ['แม็คโคร', '맥로'], ['ไซแอมฟู้ด', '시암푸드'], ['คิงดอม', '킹덤'], ['ทรูอินเทอร์เน็ต', '트루 인터넷'],
+  ['คุณชา', '쿤차'], ['เดวิด', '데이비드'], ['เชฟ', '셰프'], ['คุณ', '쿤']
+];
+var TH_KO_SORTED = [];
+(function () {
+  var seen = {};
+  var pairs = TH_KO_TERMS.slice();
+  Object.keys(TH_CAT_MAP).forEach(function (ko) { if (TH_CAT_MAP[ko] && !seen[TH_CAT_MAP[ko]]) pairs.push([TH_CAT_MAP[ko], ko]); });
+  Object.keys(TH_VENDOR_MAP).forEach(function (ko) { if (TH_VENDOR_MAP[ko] && !seen[TH_VENDOR_MAP[ko]]) pairs.push([TH_VENDOR_MAP[ko], ko]); });
+  pairs.forEach(function (p) { if (!seen[p[0]]) { seen[p[0]] = true; TH_KO_SORTED.push(p); } });
+  TH_KO_SORTED.sort(function (a, b) { return b[0].length - a[0].length; });
+})();
+function hasThai(s) { return /[\u0E00-\u0E7F]/.test(String(s == null ? '' : s)); }
+function thKoGlossPass(s) {
+  var out = '';
+  var i = 0;
+  while (i < s.length) {
+    var ch = s.charAt(i);
+    if (!hasThai(ch)) { out += ch; i++; continue; }
+    var hit = null;
+    for (var k = 0; k < TH_KO_SORTED.length; k++) {
+      var t = TH_KO_SORTED[k][0];
+      if (s.substr(i, t.length) === t) { hit = TH_KO_SORTED[k]; break; }
+    }
+    if (hit) {
+      var needsPre = out.length > 0 && !/[\s(\[\-—\/]$/.test(out);
+      out += (needsPre ? ' ' : '') + hit[1] + ' ';
+      i += hit[0].length;
+    } else { out += ch; i++; }
+  }
+  return out.replace(/[ \t]{2,}/g, ' ').replace(/\s+([)\],.])/g, '$1').trim();
+}
+function thKoTranslate(text) {
+  var s = String(text == null ? '' : text);
+  if (!hasThai(s)) return s;
+  var out = s.replace(/ค่า\s*(น้ำประปา|น้ำ|ไฟฟ้า|ไฟ)\s*(?:ของ\s*)?(เชฟ\s*[A-Za-z][A-Za-z.]*|เชฟ[\u0E00-\u0E7F]+|คุณ\s*[A-Za-z\u0E00-\u0E7F]+)?/g, function (m, util, owner) {
+    var utilKo = /ไฟ/.test(util) ? '전기 요금' : '수도 요금';
+    if (!owner) return utilKo;
+    var isChef = /^เชฟ/.test(owner);
+    var isKhun = /^คุณ/.test(owner);
+    var raw = owner.replace(/^เชฟ\s*/, '').replace(/^คุณ\s*/, '').trim();
+    var nameKo = TH_KO_PERSON[raw] || thKoGlossPass(raw);
+    if (isChef) return (nameKo ? nameKo + ' 셰프의 ' : '') + utilKo;
+    if (isKhun) return (nameKo ? (nameKo.indexOf('쿤') === 0 ? nameKo : '쿤' + nameKo) + '의 ' : '') + utilKo;
+    return (nameKo ? nameKo + '의 ' : '') + utilKo;
+  });
+  return thKoGlossPass(out);
+}
+function approvalVendorKo(inv) {
+  var norm = String(inv.vendorNormalized || '').trim();
+  var orig = String(inv.vendorOriginal || '').trim();
+  if (/[\uAC00-\uD7A3]/.test(norm)) return norm;
+  if (norm && KO_VENDOR_NAMES[norm]) return KO_VENDOR_NAMES[norm];
+  if (orig && KO_VENDOR_NAMES[orig]) return KO_VENDOR_NAMES[orig];
+  var src = hasThai(orig) ? orig : (hasThai(norm) ? norm : '');
+  if (src) {
+    var g = thKoTranslate(src);
+    if (/[\uAC00-\uD7A3]/.test(g)) return g;
+  }
+  if (norm && KO_VENDOR_NAMES[norm.toUpperCase()]) return KO_VENDOR_NAMES[norm.toUpperCase()];
+  return '';
+}
+function approvalMemoKo(memo) {
+  var m = String(memo || '').trim();
+  if (!m) return '';
+  if (hasThai(m)) return thKoTranslate(m);
+  return m;
+}
+function dmY(ymd, sep) {
+  var p = String(ymd || '').split('-');
+  if (p.length !== 3) return String(ymd || '');
+  return p[2] + sep + p[1] + sep + p[0];
+}
+function approvalAuthorName() {
+  var st = state.auth.staff || {};
+  var nm = String(st.name || '').trim();
+  var m = nm.match(/\(([^)]+)\)/);
+  var en = m ? m[1].trim() : '';
+  if (en && /^[\x20-\x7E]+$/.test(en)) return en.toUpperCase();
+  var login = String(st.loginId || st.id || '').trim();
+  if (login && /^[\x20-\x7E]+$/.test(login)) return login.toUpperCase();
+  return 'STAFF';
+}
+function buildApprovalFormHtml() {
+  var invs = selectedInvoices().slice().sort(function (a, b) {
+    return String(a.date || '').localeCompare(String(b.date || '')) || (a.row - b.row);
+  });
+  if (!invs.length) return '';
+  var tt = invSelectionTotals(invs);
+  var today = todayBangkok();
+  var dDot = dmY(today, '.');
+  var author = approvalAuthorName();
+  var rows = invs.map(function (x) {
+    var hid = !!x.amountsHidden || x.total == null;
+    var amt = hid ? '—' : fmt2(x.total);
+    var vOrig = String(x.vendorOriginal || x.vendorNormalized || '—');
+    var memoRaw = String(x.memo || '').trim();
+    var prodOrig = '<b>' + esc(vOrig) + '</b> : ' + esc(x.invoiceNumber || '—') + (memoRaw ? '<br><span class="apr-memo">' + esc(memoRaw) + '</span>' : '');
+    var koBits = [];
+    var koV = approvalVendorKo(x);
+    var koM = approvalMemoKo(memoRaw);
+    if (koV) koBits.push(koV);
+    if (koM) koBits.push(koM);
+    var prodKo = koBits.length ? '<br><span class="apr-ko">' + esc(koBits.join(' · ')) + '</span>' : '';
+    return '<tr>' +
+      '<td class="apr-c-date">' + esc(dmY(x.date, '/')) + '</td>' +
+      '<td class="apr-c-prod" data-raw-memo="1">' + prodOrig + prodKo + '</td>' +
+      '<td class="apr-c-qty">' + esc(amt) + '</td>' +
+      '<td class="apr-c-unit">1</td>' +
+      '<td class="apr-c-price">' + esc(amt) + '</td>' +
+      '</tr>';
+  }).join('');
+  var blanks = invs.length <= 2 ? (3 - invs.length) : 0;
+  for (var b = 0; b < blanks; b++) rows += '<tr class="apr-blank"><td></td><td></td><td></td><td></td><td></td></tr>';
+  var totalTxt = tt.hiddenAll ? '—' : fmt2(tt.total);
+  return '<div class="apr-title">Payment Requisition Form</div>' +
+    '<div class="apr-meta"><div>Date: <b>' + esc(dDot) + '</b></div><div>Department: Elder Group ( SCB 042-291803-3 )</div></div>' +
+    '<table class="apr-tbl"><colgroup><col style="width:17%"><col><col style="width:14%"><col style="width:8%"><col style="width:15%"></colgroup>' +
+    '<thead><tr><th>Date</th><th>Product list</th><th>Quantity</th><th>Unit</th><th>Price (baht)</th></tr></thead>' +
+    '<tbody>' + rows +
+    '<tr class="apr-total-row"><td colspan="4" class="apr-total-label">Total</td><td class="apr-c-price">' + esc(totalTxt) + '</td></tr>' +
+    '</tbody></table>' +
+    '<div class="apr-approve-cap">Approve Line</div>' +
+    '<table class="apr-approve">' +
+    '<tr class="apr-sign-row"><td></td><td></td><td></td></tr>' +
+    '<tr class="apr-label-row">' +
+    '<td><div class="apr-who">' + esc(author) + '</div><div>Date</div><div>' + esc(dDot) + '</div></td>' +
+    '<td><div class="apr-who">Team Header : C.David</div><div>Date</div><div>' + esc(dDot) + '</div></td>' +
+    '<td><div class="apr-who">CEO Hwang Hyun Min</div><div>Date</div><div>' + esc(dDot) + '</div></td>' +
+    '</tr></table>';
+}
+function openApprovalSheet() {
+  var invs = selectedInvoices();
+  if (!invs.length) return;
+  state.invoice.approval = { open: true, lang: (state.lang === 'th' ? 'th' : 'ko'), view: 'msg', text: '' };
+  renderApprovalSheet();
+  $('approvalBackdrop').hidden = false;
+  $('approvalSheet').hidden = false;
+  renderApprovalBar();
+}
+function closeApprovalSheet() {
+  var ap = state.invoice.approval || (state.invoice.approval = { open: false, lang: '', view: 'msg', text: '' });
+  ap.open = false;
+  var sh = $('approvalSheet'); if (sh) sh.hidden = true;
+  var bd = $('approvalBackdrop'); if (bd) bd.hidden = true;
+  document.body.classList.remove('apr-form-open');
+  renderApprovalBar();
+}
+function setApprovalView(view) {
+  if (!state.invoice.approval) state.invoice.approval = { open: true, lang: (state.lang === 'th' ? 'th' : 'ko'), view: 'msg', text: '' };
+  state.invoice.approval.view = (view === 'form') ? 'form' : 'msg';
+  renderApprovalSheet();
+}
+function setApprovalLang(lang) {
+  if (lang !== 'ko' && lang !== 'th' && lang !== 'mix') lang = 'ko';
+  if (!state.invoice.approval) state.invoice.approval = { open: true, lang: lang, text: '' };
+  state.invoice.approval.lang = lang;
+  renderApprovalSheet();
+}
+function renderApprovalSheet() {
+  var ap = state.invoice.approval;
+  var sheet = $('approvalSheet'), backdrop = $('approvalBackdrop');
+  if (!sheet || !backdrop) return;
+  if (!ap || !ap.open) {
+    sheet.hidden = true; backdrop.hidden = true;
+    document.body.classList.remove('apr-form-open');
+    return;
+  }
+  var invs = selectedInvoices();
+  if (!invs.length) { closeApprovalSheet(); return; }
+  var lang = ap.lang || (state.lang === 'th' ? 'th' : 'ko');
+  ap.lang = lang;
+  var view = (ap.view === 'form') ? 'form' : 'msg';
+  ap.view = view;
+  var isForm = view === 'form';
+  var segs = document.querySelectorAll('#apLangSeg button');
+  for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('active', segs[i].getAttribute('data-aplang') === lang);
+  var vbtns = document.querySelectorAll('#apViewSeg button');
+  for (var v = 0; v < vbtns.length; v++) vbtns[v].classList.toggle('active', vbtns[v].getAttribute('data-apview') === view);
+  $('apLangSeg').hidden = isForm;
+  $('apText').hidden = isForm;
+  $('aprWrap').hidden = !isForm;
+  $('apClearBtn').hidden = isForm;
+  $('apCopyBtn').hidden = isForm;
+  $('apPrintBtn').hidden = !isForm;
+  document.body.classList.toggle('apr-form-open', isForm);
+  if (isForm) {
+    $('aprDoc').innerHTML = buildApprovalFormHtml();
+    $('aprWrap').scrollTop = 0;
+  } else {
+    var txt = buildApprovalText(lang);
+    ap.text = txt;
+    $('apText').textContent = txt;
+    $('apText').scrollTop = 0;
+  }
+  backdrop.hidden = false;
+  sheet.hidden = false;
+}
+function clearApprovalSelection() {
+  state.invoice.selected = {};
+  if (state.invoice.approval) state.invoice.approval.open = false;
+  var sh = $('approvalSheet'); if (sh) sh.hidden = true;
+  var bd = $('approvalBackdrop'); if (bd) bd.hidden = true;
+  document.body.classList.remove('apr-form-open');
+  renderInvoices();
+  renderApprovalBar();
+  showToast(t('apCleared'));
+}
+function approvalFallbackCopy(txt) {
+  var ta = $('apFallback');
+  if (!ta) return false;
+  var ok = false;
+  try {
+    ta.value = txt;
+    ta.focus();
+    ta.select();
+    try { ta.setSelectionRange(0, txt.length); } catch (e) { /* ignore */ }
+    ok = document.execCommand('copy');
+  } catch (e2) { ok = false; }
+  try { ta.value = ''; } catch (e3) { /* ignore */ }
+  return !!ok;
+}
+function copyApprovalText() {
+  var ap = state.invoice.approval || {};
+  var txt = ap.text || buildApprovalText(ap.lang || 'ko');
+  if (!txt) return;
+  var done = function () { showToast(t('apCopied')); };
+  var fail = function () { if (approvalFallbackCopy(txt)) done(); else showToast(t('apCopyFail')); };
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(txt).then(done, fail);
+      return;
+    }
+  } catch (e) { /* fall through to legacy copy */ }
+  fail();
+}
+
 /* ---------------- invoice list / vendor folders ---------------- */
 function loadInvoices() {
   if (!state.auth.token) return;
@@ -2374,7 +2950,10 @@ function invoiceRowHtml(inv, compact) {
   if (paid && inv.paidDate) metaBits.push((state.lang === 'ko' ? '결제일 ' : 'ชำระ ') + inv.paidDate);
   if (paid && inv.storage) metaBits.push(storageLabel(inv.storage));
   if (showMoney && inv.uploadedBy) metaBits.push((state.lang === 'ko' ? '등록 ' : 'ลง ') + rawFree(inv.uploadedBy));
-  return '<div class="inv-item' + (compact ? ' compact' : '') + '">' + invoiceThumbHtml(inv) +
+  var selectable = invSelectable(inv);
+  var checked = selectable && state.invoice.selected && state.invoice.selected[String(inv.row)];
+  var checkHtml = selectable ? '<input type="checkbox" class="inv-check" data-row="' + esc(inv.row) + '" aria-label="' + esc(t('apSelectAria')) + '"' + (checked ? ' checked' : '') + '>' : '';
+  return '<div class="inv-item' + (compact ? ' compact' : '') + (selectable ? ' selectable' : '') + '">' + checkHtml + invoiceThumbHtml(inv) +
     '<div class="inv-main"><div class="inv-vendor">' + title + (compact ? '' : orig) + '</div>' +
     '<div class="inv-meta">' + esc(metaBits.filter(Boolean).join(' · ')) + '</div>' +
     '<div class="inv-tags">' + invBadgesHtml(inv) + '</div></div>' + right + '</div>';
@@ -2387,6 +2966,7 @@ function renderInvoices() {
   var paid = list.filter(function (x) { return isPaidStatus(x.payStatus); });
   unpaid.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.row - a.row); });
   paid.sort(function (a, b) { return String(b.paidDate || b.date).localeCompare(String(a.paidDate || a.date)) || (b.row - a.row); });
+  pruneInvoiceSelection();
   var unpaidTotal = unpaid.reduce(function (s, x) { return s + (Number(x.total) || 0); }, 0);
   var paidTotal = paid.reduce(function (s, x) { return s + (Number(x.total) || 0); }, 0);
 
@@ -2419,6 +2999,8 @@ function renderInvoices() {
     }
   }
   $('invList').innerHTML = html;
+  updateSelectAllUi();
+  renderApprovalBar();
 
   if (!canFolders) {
     $('vendorFolders').innerHTML = '';
@@ -3258,6 +3840,39 @@ function bindEvents() {
     var btn = ev.target.closest ? ev.target.closest('.btn-pay') : null;
     if (btn) openPaySheet(btn.getAttribute('data-row'));
   });
+  $('invList').addEventListener('change', function (ev) {
+    var cb = ev.target && ev.target.closest ? ev.target.closest('.inv-check') : null;
+    if (!cb) return;
+    if (!state.invoice.selected) state.invoice.selected = {};
+    var r = String(cb.getAttribute('data-row'));
+    if (cb.checked) state.invoice.selected[r] = true; else delete state.invoice.selected[r];
+    updateSelectAllUi();
+    renderApprovalBar();
+  });
+  $('invSelectAllBtn').addEventListener('click', function () {
+    var rows = selectableInvoicesInList();
+    var sel = state.invoice.selected || {};
+    var allOn = rows.length > 0 && rows.every(function (x) { return !!sel[String(x.row)]; });
+    if (allOn) state.invoice.selected = {};
+    else { var m = {}; rows.forEach(function (x) { m[String(x.row)] = true; }); state.invoice.selected = m; }
+    renderInvoices();
+  });
+  $('apOpenBtn').addEventListener('click', openApprovalSheet);
+  $('apCloseBtn').addEventListener('click', closeApprovalSheet);
+  $('approvalBackdrop').addEventListener('click', closeApprovalSheet);
+  $('apClearBtn').addEventListener('click', clearApprovalSelection);
+  $('apCopyBtn').addEventListener('click', copyApprovalText);
+  $('apLangSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-aplang]') : null;
+    if (!b) return;
+    setApprovalLang(b.getAttribute('data-aplang'));
+  });
+  $('apViewSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-apview]') : null;
+    if (!b) return;
+    setApprovalView(b.getAttribute('data-apview'));
+  });
+  $('apPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
   $('vendorFolders').addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.vendor-folder') : null;
     if (!btn) return;
@@ -3266,7 +3881,8 @@ function bindEvents() {
   $('vendorSheetClose').addEventListener('click', closeVendorSheet);
   $('vendorBackdrop').addEventListener('click', closeVendorSheet);
   document.addEventListener('keydown', function (ev) {
-    if (ev.key === 'Escape' && state.invoice.vendorSheet && state.invoice.vendorSheet.open) closeVendorSheet();
+    if (ev.key === 'Escape' && state.invoice.approval && state.invoice.approval.open) closeApprovalSheet();
+    else if (ev.key === 'Escape' && state.invoice.vendorSheet && state.invoice.vendorSheet.open) closeVendorSheet();
   });
   // pay sheet
   $('payCancel').addEventListener('click', closePaySheet);
