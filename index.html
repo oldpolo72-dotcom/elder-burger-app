@@ -163,8 +163,12 @@ main{
 .btn-sample:active{background:#E5DAC5}
 
 .form-card{padding:14px}
-.field{margin-bottom:12px}
+.field{margin-bottom:12px; min-width:0}
 .field-label{font-size:11.5px; font-weight:600; color:var(--muted); margin-bottom:6px; letter-spacing:.01em}
+/* iOS Safari(WebKit) date input — 2열 그리드 안에서 오른쪽 넘침/겹침 방지 */
+input[type="date"]{width:100%; max-width:100%; min-width:0; box-sizing:border-box; -webkit-appearance:none; appearance:none; display:block; overflow:hidden; line-height:normal}
+input[type="date"]::-webkit-date-and-time-value{text-align:left}
+input[type="date"]::-webkit-datetime-edit{max-width:100%; overflow:hidden}
 .seg{display:flex; gap:6px}
 .seg-btn{
   flex:1; height:40px; border-radius:12px; background:var(--cream); border:1.5px solid transparent;
@@ -601,7 +605,9 @@ body:not(.demo) .demo-only{display:none !important}
 .text-area:focus{border-color:var(--denim); background:#fff}
 .sel-input{width:100%; height:44px; border-radius:13px; border:1.5px solid var(--line); background:var(--cream); padding:0 10px; font-size:12.5px; font-weight:600; outline:none; color:var(--ink)}
 .sel-input:focus{border-color:var(--denim); background:#fff}
-.field-row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.field-row{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px}
+.field-row > *{min-width:0}
+.comp-summary{margin:-4px 0 12px; padding:8px 11px; border-radius:11px; background:#EAF0F5; border:1px solid rgba(47,79,111,.14); color:var(--denim); font-size:11.5px; font-weight:700; line-height:1.4; font-variant-numeric:tabular-nums}
 .toggle-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 2px; border-bottom:1px solid var(--line)}
 .toggle-row:last-child{border-bottom:0}
 .toggle-label{font-size:12px; font-weight:600}
@@ -1224,13 +1230,14 @@ body:not(.demo) .demo-only{display:none !important}
         <div class="field"><div class="field-label" data-i18n="fieldNat">국적</div><input id="sfNat" class="text-input" type="text"></div>
       </div>
       <div class="field-row">
-        <div class="field"><div class="field-label" data-i18n="fieldShift">시프트</div><input id="sfShift" class="text-input" type="text"></div>
+        <div class="field"><div class="field-label" data-i18n="fieldShift">시프트</div><select id="sfShift" class="sel-input"><option value="" data-i18n="shiftOptNone">미지정</option><option value="오픈" data-i18n="shiftOptOpen">오픈</option><option value="미들" data-i18n="shiftOptMid">미들</option><option value="클로즈" data-i18n="shiftOptClose">클로즈</option><option value="풀타임" data-i18n="shiftOptFull">풀타임</option></select></div>
         <div class="field"><div class="field-label" data-i18n="fieldRole">역할</div><select id="sfRole" class="sel-input"><option value="staff">staff</option><option value="owner">owner</option></select></div>
       </div>
       <div class="field-row">
         <div class="field"><div class="field-label" data-i18n="fieldBase">기본급 (THB)</div><input id="sfBase" class="text-input" type="number" inputmode="decimal" min="0" step="100"></div>
         <div class="field"><div class="field-label" data-i18n="fieldCompUsed">대체휴무 사용일</div><input id="sfComp" class="text-input" type="number" inputmode="numeric" min="0" step="1"></div>
       </div>
+      <div class="comp-summary" id="sfCompSummary" aria-live="polite"></div>
       <div class="field-row">
         <div class="field"><div class="field-label" data-i18n="fieldJoin">입사일</div><input id="sfJoin" class="text-input" type="date"></div>
         <div class="field"><div class="field-label" data-i18n="fieldContract">계약만료일</div><input id="sfContract" class="text-input" type="date"></div>
@@ -1571,9 +1578,11 @@ var I18N = {
     staffPinResetBtn: 'PIN 초기화', staffPinResetDone: '{name} 님 PIN을 0000으로 초기화했습니다', staffPinResetFail: 'PIN 초기화에 실패했습니다',
     staffPinDefaultChip: '초기 PIN(0000)', staffPinChangedChip: 'PIN 변경됨',
     staffCompFmt: '대체휴무 발생 {e} · 사용 {u} · 잔여 {r}',
+    staffCompSummaryFmt: '발생 {e}일 · 사용 {u}일 · 잔여 {r}일',
     staffNoPerm: '점주 전용 기능입니다.',
     fieldId: '직원 ID', fieldIdPh: '자동 (예: E10)', fieldLogin: '로그인ID', fieldName: '이름', fieldJob: '직군',
     fieldNat: '국적', fieldShift: '시프트', fieldRole: '역할', fieldBase: '기본급 (THB)',
+    shiftOptNone: '미지정', shiftOptOpen: '오픈', shiftOptMid: '미들', shiftOptClose: '클로즈', shiftOptFull: '풀타임',
     fieldJoin: '입사일', fieldContract: '계약만료일', fieldVisa: '비자/WP만료일', fieldCompUsed: '대체휴무 사용일',
     fieldMemo: '비고', fieldPerms: '앱 권한', fieldSc: 'SC 3% 대상',
     staffErrName: '이름을 입력해 주세요.', staffErrDupId: '이미 사용 중인 직원 ID입니다.', staffErrId: '직원 ID는 영문·숫자로 입력해 주세요.',
@@ -1700,9 +1709,11 @@ var I18N = {
     staffPinResetBtn: 'รีเซ็ต PIN', staffPinResetDone: 'รีเซ็ต PIN ของ {name} เป็น 0000 แล้ว', staffPinResetFail: 'รีเซ็ต PIN ไม่สำเร็จ',
     staffPinDefaultChip: 'PIN เริ่มต้น (0000)', staffPinChangedChip: 'เปลี่ยน PIN แล้ว',
     staffCompFmt: 'ชดเชย สะสม {e} · ใช้ {u} · คงเหลือ {r}',
+    staffCompSummaryFmt: 'ได้รับ {e} วัน · ใช้แล้ว {u} วัน · คงเหลือ {r} วัน',
     staffNoPerm: 'ฟังก์ชันสำหรับเจ้าของร้านเท่านั้น',
     fieldId: 'รหัสพนักงาน', fieldIdPh: 'อัตโนมัติ (เช่น E10)', fieldLogin: 'รหัสเข้าสู่ระบบ', fieldName: 'ชื่อ', fieldJob: 'ตำแหน่ง',
     fieldNat: 'สัญชาติ', fieldShift: 'กะ', fieldRole: 'บทบาท', fieldBase: 'เงินเดือนพื้นฐาน (THB)',
+    shiftOptNone: 'ไม่ระบุ', shiftOptOpen: 'เปิดร้าน', shiftOptMid: 'กลางวัน', shiftOptClose: 'ปิดร้าน', shiftOptFull: 'ฟูลไทม์',
     fieldJoin: 'วันที่เริ่มงาน', fieldContract: 'วันสิ้นสุดสัญญา', fieldVisa: 'วันหมดอายุวีซ่า/WP', fieldCompUsed: 'วันหยุดชดเชยที่ใช้แล้ว',
     fieldMemo: 'หมายเหตุ', fieldPerms: 'สิทธิ์ใช้งาน', fieldSc: 'รับ SC 3%',
     staffErrName: 'กรุณากรอกชื่อ', staffErrDupId: 'รหัสพนักงานนี้ถูกใช้แล้ว', staffErrId: 'รหัสพนักงานใช้ตัวอักษรหรือตัวเลข',
@@ -1851,7 +1862,7 @@ var state = {
   report: { pricePeriod: '1m', priceTrends: [], priceLoaded: false, priceLoading: false, exec: { open: false, lang: '' } },
   staff: {
     loaded: false, loading: false, data: null,
-    form: { open: false, row: 0, perms: { attendance: true, invoiceUpload: false, invoicePay: false, report: false }, sc: true, busy: false },
+    form: { open: false, row: 0, perms: { attendance: true, invoiceUpload: false, invoicePay: false, report: false }, sc: true, busy: false, compEarned: 0 },
     holiday: { open: false, row: 0, busy: false },
     notice: { open: false, row: 0, id: '', busy: false }
   },
@@ -4177,6 +4188,36 @@ function renderStaffFormTexts() {
   if ($('holidaySaveText')) $('holidaySaveText').textContent = state.staff.holiday.busy ? t('saving') : t('save');
   if ($('noticeSaveText')) $('noticeSaveText').textContent = state.staff.notice.busy ? t('saving') : t('save');
   if ($('noticeSheetTitle') && state.staff.notice.open) $('noticeSheetTitle').textContent = state.staff.notice.row ? t('noticeEditTitle') : t('noticeNewTitle');
+  renderShiftDynamicLabels();
+  renderCompSummary();
+}
+/* 대체휴무 요약 — 발생(저장값) · 사용(입력값) · 잔여 = 발생 − 사용 실시간 */
+function renderCompSummary() {
+  var el = $('sfCompSummary'); if (!el) return;
+  var f = state.staff.form || {};
+  var earned = Math.max(0, Number(f.compEarned) || 0);
+  var used = Math.max(0, Number($('sfComp').value || 0) || 0);
+  el.textContent = t('staffCompSummaryFmt', { e: earned, u: used, r: earned - used });
+}
+/* 시프트 드롭다운 — 고정 선택지 외 저장된 레거시 문자열도 option으로 유지(데이터 손실 방지) */
+var SHIFT_FIXED_VALUES = ['', '오픈', '미들', '클로즈', '풀타임'];
+function renderShiftDynamicLabels() {
+  var dyn = document.querySelectorAll('#sfShift option[data-dynamic]');
+  for (var i = 0; i < dyn.length; i++) dyn[i].textContent = state.lang === 'th' ? shiftLabel(dyn[i].value) : dyn[i].value;
+}
+function ensureShiftOption(val) {
+  var sel = $('sfShift'); if (!sel) return;
+  val = String(val == null ? '' : val);
+  var old = sel.querySelectorAll('option[data-dynamic]');
+  for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+  if (val && SHIFT_FIXED_VALUES.indexOf(val) < 0) {
+    var opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = state.lang === 'th' ? shiftLabel(val) : val;
+    opt.setAttribute('data-dynamic', '1');
+    sel.appendChild(opt);
+  }
+  sel.value = val;
 }
 function findStaff(id) {
   var list = (state.staff.data && state.staff.data.staff) || [];
@@ -4200,15 +4241,17 @@ function openStaffSheet(s) {
   f.open = true; f.row = s ? s.row : 0; f.busy = false;
   f.perms = (s && s.permissions) ? { attendance: !!s.permissions.attendance, invoiceUpload: !!s.permissions.invoiceUpload, invoicePay: !!s.permissions.invoicePay, report: !!s.permissions.report } : { attendance: true, invoiceUpload: false, invoicePay: false, report: false };
   f.sc = s ? !!s.scEligible : true;
+  f.compEarned = s ? (Number(s.compEarned) || 0) : 0;
   $('sfId').value = s ? s.id : '';
   $('sfLogin').value = s ? (s.loginId || '') : '';
   $('sfName').value = s ? (s.name || '') : '';
   $('sfJob').value = s ? (s.job || '') : '';
   $('sfNat').value = s ? (s.nationality || '') : '';
-  $('sfShift').value = s ? (s.shift || '') : '';
+  ensureShiftOption(s ? (s.shift || '') : '');
   $('sfRole').value = s && String(s.role).toLowerCase() === 'owner' ? 'owner' : 'staff';
   $('sfBase').value = s && Number(s.baseSalary) > 0 ? s.baseSalary : '';
   $('sfComp').value = s ? (s.compUsed || 0) : 0;
+  renderCompSummary();
   $('sfJoin').value = s ? (s.joinDate || '') : '';
   $('sfContract').value = s ? (s.contractEnd || '') : '';
   $('sfVisa').value = s ? (s.visaEnd || '') : '';
@@ -4657,6 +4700,7 @@ function bindEvents() {
     state.staff.form.sc = !state.staff.form.sc;
     setToggle(this, state.staff.form.sc);
   });
+  $('sfComp').addEventListener('input', renderCompSummary);
   // v7: holidays admin
   $('holidayAddBtn').addEventListener('click', function () { openHolidaySheet(null); });
   $('adminHolidayList').addEventListener('click', function (ev) {
