@@ -181,6 +181,19 @@ main{
 .btn-primary:disabled{opacity:.4; box-shadow:none; transform:none}
 .btn-primary.loading .btn-ico{animation:spin 1s linear infinite; display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* v7.6: OCR 결과를 현금 결제완료로 바로 등록 */
+.btn-cash{
+  display:flex; align-items:center; justify-content:center; gap:7px; width:100%; height:46px;
+  margin-top:8px; border-radius:15px; background:var(--green); color:#fff; font-size:13.5px; font-weight:700;
+  box-shadow:0 4px 0 #164F26; transition:transform .08s, box-shadow .08s, opacity .15s;
+}
+.btn-cash:active{transform:translateY(2px); box-shadow:0 2px 0 #164F26}
+.btn-cash:disabled{opacity:.4; box-shadow:none; transform:none}
+.btn-cash[hidden]{display:none}
+.cash-register-hint{margin-top:7px; padding:8px 10px; border-radius:11px; background:var(--green-bg); color:var(--green); font-size:10px; font-weight:600; line-height:1.45; text-align:center}
+.cash-register-hint[hidden]{display:none}
+.res-cash-wrap{margin-top:10px}
+.res-cash-note{margin-top:6px; font-size:10px; font-weight:600; color:var(--green); text-align:center}
 .form-error{margin-top:9px; padding:9px 11px; border-radius:11px; background:var(--red-bg); color:var(--red); font-size:11.5px; font-weight:600}
 .unpaid-rule-chip{margin:0 0 10px; padding:8px 10px; border-radius:11px; background:var(--warn-bg); color:var(--warn); font-size:10px; font-weight:600; line-height:1.45}
 
@@ -874,6 +887,10 @@ body:not(.demo) .demo-only{display:none !important}
         <button type="button" class="btn-primary" id="submitBtn" disabled>
           <span id="submitText" data-i18n="submitBtn">OCR 인식 후 미결제로 등록</span>
         </button>
+        <button type="button" class="btn-cash" id="cashRegisterBtn" disabled>
+          <span id="cashRegisterText" data-i18n="cashRegisterBtn">현금 결제 등록</span>
+        </button>
+        <div class="cash-register-hint" id="cashRegisterHint" data-i18n="cashRegisterHint">결제완료 · 현금으로 바로 등록 — 결제일은 영수증 날짜(비어 있으면 오늘)</div>
         <div class="form-error" id="formError" hidden></div>
       </div>
 
@@ -1497,6 +1514,9 @@ var I18N = {
     noteLabel: '메모 (선택)', notePlaceholder: '예: 냉장고 납품분',
     unpaidRuleHint: '등록하면 외상 · 미결제로 저장 → 결제 완료를 누르면 결제수단·결제일이 기록되고 거래처 폴더로 이동합니다.',
     submitBtn: 'OCR 인식 후 미결제로 등록', submitLoading: '영수증 인식 중…', selectImageFirst: '먼저 영수증 사진을 선택해 주세요.',
+    cashRegisterBtn: '현금 결제 등록', cashLoading: '현금 결제 등록 중…',
+    cashRegisterHint: '결제완료 · 현금으로 바로 등록 — 결제일은 영수증 날짜(비어 있으면 오늘)',
+    toastCashSaved: '결제완료 · 현금으로 등록되었습니다', cashPayFail: '현금 결제 등록에 실패했습니다.', resSavedPaid: '결제완료로 등록되었습니다',
     resSaved: '미결제로 등록되었습니다', resDup: '중복 의심 — 확인 필요', resNew: '신규', resDupBadge: '중복 의심',
     resWaitBadge: '외상 · 미결제', resPaidBadge: '결제완료',
     dateLabel: '날짜', invNoLabel: '인보이스번호', subtotalLabel: '공급가액', vatLabel: 'VAT 7%', totalLabel: '총액',
@@ -1626,6 +1646,9 @@ var I18N = {
     noteLabel: 'บันทึกช่วยจำ (ไม่บังคับ)', notePlaceholder: 'เช่น ของส่งรอบเช้า',
     unpaidRuleHint: 'บันทึกเป็น “เครดิต · ยังไม่จ่าย” ก่อน → กดชำระเงินแล้วจึงบันทึกช่องทาง/วันที่ และย้ายเข้าแฟ้มร้านค้า',
     submitBtn: 'สแกน OCR แล้วบันทึกเป็น “ยังไม่จ่าย”', submitLoading: 'กำลังอ่านบิล…', selectImageFirst: 'กรุณาเลือกรูปบิลก่อน',
+    cashRegisterBtn: 'บันทึกจ่ายเงินสด', cashLoading: 'กำลังบันทึกเงินสด…',
+    cashRegisterHint: 'บันทึกเป็น “ชำระแล้ว · เงินสด” ทันที · วันที่ชำระใช้วันที่ในบิล (ถ้าไม่มีใช้ของวันนี้)',
+    toastCashSaved: 'บันทึก “ชำระแล้ว · เงินสด” แล้ว', cashPayFail: 'บันทึกจ่ายเงินสดไม่สำเร็จ', resSavedPaid: 'บันทึกเป็นชำระแล้ว',
     resSaved: 'บันทึกเป็นยังไม่จ่ายแล้ว', resDup: 'อาจซ้ำ — ตรวจสอบอีกครั้ง', resNew: 'ใหม่', resDupBadge: 'อาจซ้ำ',
     resWaitBadge: 'เครดิต · ยังไม่จ่าย', resPaidBadge: 'ชำระแล้ว',
     dateLabel: 'วันที่', invNoLabel: 'เลขที่บิล', subtotalLabel: 'ยอดก่อน VAT', vatLabel: 'VAT 7%', totalLabel: 'ยอดรวม',
@@ -1817,7 +1840,7 @@ var state = {
   pin: { busy: false },
   invoice: {
     base64: '', mimeType: 'image/jpeg', fileName: '', previewUrl: '', note: '',
-    loading: false, result: null, error: '', view: 'unpaid', list: [], expandedVendor: '',
+    loading: false, result: null, error: '', view: 'unpaid', list: [], expandedVendor: '', cashBusy: false,
     paySheet: { open: false, row: null, vendor: '', amount: 0, method: '현금', date: '', busy: false }, vendorSheet: { open: false, vendor: '' },
     selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' }
   },
@@ -2012,7 +2035,7 @@ function showLogin() {
   state.loginBusy = false;
   state.tab = 'invoice';
   state.att.me = null; state.att.logs = []; state.att.allLogs = []; state.att.busy = false; state.att.pending = ''; state.att.seq = (state.att.seq || 0) + 1;
-  state.invoice.list = []; state.invoice.result = null; state.invoice.view = 'unpaid'; state.invoice.expandedVendor = '';
+  state.invoice.list = []; state.invoice.result = null; state.invoice.view = 'unpaid'; state.invoice.expandedVendor = ''; state.invoice.cashBusy = false;
   state.invoice.vendorSheet = { open: false, vendor: '' };
   state.invoice.selected = {}; state.invoice.approval = { open: false, lang: '', view: 'msg', text: '' };
   document.body.classList.remove('apr-form-open');
@@ -2139,6 +2162,9 @@ function applyPermissionUI() {
   if (!(pay || report) && state.invoice.view === 'vendors') state.invoice.view = 'unpaid';
   var rule = document.querySelector('.unpaid-rule-chip');
   if (rule) rule.textContent = uploadOnly ? t('uploadOnlyHint') : t('unpaidRuleHint');
+  // v7.6: 현금 결제 등록은 결제 처리 권한까지 있을 때만 (등록만 하는 직원은 미결제 등록만)
+  var cashBtn = $('cashRegisterBtn'); if (cashBtn) cashBtn.hidden = !(upload && pay);
+  var cashHint = $('cashRegisterHint'); if (cashHint) cashHint.hidden = !(upload && pay);
   var titleEl = document.querySelector('#invListCard .inv-list-title');
   if (titleEl) titleEl.textContent = uploadOnly ? t('unpaidTitleStaff') : t('unpaidTitle');
   var execBtn = $('execReportOpenBtn');
@@ -2452,9 +2478,12 @@ function setInvoiceFile(base64, mimeType, fileName, previewUrl) {
   } else {
     wrap.hidden = true; dz.style.display = '';
   }
+  state.invoice.cashBusy = false;
   $('resultCard').hidden = true;
   $('formError').hidden = true;
   $('submitBtn').disabled = !state.invoice.base64 || state.invoice.loading;
+  var cashBtn = $('cashRegisterBtn');
+  if (cashBtn) cashBtn.disabled = !state.invoice.base64 || state.invoice.loading;
 }
 function onFilePicked(ev) {
   var f = ev.target.files && ev.target.files[0];
@@ -2467,32 +2496,57 @@ function onFilePicked(ev) {
   };
   reader.readAsDataURL(f);
 }
-function setInvoiceLoading(loading) {
+function setInvoiceLoading(loading, cashMode) {
   state.invoice.loading = loading;
   var btn = $('submitBtn');
-  btn.classList.toggle('loading', loading);
+  btn.classList.toggle('loading', loading && !cashMode);
   btn.disabled = loading || !state.invoice.base64;
-  $('submitText').textContent = loading ? t('submitLoading') : t('submitBtn');
+  $('submitText').textContent = (loading && !cashMode) ? t('submitLoading') : t('submitBtn');
+  var cashBtn = $('cashRegisterBtn');
+  if (cashBtn) {
+    cashBtn.classList.toggle('loading', loading && !!cashMode);
+    cashBtn.disabled = loading || !state.invoice.base64;
+    var ct = $('cashRegisterText');
+    if (ct) ct.textContent = (loading && cashMode) ? t('cashLoading') : t('cashRegisterBtn');
+  }
 }
-function submitInvoice() {
+/* v7.6: 결제일은 영수증 날짜, 비어 있으면 오늘 방콕 날짜(YYYY-MM-DD) */
+function receiptDateOrToday(d) {
+  var s = d ? String(d).trim() : '';
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+  return m ? m[1] : todayBangkok();
+}
+function submitInvoice(mode) {
+  var cashMode = (mode === 'cash');
   if (!state.invoice.base64) { showToast(t('selectImageFirst')); return; }
   if (state.invoice.loading) return;
   if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  if (cashMode && !can('invoicePay')) { showToast(t('onlyManagerPay')); return; }
   $('formError').hidden = true;
-  setInvoiceLoading(true);
+  setInvoiceLoading(true, cashMode);
   var note = ($('invoiceNote').value || '').trim();
   Bridge.uploadInvoice(state.auth.token, state.invoice.base64, state.invoice.mimeType, state.invoice.fileName, note).then(function (res) {
-    setInvoiceLoading(false);
     if (res && res.ok) {
       state.invoice.result = res;
+      if (cashMode) {
+        // v7.6: OCR 저장 직후 같은 인보이스 행을 결제수단 현금 · 지급상태 결제완료로 등록
+        state.invoice.cashBusy = true;
+        renderResult();
+        var card = $('resultCard'); card.hidden = false;
+        registerResultCash(true);
+        return;
+      }
+      setInvoiceLoading(false);
       renderResult();
-      var card = $('resultCard'); card.hidden = false;
+      var card2 = $('resultCard'); card2.hidden = false;
       showToast(t('toastSaved'));
       loadInvoices();
-      setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+      setTimeout(function () { card2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     } else if (res && (res.errorCode === 'INVALID_SESSION' || res.errorCode === 'NO_SESSION')) {
+      setInvoiceLoading(false);
       handleSessionExpired();
     } else {
+      setInvoiceLoading(false);
       state.invoice.error = (res && (res.error || res.message)) ? (res.error || res.message) : t('ocrFailed');
       $('formError').textContent = t('ocrFailed') + ': ' + state.invoice.error;
       $('formError').hidden = false;
@@ -2503,6 +2557,59 @@ function submitInvoice() {
     $('formError').textContent = t('ocrFailed') + ': ' + String(err && err.message || err);
     $('formError').hidden = false;
     showToast(t('ocrFailed'));
+  });
+}
+/* v7.6: OCR 결과 화면의 인보이스를 현금 결제완료로 등록 (markInvoicePaid 기존 API 경로) */
+function registerResultCash(fromUpload) {
+  var res = state.invoice.result;
+  if (!res || !res.invoice) return;
+  if (state.invoice.cashBusy && !fromUpload) return;
+  if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  var inv = res.invoice;
+  if (isPaidStatus(inv.payStatus)) { showToast(t('alreadyPaid')); return; }
+  var row = (inv.row != null && inv.row !== '') ? inv.row : res.row;
+  var payDate = receiptDateOrToday(inv.date);
+  state.invoice.cashBusy = true;
+  if (!fromUpload) renderResult();
+  var fail = function (msg) {
+    state.invoice.cashBusy = false;
+    setInvoiceLoading(false);
+    renderResult();
+    showToast(msg || t('cashPayFail'));
+  };
+  Bridge.markInvoicePaid(state.auth.token, row, '현금', payDate).then(function (mr) {
+    if (mr && mr.ok) {
+      state.invoice.cashBusy = false;
+      inv.paymentMethod = mr.payMethod || '현금';
+      inv.payStatus = mr.status || '결제완료';
+      inv.paidDate = mr.paidDate || payDate;
+      if (mr.storage) inv.storage = mr.storage;
+      setInvoiceLoading(false);
+      renderResult();
+      showToast(t('toastCashSaved'));
+      loadInvoices();
+      var card = $('resultCard');
+      if (card && !card.hidden) setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    } else if (mr && (mr.error === 'INVALID_SESSION' || mr.error === 'NO_SESSION')) {
+      state.invoice.cashBusy = false;
+      setInvoiceLoading(false);
+      handleSessionExpired();
+    } else if (mr && mr.error === 'FORBIDDEN') {
+      fail(t('onlyManagerPay'));
+      loadInvoices();
+    } else if (mr && mr.error === 'ALREADY_PAID') {
+      state.invoice.cashBusy = false;
+      inv.payStatus = '결제완료';
+      setInvoiceLoading(false);
+      renderResult();
+      showToast(t('alreadyPaid'));
+      loadInvoices();
+    } else {
+      fail((mr && (mr.message || mr.error)) ? (mr.message || mr.error) : t('cashPayFail'));
+      loadInvoices();
+    }
+  }, function (err) {
+    fail(String(err && err.message || err) || t('cashPayFail'));
   });
 }
 function sevLabel(sev, type) {
@@ -2543,6 +2650,7 @@ function renderResult() {
   if (items.length > 4) shown += '<div class="res-more">' + esc(t('itemsMore', { n: items.length - 4 })) + '</div>';
   if (!items.length) shown = '<div class="res-more">' + esc(t('itemsLabel')) + ' —</div>';
   var link = res.link ? (' · <a href="' + esc(res.link) + '" target="_blank" rel="noopener">' + esc(t('resFootLink')) + '</a>') : '';
+  var paid = isPaidStatus(inv.payStatus);
   card.className = 'card result-card' + (dup ? ' dup' : '');
   var alertBox = '';
   if (alerts.length) {
@@ -2564,11 +2672,23 @@ function renderResult() {
       '<div class="res-cell total"><div class="k">' + esc(t('totalLabel')) + '</div><div class="v">' + thb(inv.total) + '</div></div>';
   }
   grid += '<div class="res-cell"><div class="k">' + esc(t('paymentLabel')) + '</div><div class="v">' + esc(payLabel(inv.paymentMethod)) + ' · ' + esc(statusLabel(inv.payStatus)) + '</div></div>';
+  var badgeText = paid ? (t('resPaidBadge') + ' · ' + payLabel(inv.paymentMethod)) : t('resWaitBadge');
+  var badgeCls = paid ? '' : ' wait';
+  var cashBlock = '';
+  if (!paid && state.auth.staff && can('invoicePay')) {
+    var cashBusy = !!state.invoice.cashBusy;
+    cashBlock = '<div class="res-cash-wrap">' +
+      '<button type="button" class="btn-cash" id="resultCashBtn"' + (cashBusy ? ' disabled' : '') + '>' +
+        '<span id="resultCashText">' + esc(cashBusy ? t('cashLoading') : t('cashRegisterBtn')) + '</span>' +
+      '</button>' +
+      '<div class="res-cash-note" id="resultCashNote">' + esc(t('cashRegisterHint')) + '</div>' +
+    '</div>';
+  }
   card.innerHTML =
     '<div class="res-head' + (dup ? ' dup' : '') + '">' +
       '<div class="res-check">' + (dup ? '!' : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>') + '</div>' +
-      '<div class="res-title">' + esc(dup ? t('resDup') : t('resSaved')) + '</div>' +
-      '<span class="res-badge wait">' + esc(t('resWaitBadge')) + '</span>' +
+      '<div class="res-title">' + esc(dup ? t('resDup') : (paid ? t('resSavedPaid') : t('resSaved'))) + '</div>' +
+      '<span class="res-badge' + badgeCls + '">' + esc(badgeText) + '</span>' +
     '</div>' +
     '<div class="res-body">' +
       '<div class="res-vendor">' +
@@ -2580,6 +2700,7 @@ function renderResult() {
       '<div class="res-items">' + shown + '</div>' + alertBox +
       (hideAmounts ? '<div class="res-foot" style="margin-top:9px">' + esc(t('amountsHiddenNote')) + '</div>' : '') +
       '<div class="res-foot" style="margin-top:9px">' + esc(t('resFoot')) + link + '</div>' +
+      cashBlock +
     '</div>';
 }
 function payLabel(v) {
@@ -4393,7 +4514,12 @@ function bindEvents() {
   if (sampleBtn) sampleBtn.addEventListener('click', function () {
     setInvoiceFile(SAMPLE_RECEIPT_BASE64, 'image/png', 'sample_receipt.png', SAMPLE_RECEIPT_DATAURL);
   });
-  $('submitBtn').addEventListener('click', submitInvoice);
+  $('submitBtn').addEventListener('click', function () { submitInvoice('unpaid'); });
+  $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
+  $('resultCard').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
+    if (b && !b.disabled) registerResultCash(false);
+  });
   // invoice segment
   var segBtns = document.querySelectorAll('#invSeg button');
   for (var s = 0; s < segBtns.length; s++) {
