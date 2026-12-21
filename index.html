@@ -5013,7 +5013,7 @@ function ordItemHtml(it) {
   var tags = '';
   if (it.cycleDays <= 1) tags += '<span class="ord-badge daily">' + esc(t('ordDailyBadge')) + '</span>';
   else tags += '<span class="ord-badge">' + esc(t('ordCycleFmt', { n: it.cycleDays })) + '</span>';
-  if (it.due) tags += '<span class="ord-badge due">' + esc(t(it.cycleDays <= 1 ? 'ordDailyBadge' : (it.dueReason === 'never' ? 'ordNeverBadge' : 'ordDueBadge'))) + '</span>';
+  if (it.due && it.cycleDays > 1) tags += '<span class="ord-badge due">' + esc(t(it.dueReason === 'never' ? 'ordNeverBadge' : 'ordDueBadge')) + '</span>';
   if (it.manual) tags += '<span class="ord-badge manual">' + esc(t('ordManualBadge')) + '</span>';
   if (!it.active) tags += '<span class="ord-badge off">' + esc(t('ordInactiveBadge')) + '</span>';
   var meta = tags + '<span>' + esc(orderCatLabel(it.category)) + '</span>';
