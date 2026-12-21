@@ -639,6 +639,20 @@ body:not(.demo) .demo-only{display:none !important}
 .notice-item-meta{font-size:9.5px; color:var(--muted); margin-top:3px}
 .notice-item-text{font-size:11.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word; margin-top:6px; color:var(--ink)}
 .notice-link{display:inline-block; margin-top:6px; font-size:10.5px; font-weight:700; color:var(--denim); text-decoration:none}
+/* ---------- v7.5: 직원관리 공지·매뉴얼 — 항목 탭 → 읽기 전용 상세 시트 ---------- */
+.notice-row-main{display:flex; align-items:center; gap:6px; cursor:pointer; border-radius:10px; padding:4px 2px; margin:-4px -2px; transition:background .15s}
+.notice-row-main:hover{background:var(--cream)}
+.notice-row-main:active{background:var(--sand)}
+.notice-row-main:focus-visible{outline:2px solid var(--denim); outline-offset:1px}
+.notice-row-txt{flex:1; min-width:0}
+.notice-row-chev{flex-shrink:0; font-size:19px; line-height:1; font-weight:700; color:var(--muted); padding-left:2px}
+.nv-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px}
+.nv-chips{display:flex; flex-wrap:wrap; gap:4px; min-width:0}
+.nv-title{font-size:16px; font-weight:700; line-height:1.4; margin-top:8px; word-break:break-word; white-space:pre-wrap}
+.nv-meta{font-size:10.5px; color:var(--muted); font-weight:600; margin-top:5px; padding-bottom:10px; border-bottom:1px solid var(--line)}
+.nv-body{font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word; margin-top:11px; color:var(--ink)}
+.nv-link{display:inline-block; margin-top:12px; font-size:12px; font-weight:700; color:var(--denim); text-decoration:none}
+.nv-link[hidden]{display:none}
 .pay-select-row{display:grid; grid-template-columns:1.2fr 1fr; gap:8px; margin-bottom:10px}
 /* payslip overlay (direct child of body, outside #app) */
 .ps-overlay{position:fixed; inset:0; z-index:95; background:rgba(29,27,25,.55); overflow-y:auto; padding:18px 12px 44px; display:flex; flex-direction:column; align-items:center}
@@ -1267,6 +1281,23 @@ body:not(.demo) .demo-only{display:none !important}
     </div>
   </div>
 
+  <!-- ================= v7.5: NOTICE VIEW SHEET (공지·매뉴얼 읽기 전용 상세) ================= -->
+  <div class="sheet-backdrop" id="noticeViewBackdrop" hidden></div>
+  <div class="sheet tall" id="noticeViewSheet" hidden role="dialog" aria-modal="true" aria-labelledby="noticeViewTitle">
+    <div class="sheet-grip"></div>
+    <div class="nv-top">
+      <div class="nv-chips" id="noticeViewChips"></div>
+      <button type="button" class="icon-btn" id="noticeViewCloseX" data-i18n="noticeViewClose">닫기</button>
+    </div>
+    <div class="nv-title" id="noticeViewTitle"></div>
+    <div class="nv-meta" id="noticeViewMeta"></div>
+    <div class="nv-body" id="noticeViewBody"></div>
+    <a class="nv-link" id="noticeViewLink" target="_blank" rel="noopener" hidden></a>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="noticeViewClose" data-i18n="noticeViewClose">닫기</button>
+    </div>
+  </div>
+
   <!-- ================= APPROVAL SUMMARY SHEET (v7.3) ================= -->
   <div class="sheet-backdrop" id="approvalBackdrop" hidden></div>
   <div class="sheet tall ap-sheet" id="approvalSheet" hidden role="dialog" aria-modal="true" aria-labelledby="apSheetTitle">
@@ -1552,6 +1583,7 @@ var I18N = {
     noticeErrTitle: '제목을 입력해 주세요.', noticeTypeLabel: '유형', noticeCategory: '카테고리', noticePinned: '고정 (상단 표시)',
     noticeTitleKo: '제목 (한국어)', noticeTitleTh: '제목 (태국어)', noticeBodyKo: '본문 (한국어)', noticeBodyTh: '본문 (태국어)',
     noticeLink: '첨부링크 (URL)', noticeEmptyAdmin: '등록된 공지·매뉴얼이 없습니다.',
+    noticeViewClose: '닫기', noticeViewNoTitle: '(제목 없음)', noticeViewEmpty: '내용이 없습니다.',
     /* holidays */
     staffHolidayTitle: '지정 공휴일', holidayAdd: '공휴일 추가', holidayFormTitle: '지정 공휴일',
     holidayDate: '날짜', holidayNameKo: '명칭 (한국어)', holidayNameTh: '명칭 (태국어)', holidayNameEn: '명칭 (영어)', holidayNote: '비고',
@@ -1677,6 +1709,7 @@ var I18N = {
     noticeErrTitle: 'กรุณากรอกหัวข้อ', noticeTypeLabel: 'ประเภท', noticeCategory: 'หมวดหมู่', noticePinned: 'ปักหมุด (แสดงด้านบน)',
     noticeTitleKo: 'หัวข้อ (ภาษาเกาหลี)', noticeTitleTh: 'หัวข้อ (ภาษาไทย)', noticeBodyKo: 'เนื้อหา (ภาษาเกาหลี)', noticeBodyTh: 'เนื้อหา (ภาษาไทย)',
     noticeLink: 'ลิงก์แนบ (URL)', noticeEmptyAdmin: 'ยังไม่มีประกาศหรือคู่มือ',
+    noticeViewClose: 'ปิด', noticeViewNoTitle: '(ไม่มีหัวข้อ)', noticeViewEmpty: 'ไม่มีเนื้อหา',
     /* holidays */
     staffHolidayTitle: 'วันหยุดกำหนด', holidayAdd: 'เพิ่มวันหยุด', holidayFormTitle: 'วันหยุดกำหนด',
     holidayDate: 'วันที่', holidayNameKo: 'ชื่อ (ภาษาเกาหลี)', holidayNameTh: 'ชื่อ (ภาษาไทย)', holidayNameEn: 'ชื่อ (ภาษาอังกฤษ)', holidayNote: 'หมายเหตุ',
@@ -1799,7 +1832,7 @@ var state = {
     holiday: { open: false, row: 0, busy: false },
     notice: { open: false, row: 0, id: '', busy: false }
   },
-  notices: { loaded: false, loading: false, list: [], open: false, filter: 'ALL' },
+  notices: { loaded: false, loading: false, list: [], open: false, filter: 'ALL', view: { open: false, id: '' } },
   payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '' }
 };
 var TH_FIX_DUMMY = null;
@@ -1934,6 +1967,7 @@ function setLang(lang) {
   renderPinTexts();
   renderGpsBadge();
   renderNotices();
+  renderNoticeView();
   renderStaffTab();
   renderPayslip();
   renderExecReport();
@@ -1993,11 +2027,11 @@ function showLogin() {
   document.body.classList.remove('exec-report-open');
   if ($('execReportSheet')) $('execReportSheet').hidden = true;
   state.summary = null;
-  state.notices = { loaded: false, loading: false, list: [], open: false, filter: 'ALL' };
+  state.notices = { loaded: false, loading: false, list: [], open: false, filter: 'ALL', view: { open: false, id: '' } };
   state.staff.loaded = false; state.staff.data = null; state.staff.loading = false;
   state.payslip = { open: false, loading: false, data: null, staffId: '', month: '', error: '' };
   if ($('payslipOverlay')) $('payslipOverlay').hidden = true;
-  closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet();
+  closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet(); closeNoticeView();
   $('resultCard').hidden = true;
   closePaySheet();
   closePinSheet();
@@ -3948,15 +3982,58 @@ function renderAdminNotices() {
   $('adminNoticeList').innerHTML = list.map(function (n) {
     var title = noticeTitle(n) || '—';
     var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
-    return '<div class="admin-row" data-row="' + esc(n.row) + '" data-id="' + esc(n.id) + '">' +
-      '<div class="admin-row-main"><div class="admin-row-title">' + (n.pinned ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '</div>' +
-      '<div class="admin-row-sub">' + esc([typeLbl, noticeCatLabel(n.category), n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '</div></div>' +
+    return '<div class="admin-row notice-admin-row" data-row="' + esc(n.row) + '" data-id="' + esc(n.id) + '">' +
+      '<div class="admin-row-main notice-row-main" role="button" tabindex="0" aria-haspopup="dialog"><div class="notice-row-txt">' +
+        '<div class="admin-row-title">' + (n.pinned ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '</div>' +
+        '<div class="admin-row-sub">' + esc([typeLbl, noticeCatLabel(n.category), n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '</div>' +
+      '</div><span class="notice-row-chev" aria-hidden="true">›</span></div>' +
       '<div class="admin-row-actions">' +
         '<button type="button" class="icon-btn ' + (n.pinned ? 'on' : '') + '" data-act="pin">' + esc(t('noticePinnedTag')) + '</button>' +
         '<button type="button" class="icon-btn" data-act="edit">' + esc(t('edit')) + '</button>' +
         '<button type="button" class="icon-btn danger" data-act="del">' + esc(t('del')) + '</button>' +
       '</div></div>';
   }).join('');
+}
+/* ---------------- v7.5: 공지·매뉴얼 읽기 전용 상세 시트 (직원관리 목록에서 열기) ---------------- */
+function findNoticeAny(rowOrId) {
+  var n = findNotice(rowOrId);
+  if (n) return n;
+  var list = state.notices.list || [];
+  for (var i = 0; i < list.length; i++) { if (String(list[i].row) === String(rowOrId) || String(list[i].id) === String(rowOrId)) return list[i]; }
+  return null;
+}
+function openNoticeView(n) {
+  if (!n) return;
+  state.notices.view = { open: true, id: String(n.row || n.id || '') };
+  renderNoticeView();
+  $('noticeViewBackdrop').hidden = false; $('noticeViewSheet').hidden = false;
+  $('noticeViewSheet').scrollTop = 0;
+}
+function closeNoticeView() {
+  var sh = $('noticeViewSheet'); if (!sh) return;
+  sh.hidden = true; $('noticeViewBackdrop').hidden = true;
+  state.notices.view = { open: false, id: '' };
+}
+function renderNoticeView() {
+  var sh = $('noticeViewSheet'); if (!sh) return;
+  var v = state.notices.view;
+  if (!v || !v.open) return;
+  var n = findNoticeAny(v.id);
+  if (!n) { closeNoticeView(); return; }
+  var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+  var chips = '<span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '">' + esc(typeLbl) + '</span>';
+  if (n.category) chips += '<span class="chip">' + esc(noticeCatLabel(n.category)) + '</span>';
+  if (n.pinned) chips += '<span class="chip ok">' + esc(t('noticePinnedTag')) + '</span>';
+  $('noticeViewChips').innerHTML = chips;
+  $('noticeViewTitle').textContent = noticeTitle(n) || t('noticeViewNoTitle');
+  $('noticeViewMeta').textContent = [n.date, rawFree(n.author)].filter(Boolean).join(' · ');
+  $('noticeViewBody').textContent = noticeBody(n) || t('noticeViewEmpty');
+  var lk = $('noticeViewLink');
+  if (n.link && /^https?:\/\//i.test(n.link)) {
+    lk.href = n.link; lk.textContent = t('noticeOpenLink'); lk.hidden = false;
+  } else {
+    lk.removeAttribute('href'); lk.textContent = ''; lk.hidden = true;
+  }
 }
 function renderAdminHolidays() {
   var d = state.staff.data; if (!d) return;
@@ -4472,14 +4549,31 @@ function bindEvents() {
   $('noticeAddBtn').addEventListener('click', function () { openNoticeSheet(null); });
   $('adminNoticeList').addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
-    if (!btn) return;
-    var row = btn.closest('.admin-row'); if (!row) return;
-    var r = row.getAttribute('data-row');
-    var act = btn.getAttribute('data-act');
-    if (act === 'edit') openNoticeSheet(findNotice(r));
-    else if (act === 'pin') toggleNoticePin(r);
-    else if (act === 'del') deleteNoticeRow(r);
+    if (btn) {
+      ev.stopPropagation();
+      var row = btn.closest('.admin-row'); if (!row) return;
+      var r = row.getAttribute('data-row');
+      var act = btn.getAttribute('data-act');
+      if (act === 'edit') openNoticeSheet(findNotice(r));
+      else if (act === 'pin') toggleNoticePin(r);
+      else if (act === 'del') deleteNoticeRow(r);
+      return;
+    }
+    var rowEl = ev.target.closest ? ev.target.closest('.notice-admin-row') : null;
+    if (!rowEl) return;
+    openNoticeView(findNoticeAny(rowEl.getAttribute('data-row')) || findNoticeAny(rowEl.getAttribute('data-id')));
   });
+  $('adminNoticeList').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var main = ev.target.closest ? ev.target.closest('.notice-row-main') : null;
+    if (!main) return;
+    ev.preventDefault();
+    var rowEl = main.closest('.notice-admin-row'); if (!rowEl) return;
+    openNoticeView(findNoticeAny(rowEl.getAttribute('data-row')) || findNoticeAny(rowEl.getAttribute('data-id')));
+  });
+  $('noticeViewClose').addEventListener('click', closeNoticeView);
+  $('noticeViewCloseX').addEventListener('click', closeNoticeView);
+  $('noticeViewBackdrop').addEventListener('click', closeNoticeView);
   $('noticeCancel').addEventListener('click', closeNoticeSheet);
   $('noticeBackdrop').addEventListener('click', closeNoticeSheet);
   $('noticeSave').addEventListener('click', saveNoticeForm);
@@ -4491,6 +4585,7 @@ function bindEvents() {
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
     if (state.payslip.open) closePayslip();
+    else if (state.notices.view && state.notices.view.open) closeNoticeView();
     else if (state.staff.form.open) closeStaffSheet();
     else if (state.staff.holiday.open) closeHolidaySheet();
     else if (state.staff.notice.open) closeNoticeSheet();
