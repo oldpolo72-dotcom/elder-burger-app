@@ -897,6 +897,86 @@ body:not(.demo) .demo-only{display:none !important}
 .ord-cat-seg{display:flex; flex-wrap:wrap; gap:5px; margin-top:4px}
 .ord-cat-chip{padding:4px 9px; border-radius:999px; font-size:10px; font-weight:700; background:var(--sand); color:var(--muted)}
 .ord-cat-chip.active{background:var(--denim); color:#fff}
+
+/* ---------- v7.9: 발주 화면 동선 개편 (큰 글씨 · 보관 구역 6종 · 검색 · 체크 완료 접기 · 단가 재확인) ---------- */
+.ord-head-card{padding:13px 14px 12px}
+.ord-title{font-size:16px}
+.ord-sub{font-size:11px; line-height:1.4}
+.ord-hint{font-size:11.5px; line-height:1.5; margin:0 2px 8px}
+.ord-recheck-chip{display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 11px; border-radius:999px; background:#FBE7E2; color:#9C2A15; font-size:11.5px; font-weight:800; border:1.5px solid rgba(156,42,21,.35); flex-shrink:0}
+.ord-recheck-chip[hidden]{display:none}
+.ord-search-row{display:flex; gap:6px; margin-top:10px}
+.ord-search{flex:1; min-width:0; height:44px; border-radius:12px; border:1.5px solid var(--line); background:var(--cream); padding:0 12px; font-size:14px; font-weight:600; outline:none; color:var(--ink); -webkit-appearance:none; appearance:none}
+.ord-search:focus{border-color:var(--denim); background:#fff}
+.ord-search::placeholder{color:#9A9389; font-weight:500}
+.ord-search-clear{width:44px; height:44px; border-radius:12px; background:var(--sand); color:var(--muted); font-size:20px; font-weight:800; flex-shrink:0}
+.ord-search-clear[hidden]{display:none}
+.ord-zone-tabs{display:flex; gap:6px; margin-top:9px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding-bottom:2px; scrollbar-width:none}
+.ord-zone-tabs::-webkit-scrollbar{display:none}
+.ord-zone-tab{flex:0 0 auto; height:34px; padding:0 12px; border-radius:999px; border:1.5px solid var(--line); background:#fff; color:var(--muted); font-size:12px; font-weight:800; white-space:nowrap}
+.ord-zone-tab.active{background:var(--denim); border-color:var(--denim); color:#fff}
+.ord-zone-tab .zc{margin-left:4px; opacity:.8; font-weight:700}
+.ord-zone-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin:16px 2px 2px; padding:0 2px}
+.ord-zone-head:first-child{margin-top:10px}
+.ord-zone-name{font-size:14px; font-weight:800; color:var(--denim); letter-spacing:-.01em}
+.ord-zone-count{font-size:11px; font-weight:700; color:var(--muted)}
+.ord-item{padding:13px 13px; border-radius:15px; margin-top:9px}
+.ord-item-top{gap:11px}
+.ord-check{width:28px; height:28px; border-radius:9px; font-size:15px; margin-top:0}
+.ord-check svg{width:16px; height:16px}
+.ord-item-name{font-size:15px; font-weight:800; line-height:1.4}
+.ord-item-sub{font-size:11.5px; color:var(--muted); margin-top:3px; line-height:1.45; word-break:break-word}
+.ord-item-meta{font-size:11px; gap:4px 6px; margin-top:5px; line-height:1.4}
+.ord-badge{font-size:10.5px; padding:2px 8px; line-height:1.5}
+.ord-stale-btn{cursor:pointer; border:1px solid rgba(156,42,21,.35); text-decoration:underline; font-family:inherit}
+.ord-vendors{gap:6px; margin-top:8px}
+.ord-vchip{font-size:11px; line-height:1.7; padding:3px 8px; border-radius:9px; display:inline-flex; align-items:center; gap:4px; flex-wrap:wrap}
+.ord-vchip .ord-badge{font-size:10px; padding:1px 6px}
+.ord-inputs{gap:10px; margin-top:10px}
+.ord-input-lbl{font-size:11px; margin-bottom:4px}
+.ord-num{height:44px; border-radius:12px; font-size:16px; padding:0 11px}
+.ord-submit{height:50px; font-size:14.5px}
+.ord-done-wrap{margin-top:14px}
+.ord-done-wrap[hidden]{display:none}
+.ord-done-toggle{display:flex; align-items:center; justify-content:space-between; width:100%; height:44px; padding:0 14px; border-radius:13px; background:#E3ECF4; color:var(--denim); font-size:13px; font-weight:800}
+.ord-done-toggle .chev{display:inline-block; transition:transform .15s; font-size:12px}
+.ord-done-toggle.open .chev{transform:rotate(180deg)}
+.ord-done-list{margin-top:2px}
+.ord-done-list[hidden]{display:none}
+.ord-pend{padding:12px 13px; border-radius:15px; margin-top:9px}
+.ord-pend-name{font-size:14.5px; font-weight:800; line-height:1.4}
+.ord-pend-sub{font-size:11px; line-height:1.45}
+.ord-pend-qty{width:80px; height:40px; font-size:14.5px}
+.ord-vsw-btn{font-size:11.5px; padding:6px 11px}
+.ord-pend-actions .ord-mini-btn{height:42px; font-size:13px}
+.ord-approve-all-wrap{margin-top:8px}
+.ord-approve-all-btn{width:100%; height:44px; border-radius:12px; font-size:13.5px; font-weight:800; background:var(--denim); color:#fff; white-space:nowrap}
+.ord-approve-all-btn:disabled{opacity:.5}
+.ord-msg-pre{font-size:12px; line-height:1.6}
+.ord-hist-main{font-size:12.5px}
+.ord-hist-sub{font-size:10.5px}
+.ord-hist-amt{font-size:12.5px}
+.ord-master-row{padding:10px 2px}
+.ord-form-vendor-row{grid-template-columns:1.05fr .65fr .65fr 1.15fr auto; gap:5px}
+.ord-form-vendor-row .text-input{height:40px; font-size:12px}
+.ord-rm-btn{height:40px; width:34px}
+.ord-rc-intro{font-size:11.5px; color:var(--muted); line-height:1.5; margin:8px 2px 0}
+.ord-rc-group{background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:11px 12px; margin-top:10px}
+.ord-rc-head{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.ord-rc-vendor{font-size:13.5px; font-weight:800; color:var(--denim)}
+.ord-rc-copy{height:32px; padding:0 12px; border-radius:999px; background:#EAF0F5; color:var(--denim); font-size:11.5px; font-weight:800; flex-shrink:0}
+.ord-rc-pre{margin-top:8px; white-space:pre-wrap; word-break:break-word; font-size:11.5px; line-height:1.6; background:var(--cream); border-radius:10px; padding:10px 11px; font-family:inherit; color:var(--ink)}
+.ord-rc-items{margin-top:10px; border-top:1px dashed var(--line); padding-top:6px}
+.ord-rc-row{display:flex; align-items:center; gap:7px; padding:7px 0; border-bottom:1px solid var(--line)}
+.ord-rc-row:last-child{border-bottom:0}
+.ord-rc-info{min-width:0; flex:1}
+.ord-rc-name{font-size:12.5px; font-weight:800; line-height:1.35; word-break:break-word}
+.ord-rc-sub{font-size:10.5px; color:var(--muted); margin-top:2px; line-height:1.4}
+.ord-rc-price{width:84px; height:40px; border-radius:10px; border:1.5px solid var(--line); background:var(--cream); padding:0 8px; font-size:14px; font-weight:800; text-align:right; outline:none}
+.ord-rc-price:focus{border-color:var(--denim); background:#fff}
+.ord-rc-save{height:40px; padding:0 11px; border-radius:10px; background:var(--denim); color:#fff; font-size:12px; font-weight:700; flex-shrink:0; white-space:nowrap}
+.ord-rc-save:disabled{opacity:.5}
+.ord-rc-owner-note{font-size:11px; color:var(--muted); margin-top:9px; line-height:1.45}
 </style>
 </head>
 <body class="logged-out">
@@ -1113,7 +1193,7 @@ body:not(.demo) .demo-only{display:none !important}
           <div class="rep-title" data-i18n="repTitle">2026년 12월 · 통로 매장</div>
           <div class="rep-sub" id="repSub">—</div>
         </div>
-        <span class="rep-badge" data-i18n="repBadge">12/1~19 실적</span>
+        <span class="rep-badge" data-i18n="repBadge">기간 실적</span>
       </div>
 
       <button type="button" class="exec-entry" id="execReportOpenBtn" hidden>
@@ -1126,7 +1206,7 @@ body:not(.demo) .demo-only{display:none !important}
 
       <div class="rep-hero">
         <div class="rep-hero-top">
-          <span data-i18n="repHeroLabel">누적 매출 (12/1~19)</span>
+          <span data-i18n="repHeroLabel">누적 매출</span>
           <span class="hero-chip" id="heroChip">19일</span>
         </div>
         <div class="rep-hero-amount" id="heroAmount">฿0.00</div>
@@ -1181,18 +1261,18 @@ body:not(.demo) .demo-only{display:none !important}
       <div class="card mix-card">
         <div class="panel-head">
           <span class="panel-title" data-i18n="repMix">결제수단 비중</span>
-          <span class="panel-sub" data-i18n="repMixSub">12/1~19 누적 매출 기준</span>
+          <span class="panel-sub" data-i18n="repMixSub">누적 매출 기준</span>
         </div>
         <div id="mixList"></div>
       </div>
 
       <div class="card daily-card">
         <div class="panel-head">
-          <span class="panel-title" data-i18n="repDaily">일별 매출 (12/1~19)</span>
+          <span class="panel-title" data-i18n="repDaily">일별 매출</span>
           <span class="panel-sub"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--bun)"></i> <span data-i18n="repDailyOver">목표 초과</span></span>
         </div>
         <div class="daily-bars" id="dailyBars"></div>
-        <div class="day-labels"><span>12/1</span><span>12/10</span><span>12/19</span></div>
+        <div class="day-labels" id="repDayLabels"><span>—</span><span>—</span><span>—</span></div>
       </div>
 
       <div class="card warn-card">
@@ -1251,7 +1331,7 @@ body:not(.demo) .demo-only{display:none !important}
       <div class="card admin-sec-card" id="adminHolidayList"></div>
     </section>
 
-    <!-- ================= v7.8: ORDERING (발주) ================= -->
+    <!-- ================= v7.8: ORDERING (발주) — v7.9 동선 개편 ================= -->
     <section class="tab-panel" id="tab-order">
       <div class="card ord-head-card">
         <div class="ord-head-row">
@@ -1259,15 +1339,27 @@ body:not(.demo) .demo-only{display:none !important}
             <div class="ord-title" data-i18n="ordTitle">발주</div>
             <div class="ord-sub" id="ordHeadSub" data-i18n="ordSub">오늘 체크할 품목 · 재고/발주 요청 · 점주 컨펌</div>
           </div>
-          <span class="chip on" id="ordTodayChip">—</span>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end">
+            <button type="button" class="ord-recheck-chip" id="ordRecheckBtn" hidden><span id="ordRecheckChipText">재확인</span></button>
+            <span class="chip on" id="ordTodayChip">—</span>
+          </div>
         </div>
+        <div class="ord-search-row">
+          <input id="ordSearch" class="ord-search" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" data-i18n-ph="ordSearchPh" placeholder="품명 검색 (한·태·영·업체 주문명)">
+          <button type="button" class="ord-search-clear" id="ordSearchClear" data-i18n-aria="ordSearchClear" aria-label="지우기" hidden>×</button>
+        </div>
+        <div class="ord-zone-tabs" id="ordZoneTabs" role="tablist"></div>
         <button type="button" class="ord-toggle-all" id="ordShowAllBtn" aria-pressed="false" data-i18n="ordShowAll">전체 품목 보기</button>
       </div>
 
       <div id="ordStaffBlock">
-        <div class="sec-title"><span data-i18n="ordTodayTitle">오늘 체크할 품목</span><span class="sec-date" id="ordDueCount">—</span></div>
+        <div class="sec-title"><span id="ordListTitle" data-i18n="ordTodayTitle">오늘 체크할 품목</span><span class="sec-date" id="ordDueCount">—</span></div>
         <div class="ord-hint" id="ordSelectHint" data-i18n="ordSelectHint">품목을 체크하고 현재 재고·발주 수량을 입력하세요 (표준 품목 1개만 체크)</div>
         <div id="ordItemList"></div>
+        <div class="ord-done-wrap" id="ordDoneWrap" hidden>
+          <button type="button" class="ord-done-toggle" id="ordDoneToggle" aria-expanded="true"><span id="ordDoneTitle">—</span><span class="chev" aria-hidden="true">▾</span></button>
+          <div class="ord-done-list" id="ordDoneList"></div>
+        </div>
         <div class="ord-submit-wrap">
           <button type="button" class="ord-submit" id="ordSubmitBtn" disabled><span id="ordSubmitText" data-i18n="ordSubmit">발주 요청 제출</span></button>
         </div>
@@ -1493,10 +1585,17 @@ body:not(.demo) .demo-only{display:none !important}
     <div style="margin-top:10px">
       <div class="field"><div class="field-label" data-i18n="ordFieldName">표준 품목명</div><input id="orfName" class="text-input" type="text"></div>
       <div class="field-row">
-        <div class="field"><div class="field-label" data-i18n="ordFieldCat">카테고리</div><select id="orfCategory" class="sel-input"></select></div>
-        <div class="field"><div class="field-label" data-i18n="ordFieldUnit">단위</div><input id="orfUnit" class="text-input" type="text" placeholder="KG / Pack / ชิ้น"></div>
+        <div class="field"><div class="field-label" data-i18n="ordFieldNameKo">한국어 품목명</div><input id="orfNameKo" class="text-input" type="text"></div>
+        <div class="field"><div class="field-label" data-i18n="ordFieldNameTh">태국어 품목명</div><input id="orfNameTh" class="text-input" type="text"></div>
       </div>
-      <div class="field"><div class="field-label" data-i18n="ordFieldCycle">재고 체크 주기(일)</div><input id="orfCycle" class="text-input" type="number" inputmode="numeric" min="1" max="365" step="1"></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="ordFieldCat">카테고리</div><select id="orfCategory" class="sel-input"></select></div>
+        <div class="field"><div class="field-label" data-i18n="ordFieldZone">보관 구역</div><select id="orfZone" class="sel-input"></select></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="ordFieldUnit">단위</div><input id="orfUnit" class="text-input" type="text" placeholder="KG / Pack / ชิ้น"></div>
+        <div class="field"><div class="field-label" data-i18n="ordFieldCycle">재고 체크 주기(일)</div><input id="orfCycle" class="text-input" type="number" inputmode="numeric" min="1" max="365" step="1"></div>
+      </div>
       <div class="field">
         <div class="field-label" data-i18n="ordFieldVendors">거래처 · 단가</div>
         <div id="orfVendors"></div>
@@ -1509,6 +1608,18 @@ body:not(.demo) .demo-only{display:none !important}
         <button type="button" class="btn-ghost" id="ordItemCancel" data-i18n="cancel">취소</button>
         <button type="button" class="btn-primary" id="ordItemSave"><span id="ordItemSaveText" data-i18n="save">저장</span></button>
       </div>
+    </div>
+  </div>
+
+  <!-- ================= v7.9: PRICE RECHECK SHEET (단가 재확인 14일+ · 태국어 문의 문구 · 빠른 수정) ================= -->
+  <div class="sheet-backdrop" id="ordRecheckBackdrop" hidden></div>
+  <div class="sheet tall" id="ordRecheckSheet" hidden role="dialog" aria-modal="true" aria-labelledby="ordRecheckTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title" id="ordRecheckTitle" data-i18n="ordRecheckTitle">단가 재확인 (14일+ 경과)</div>
+    <div class="ord-rc-intro" id="ordRecheckIntro">—</div>
+    <div id="ordRecheckList"></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="ordRecheckClose" data-i18n="ordRecheckClose">닫기</button>
     </div>
   </div>
 
@@ -1663,7 +1774,8 @@ var Bridge = {
   submitOrderRequest: function (token, payload) { return gsRun('submitOrderRequest', token, payload); },
   confirmOrderRequests: function (token, payload) { return gsRun('confirmOrderRequests', token, payload); },
   cancelOrderRequest: function (token, rowOrId) { return gsRun('cancelOrderRequest', token, rowOrId); },
-  saveOrderItem: function (token, payload) { return gsRun('saveOrderItem', token, payload); }
+  saveOrderItem: function (token, payload) { return gsRun('saveOrderItem', token, payload); },
+  updateOrderPrice: function (token, payload) { return gsRun('updateOrderPrice', token, payload); }
 };
 
 /* Service worker 등록 — 오프라인 셸 캐시(sw.js). 실패해도 앱 동작에는 영향 없음 */
@@ -1754,11 +1866,11 @@ var I18N = {
     actIN: '출근', actBREAK_OUT: '휴식 시작', actBREAK_IN: '휴식 복귀', actOUT: '퇴근',
     proxyBadge: '대리 의심', breakMinFmt: '휴식 {n}분', workedHFmt: '실근무 {h}h', hourMinFmt: '{h}시간 {m}분', hourOnly: '{h}시간', minOnly: '{m}분',
     /* report */
-    repTitle: '2026년 12월 · 통로 매장', repBadge: '12/1~19 실적', repHeroLabel: '누적 매출 (12/1~19)',
+    repTitle: '{y}년 {m}월 · 통로 매장', repBadge: '{range} 실적', repHeroLabel: '누적 매출 ({range})',
     repTarget: '누적 목표', repAch: '달성률', repExceed: '초과 달성', repDays: '{n}일',
     repExpense: '총지출', repExpenseSub: '인보이스 장부', repUnpaid: '미결제', repCashDiff: '현금 시재 차액',
-    repWarn: 'D-30 경고', repWarnSub: '비자·계약 만료 임박', repMix: '결제수단 비중', repMixSub: '12/1~19 누적 매출 기준',
-    repDaily: '일별 매출 (12/1~19)', repDailyOver: '목표 초과', repWarnList: '만료 임박 직원', repWarnSub2: '계약 · 비자/WP D-Day',
+    repWarn: 'D-30 경고', repWarnSub: '비자·계약 만료 임박', repMix: '결제수단 비중', repMixSub: '{range} 누적 매출 기준',
+    repDaily: '일별 매출 ({range})', repDailyOver: '목표 초과', repWarnList: '만료 임박 직원', repWarnSub2: '계약 · 비자/WP D-Day',
     repPayroll: '인건비 실수령', repNoWarn: '경고 대상 없음',
     subExpense: '인보이스 장부', subUnpaid: '{n}건 · 확인필요 {r}건', subCash: '{date} 마감 · {status}',
     subMonth: '월 목표 ฿{goal}의 {pct} · 잔여 ฿{rem}', subSource: '기준일 {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: '데모 데이터',
@@ -1841,7 +1953,7 @@ var I18N = {
     ordStaleBadge: '재확인', ordManualBadge: '수기', ordInactiveBadge: '비활성', ordActiveBadge: '활성',
     ordLastCheckFmt: '마지막 체크 {d}', ordLastOrderFmt: '최근 주문 {d}', ordNoDate: '기록 없음',
     ordStock: '현재 재고', ordQty: '발주 수량', ordNote: '메모 (선택)',
-    ordPriceToday: '오늘', ordPriceDaysFmt: '{d}일 전', ordPriceStaleFmt: '{d}일 경과 · 재확인',
+    ordPriceToday: '오늘', ordPriceDaysFmt: '{d}일 전', ordPriceStaleFmt: '{d}일 경과',
     ordPendingTitle: '점주 컨펌 대기', ordPendingEmpty: '컨펌 대기 중인 요청이 없습니다.',
     ordApprove: '승인', ordApproveAll: '전체 승인', ordApproving: '승인 중…', ordCancel: '취소', ordCanceled: '요청을 취소했습니다',
     ordApprovedFmt: '{n}개 요청을 승인했습니다', ordApproveFail: '승인에 실패했습니다', ordCancelFail: '취소에 실패했습니다',
@@ -1859,6 +1971,24 @@ var I18N = {
     ordFieldActive: '활성 (오늘 체크 목록에 표시)', ordFieldNote: '비고', ordAddVendor: '거래처 추가', ordRemove: '삭제',
     ordSaved: '품목 설정을 저장했습니다', ordSaveFail: '저장에 실패했습니다', ordErrName: '품목명을 입력해 주세요.', ordErrCycle: '체크 주기는 1~365 사이 숫자로 입력해 주세요.',
     ordOwnerOnly: '점주 전용 기능입니다.', ordLoadFail: '발주 정보를 불러오지 못했습니다.', ordTotal: '합계',
+    /* v7.9 발주 동선 개편 */
+    ordSearchPh: '품명 검색 (한·태·영·업체 주문명)', ordSearchClear: '검색어 지우기',
+    ordSearchTitle: '검색 결과', ordAllTitle: '전체 품목', ordSearchEmpty: '검색 결과가 없습니다.',
+    ordZoneAll: '전체', ordZoneCountFmt: '{n}개 품목', ordZoneEmpty: '이 구역에는 표시할 품목이 없습니다.',
+    ordDoneFmt: '체크 완료 ({n})', ordDoneEmpty: '체크한 품목이 없습니다.',
+    ordOrderNameFmt: '업체 주문명: {name}',
+    ordStaleCountFmt: '재확인 {n}',
+    ordRecheckTitle: '단가 재확인 (14일+ 경과)',
+    ordRecheckIntroFmt: '14일 이상 지난 거래처 단가 {n}건 · 업체 {v}곳 — 업체별 태국어 문의 문구를 복사해 보내세요.',
+    ordRecheckIntroEmpty: '14일 이상 경과한 거래처 단가가 없습니다.',
+    ordRecheckCopy: '복사', ordRecheckCopied: '단가 문의 문구를 복사했습니다', ordRecheckCopyFail: '복사에 실패했습니다 — 문구를 길게 눌러 직접 복사해 주세요',
+    ordRecheckLastFmt: '마지막 확인 {d} · {age}일 경과', ordRecheckLastNever: '마지막 확인 기록 없음',
+    ordRecheckNewPrice: '새 단가 (THB)', ordRecheckSave: '저장', ordRecheckSaving: '저장 중…',
+    ordRecheckSaved: '단가를 저장하고 마지막 확인일을 오늘로 갱신했습니다', ordRecheckSaveFail: '단가 저장에 실패했습니다',
+    ordRecheckOwnerOnly: '단가 수정은 점주만 할 수 있습니다.', ordRecheckBadPrice: '단가는 0보다 커야 합니다.',
+    ordRecheckClose: '닫기',
+    ordFieldNameKo: '한국어 품목명', ordFieldNameTh: '태국어 품목명', ordFieldZone: '보관 구역',
+    ordFieldVendorOrderName: '업체 주문명 (인보이스 원문)',
     staffCompRuleHint: '방식 A · 도래한 지정 공휴일마다 재직 직원 전원 +1일 · 공휴일로 쉰 날(본인 주휴일 제외)만 사용 1일 차감',
     staffCompRuleHintShort: '발생 − 사용 = 잔여',
   },
@@ -1924,11 +2054,11 @@ var I18N = {
     attNoGps: 'ไม่พบตำแหน่ง GPS จึงยังบันทึกไม่ได้', attInvalidState: 'ยังทำรายการนี้ไม่ได้ในสถานะปัจจุบัน',
     actIN: 'เข้างาน', actBREAK_OUT: 'เริ่มพัก', actBREAK_IN: 'กลับจากพัก', actOUT: 'เลิกงาน',
     proxyBadge: 'สงสัยทำแทน', breakMinFmt: 'พัก {n} น.', workedHFmt: 'ทำงาน {h} ชม.', hourMinFmt: '{h} ชม. {m} น.', hourOnly: '{h} ชม.', minOnly: '{m} น.',
-    repTitle: 'ธันวาคม 2026 · สาขาทองหล่อ', repBadge: 'ผลงาน 1–19 ธ.ค.', repHeroLabel: 'ยอดขายสะสม (1–19 ธ.ค.)',
+    repTitle: '{monthName} {y} · สาขาทองหล่อ', repBadge: 'ผลงาน {range}', repHeroLabel: 'ยอดขายสะสม ({range})',
     repTarget: 'เป้าสะสม', repAch: 'อัตราบรรลุ', repExceed: 'เกินเป้า', repDays: '{n} วัน',
     repExpense: 'รายจ่ายรวม', repExpenseSub: 'บัญชีใบเสร็จ', repUnpaid: 'ยังไม่จ่าย', repCashDiff: 'ผลต่างเงินสดหน้าร้าน',
-    repWarn: 'เตือน D-30', repWarnSub: 'วีซ่า/สัญญาใกล้หมด', repMix: 'สัดส่วนช่องทางชำระ', repMixSub: 'ยอดขายสะสม 1–19 ธ.ค.',
-    repDaily: 'ยอดขายรายวัน (1–19 ธ.ค.)', repDailyOver: 'เกินเป้า', repWarnList: 'พนักงานใกล้หมดอายุ', repWarnSub2: 'สัญญา · วีซ่า/WP D-Day',
+    repWarn: 'เตือน D-30', repWarnSub: 'วีซ่า/สัญญาใกล้หมด', repMix: 'สัดส่วนช่องทางชำระ', repMixSub: 'ยอดขายสะสม {range}',
+    repDaily: 'ยอดขายรายวัน ({range})', repDailyOver: 'เกินเป้า', repWarnList: 'พนักงานใกล้หมดอายุ', repWarnSub2: 'สัญญา · วีซ่า/WP D-Day',
     repPayroll: 'ค่าแรงสุทธิ', repNoWarn: 'ไม่มีรายการเตือน',
     subExpense: 'บัญชีใบเสร็จ', subUnpaid: '{n} รายการ · ตรวจสอบ {r}', subCash: 'ปิด {date} · {status}',
     subMonth: 'เป้าเดือน ฿{goal} ทำได้ {pct} · เหลืออีก ฿{rem}', subSource: 'ข้อมูล ณ {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: 'ข้อมูลเดโม',
@@ -2011,7 +2141,7 @@ var I18N = {
     ordStaleBadge: 'ตรวจซ้ำ', ordManualBadge: 'เพิ่มเอง', ordInactiveBadge: 'ปิดใช้งาน', ordActiveBadge: 'ใช้งาน',
     ordLastCheckFmt: 'เช็คล่าสุด {d}', ordLastOrderFmt: 'สั่งล่าสุด {d}', ordNoDate: 'ไม่มีบันทึก',
     ordStock: 'สต๊อกคงเหลือ', ordQty: 'จำนวนที่สั่ง', ordNote: 'หมายเหตุ (ไม่บังคับ)',
-    ordPriceToday: 'วันนี้', ordPriceDaysFmt: '{d} วันก่อน', ordPriceStaleFmt: '{d} วัน · ตรวจซ้ำ',
+    ordPriceToday: 'วันนี้', ordPriceDaysFmt: '{d} วันก่อน', ordPriceStaleFmt: '{d} วัน',
     ordPendingTitle: 'รอเจ้าของร้านอนุมัติ', ordPendingEmpty: 'ไม่มีคำขอที่รออนุมัติ',
     ordApprove: 'อนุมัติ', ordApproveAll: 'อนุมัติทั้งหมด', ordApproving: 'กำลังอนุมัติ…', ordCancel: 'ยกเลิก', ordCanceled: 'ยกเลิกคำขอแล้ว',
     ordApprovedFmt: 'อนุมัติ {n} รายการแล้ว', ordApproveFail: 'อนุมัติไม่สำเร็จ', ordCancelFail: 'ยกเลิกไม่สำเร็จ',
@@ -2029,6 +2159,24 @@ var I18N = {
     ordFieldActive: 'ใช้งาน (แสดงในรายการเช็ควันนี้)', ordFieldNote: 'หมายเหตุ', ordAddVendor: 'เพิ่มร้านค้า', ordRemove: 'ลบ',
     ordSaved: 'บันทึกการตั้งค่าสินค้าแล้ว', ordSaveFail: 'บันทึกไม่สำเร็จ', ordErrName: 'กรุณากรอกชื่อสินค้า', ordErrCycle: 'รอบตรวจต้องเป็นตัวเลข 1–365',
     ordOwnerOnly: 'ฟังก์ชันสำหรับเจ้าของร้านเท่านั้น', ordLoadFail: 'โหลดข้อมูลสั่งของไม่สำเร็จ', ordTotal: 'รวม',
+    /* v7.9 สั่งของ */
+    ordSearchPh: 'ค้นหาสินค้า (ไทย·เกาหลี·อังกฤษ·ชื่อในบิล)', ordSearchClear: 'ล้างคำค้นหา',
+    ordSearchTitle: 'ผลการค้นหา', ordAllTitle: 'สินค้าทั้งหมด', ordSearchEmpty: 'ไม่พบสินค้าที่ค้นหา',
+    ordZoneAll: 'ทั้งหมด', ordZoneCountFmt: '{n} รายการ', ordZoneEmpty: 'ไม่มีสินค้าในโซนนี้',
+    ordDoneFmt: 'เลือกแล้ว ({n})', ordDoneEmpty: 'ยังไม่ได้เลือกสินค้า',
+    ordOrderNameFmt: 'ชื่อสั่งร้าน: {name}',
+    ordStaleCountFmt: 'ตรวจซ้ำ {n}',
+    ordRecheckTitle: 'ตรวจสอบราคา (เกิน 14 วัน)',
+    ordRecheckIntroFmt: 'ราคาร้านค้าเกิน 14 วัน {n} รายการ · {v} ร้าน — คัดลอกข้อความถามราคาภาษาไทยแยกร้านได้เลย',
+    ordRecheckIntroEmpty: 'ไม่มีราคาร้านค้าที่เกิน 14 วัน',
+    ordRecheckCopy: 'คัดลอก', ordRecheckCopied: 'คัดลอกข้อความถามราคาแล้ว', ordRecheckCopyFail: 'คัดลอกไม่สำเร็จ — กดข้อความค้างไว้เพื่อคัดลอกเอง',
+    ordRecheckLastFmt: 'ตรวจล่าสุด {d} · {age} วัน', ordRecheckLastNever: 'ไม่มีบันทึกตรวจล่าสุด',
+    ordRecheckNewPrice: 'ราคาใหม่ (THB)', ordRecheckSave: 'บันทึก', ordRecheckSaving: 'กำลังบันทึก…',
+    ordRecheckSaved: 'บันทึกราคาและอัปเดตวันตรวจล่าสุดเป็นวันนี้แล้ว', ordRecheckSaveFail: 'บันทึกราคาไม่สำเร็จ',
+    ordRecheckOwnerOnly: 'เฉพาะเจ้าของร้านเท่านั้นที่แก้ราคาได้', ordRecheckBadPrice: 'ราคาต้องมากกว่า 0',
+    ordRecheckClose: 'ปิด',
+    ordFieldNameKo: 'ชื่อภาษาเกาหลี', ordFieldNameTh: 'ชื่อภาษาไทย', ordFieldZone: 'โซนจัดเก็บ',
+    ordFieldVendorOrderName: 'ชื่อสั่งร้าน (ตามบิล)',
     staffCompRuleHint: 'วิธี A · พนักงานทุกคนได้ +1 วันเมื่อถึงวันหยุดที่กำหนด · หัก 1 วันเฉพาะวันที่ได้หยุดจริง (ไม่ใช่วันหยุดประจำสัปดาห์)',
     staffCompRuleHintShort: 'สะสม − ใช้ = คงเหลือ'
   }
@@ -2182,6 +2330,7 @@ var state = {
   order: {
     loaded: false, loading: false, data: null, showAll: false, sel: {}, stock: {}, qty: {},
     pendingEdit: {}, submitting: false, approving: false,
+    zone: '', search: '', doneOpen: false, recheckOpen: false, priceBusy: {},
     form: { open: false, row: 0, id: '', vendors: [], active: true, busy: false }
   },
   staff: {
@@ -2315,11 +2464,14 @@ function setLang(lang) {
   if (tst && tst.classList.contains('show')) { tst.classList.remove('show'); tst.textContent = ''; }
   var phs = document.querySelectorAll('[data-i18n-ph]');
   for (var p = 0; p < phs.length; p++) phs[p].setAttribute('placeholder', t(phs[p].getAttribute('data-i18n-ph')));
+  var ars = document.querySelectorAll('[data-i18n-aria]');
+  for (var a = 0; a < ars.length; a++) ars[a].setAttribute('aria-label', t(ars[a].getAttribute('data-i18n-aria')));
   $('modeText').textContent = state.source === 'live' ? t('modeLive') : t('modeDemo');
   renderUserStrip();
   applyPermissionUI();
   renderAttendance();
   renderReport();
+  applyReportLabels();
   renderPriceTrends();
   renderResult();
   renderInvoices();
@@ -2392,6 +2544,7 @@ function showLogin() {
   state.order = {
     loaded: false, loading: false, data: null, showAll: false, sel: {}, stock: {}, qty: {},
     pendingEdit: {}, submitting: false, approving: false,
+    zone: '', search: '', doneOpen: false, recheckOpen: false, priceBusy: {},
     form: { open: false, row: 0, id: '', vendors: [], active: true, busy: false }
   };
   if ($('ordItemSheet')) $('ordItemSheet').hidden = true;
@@ -3772,6 +3925,54 @@ function confirmPay() {
 }
 
 /* ---------------- report ---------------- */
+/* v7.9: 리포트 탭 기간 라벨 동적화 — 시트의 실제 최신 매출 기준일(asOf)에서 월/일을 읽는다 */
+var TH_MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var TH_MONTH_LONG = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+function reportRangeInfo() {
+  var s = state.summary || {};
+  var asOf = String(s.asOf || '');
+  var m = asOf.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  var y, mo, day;
+  if (m) { y = Number(m[1]); mo = Number(m[2]); day = Number(m[3]); }
+  else { var p = todayBangkok().split('-'); y = Number(p[0]); mo = Number(p[1]); day = Number(p[2]); }
+  var daily = s.daily || [];
+  var lastDailyDay = 0;
+  daily.forEach(function (d) {
+    var dm = String(d && d.date || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+    if (dm && Number(dm[1]) === mo && Number(dm[2]) > lastDailyDay) lastDailyDay = Number(dm[2]);
+  });
+  if (lastDailyDay > day) day = lastDailyDay;
+  if (!(day >= 1)) day = 1;
+  mo = mo || 1; y = y || 2026;
+  var koRange = mo + '/1~' + day;
+  var thRange = '1–' + day + ' ' + TH_MONTH_SHORT[mo - 1];
+  var days = daily.length || day;
+  return {
+    y: y, mo: mo, day: day, days: days,
+    koRange: koRange, thRange: thRange,
+    thumbShort: TH_MONTH_SHORT[mo - 1], thumbLong: TH_MONTH_LONG[mo - 1]
+  };
+}
+function setI18nKeyText(key, params) {
+  var els = document.querySelectorAll('[data-i18n="' + key + '"]');
+  for (var i = 0; i < els.length; i++) els[i].textContent = t(key, params);
+}
+function applyReportLabels() {
+  var r = reportRangeInfo();
+  var range = state.lang === 'th' ? r.thRange : r.koRange;
+  setI18nKeyText('repBadge', { range: range });
+  setI18nKeyText('repHeroLabel', { range: range });
+  setI18nKeyText('repMixSub', { range: range });
+  setI18nKeyText('repDaily', { range: range });
+  setI18nKeyText('repTitle', { y: r.y, m: r.mo, monthName: r.thumbLong });
+  var chip = $('heroChip'); if (chip) chip.textContent = t('repDays', { n: r.days });
+  var dl = $('repDayLabels');
+  if (dl) {
+    var mid = Math.max(1, Math.round((1 + r.day) / 2));
+    var lab = function (d) { return state.lang === 'th' ? (d + '/' + r.mo) : (r.mo + '/' + d); };
+    dl.innerHTML = '<span>' + esc(lab(1)) + '</span><span>' + esc(lab(mid)) + '</span><span>' + esc(lab(r.day)) + '</span>';
+  }
+}
 function setSummary(sum) {
   if (sum && sum.kpi) {
     state.summary = sum;
@@ -3794,12 +3995,13 @@ function loadSummary() {
   }, function () { /* keep */ });
 }
 function renderReport() {
+  applyReportLabels();
   var s = state.summary;
   if (!s || !s.kpi) return;
   var k = s.kpi;
   $('heroAmount').textContent = thb(k.totalSales);
   $('heroKrw').textContent = '≈ ' + krw(k.krwSales);
-  $('heroChip').textContent = t('repDays', { n: (s.daily || []).length || 19 });
+  $('heroChip').textContent = t('repDays', { n: reportRangeInfo().days });
   $('heroTarget').textContent = '฿' + fmt0(k.cumTarget);
   $('heroAch').textContent = pct(k.achievement);
   $('heroBar').style.width = Math.min(100, Math.max(0, k.achievement * 100)) + '%';
@@ -4959,8 +5161,81 @@ function renderPayslip() {
   doc.innerHTML = html;
 }
 
-/* ---------------- v7.8: 발주 관리 (발주 탭) ---------------- */
-var ORD_CHECK_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+/* ---------------- v7.8: 발주 관리 (발주 탭) — v7.9 품목명 3중 분리 · 보관 구역 6종 · 검색 · 재확인/단가 수정 ---------------- */
+var ORD_ZONES = ['건식창고', '냉장고', '냉동고', '홀비품', '음료', '창고'];
+var TH_ORDER_ZONE_MAP = { '건식창고': 'คลังของแห้ง', '냉장고': 'ตู้เย็น', '냉동고': 'ตู้แช่แข็ง', '홀비품': 'อุปกรณ์หน้าร้าน', '음료': 'เครื่องดื่ม', '창고': 'คลังสินค้า' };
+var ORD_UNIT_KO_MAP = {
+  'KG': 'kg', 'kg': 'kg', 'Pack': '팩', 'PACK': '팩', 'pack': '팩', 'แพ็ค': '팩', 'แพ็ก': '팩',
+  'PC': '개', 'Pcs': '개', 'pcs': '개', 'EACH': '개', 'ชิ้น': '개',
+  'ลัง': '박스', 'CS': '박스', 'กล่อง': '박스', 'ถุง': '봉', 'กระปุก': '병', 'ขวด': '병',
+  'ก้อน': '덩어리', 'รีม': '연', 'แกลลอน': '갤런', 'BOTTLE': '병', 'รัง': '판'
+};
+var TH_UNIT_MAP = { 'KG': 'กก.', 'Pack': 'แพ็ค', 'PACK': 'แพ็ค', 'PC': 'ชิ้น', 'Pcs': 'ชิ้น', 'EACH': 'ชิ้น', 'BOTTLE': 'ขวด', 'CS': 'ลัง' };
+var ORD_VENDOR_ORDER_FOR_RANK = ['Kingdom', 'Freshket', 'SiamFood', 'Makro', 'ThaiNamthip', 'Jidubang', 'Delish Foods', 'Villa Market', 'Shopee', 'BakeSome', 'OfficeMate', 'Global Food', 'Amornrat Praram 9', 'VJ Group', 'TikTok Shop'];
+var ORD_CHECK_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
+function ordVendorRank(v) { var i = ORD_VENDOR_ORDER_FOR_RANK.indexOf(String(v || '')); return i < 0 ? 99 : i; }
+function ordZoneLabel(z) {
+  var k = String(z == null ? '' : z);
+  if (state.lang === 'th') return TH_ORDER_ZONE_MAP[k] || thClean(k);
+  return k || '창고';
+}
+function ordZoneOf(it) {
+  var z = it && it.storageZone ? String(it.storageZone) : '';
+  if (ORD_ZONES.indexOf(z) >= 0) return z;
+  var c = it ? String(it.category || '') : '';
+  if (c === '음료') return '음료';
+  if (c === '위생·청소') return '창고';
+  if (c === '홀 비품·포장') return '홀비품';
+  if (c === '야채류' || c === '육류') return '냉장고';
+  return '건식창고';
+}
+/** 단위 표시: 한국어 모드 = 한국어 단위(팩/개/박스…) · 태국어 모드 = 태국어 단위 (원문 단위는 발주 문구에 그대로 사용) */
+function ordUnitLabel(u) {
+  var s = String(u == null ? '' : u).trim();
+  if (!s) return '';
+  if (state.lang === 'th') return TH_UNIT_MAP[s] || thClean(s);
+  if (ORD_UNIT_KO_MAP[s] !== undefined) return ORD_UNIT_KO_MAP[s];
+  return s;
+}
+/** 태국어 모드에서 업체 주문명(원문) 중 한글 부분을 제거 (한글 0건 보장) */
+function ordOrderNameThClean(s) {
+  var out = String(s == null ? '' : s);
+  out = out.replace(/\s*\[[^\]]*[\uAC00-\uD7A3][^\]]*\]/g, ' ').replace(/\s*\([^)]*[\uAC00-\uD7A3][^)]*\)/g, ' ');
+  out = out.replace(/[\uAC00-\uD7A3]+/g, ' ');
+  out = out.replace(/\s*\/\s*(?=\/|$)/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return out || '—';
+}
+/** 품목 표시명 — 한국어 모드: 깔끔한 한국어 품목명만 / 태국어 모드: 태국어 품목명 (한글 0건) */
+function ordItemTitle(it) {
+  if (!it) return '';
+  if (state.lang === 'th') return thClean(it.nameTh || it.name || '');
+  return String(it.nameKo || it.name || '');
+}
+function ordItemTitleById(id, fallback) {
+  var it = ordItemById(id);
+  if (it) return ordItemTitle(it);
+  return rawFree(fallback || '');
+}
+/** 해당 업체 인보이스 원문 주문명 (없으면 기본 거래처 주문명 → 표준 품목명 순으로 대체) */
+function ordOrderName(it, vendor) {
+  if (!it) return '';
+  var on = it.orderNames || {};
+  var v = String(vendor || '').trim();
+  if (v) {
+    if (on[v]) return String(on[v]);
+    var keys = Object.keys(on);
+    for (var i = 0; i < keys.length; i++) { if (String(keys[i]).toLowerCase() === v.toLowerCase()) return String(on[keys[i]]); }
+  }
+  if (it.primaryVendor && on[it.primaryVendor]) return String(on[it.primaryVendor]);
+  var ks = Object.keys(on);
+  if (ks.length) return String(on[ks[0]]);
+  return String(it.name || '');
+}
+function ordOrderNameDisplay(it, vendor) {
+  var s = ordOrderName(it, vendor);
+  if (state.lang === 'th') return ordOrderNameThClean(s);
+  return s;
+}
 function loadOrdering(force) {
   if (!state.auth.token || !state.auth.staff) return;
   if (state.order.loading) return;
@@ -5003,10 +5278,47 @@ function ordPriceAgeText(v) {
   if (age >= 14) return t('ordPriceStaleFmt', { d: age });
   return t('ordPriceDaysFmt', { d: age });
 }
-function ordDueItems() {
-  var items = ((state.order.data && state.order.data.items) || []).filter(function (x) { return x.active; });
+function ordSearchMatch(it, q) {
+  if (!q) return true;
+  var parts = [it.nameKo, it.nameTh, it.name, it.category, it.note];
+  var on = it.orderNames || {};
+  Object.keys(on).forEach(function (k) { parts.push(k); parts.push(on[k]); });
+  (it.vendors || []).forEach(function (v) { parts.push(v.vendor); parts.push(v.unit); });
+  parts.push(ordZoneLabel(ordZoneOf(it)));
+  return parts.join(' ').toLowerCase().indexOf(q) >= 0;
+}
+/** 검색 중이면 전체(활성) 품목에서, 아니면 오늘 체크할 품목/전체 품목 뷰에서 (구역 필터 전) */
+function ordBaseItems() {
+  var d = state.order.data || {};
+  var items = (d.items || []).filter(function (x) { return x.active; });
+  var q = String(state.order.search || '').trim().toLowerCase();
+  if (q) return items.filter(function (x) { return ordSearchMatch(x, q); });
   if (state.order.showAll) return items;
   return items.filter(function (x) { return x.due; });
+}
+function ordFilteredItems() {
+  var items = ordBaseItems();
+  var z = state.order.zone || '';
+  if (z) items = items.filter(function (x) { return ordZoneOf(x) === z; });
+  return items;
+}
+/** 체크 완료(체크 + 발주 수량 입력) 품목인지 */
+function ordIsDoneItem(id) {
+  if (!state.order.sel || !state.order.sel[id]) return false;
+  return (Number((state.order.qty || {})[id]) || 0) > 0;
+}
+/** 14일+ 경과(재확인) 거래처 단가 목록 */
+function ordStalePairs() {
+  var d = state.order.data || {};
+  var out = [];
+  (d.items || []).forEach(function (it) {
+    if (!it.active) return;
+    (it.vendors || []).forEach(function (v) {
+      if (v.stale) out.push({ item: it, vendor: v.vendor, price: v.price, unit: v.unit || it.unit || '', lastConfirmed: v.lastConfirmed || '', ageDays: v.ageDays, orderName: ordOrderName(it, v.vendor) });
+    });
+  });
+  out.sort(function (a, b) { return (ordVendorRank(a.vendor) - ordVendorRank(b.vendor)) || String(a.item.id).localeCompare(String(b.item.id)); });
+  return out;
 }
 function ordItemHtml(it) {
   var sel = !!state.order.sel[it.id];
@@ -5021,20 +5333,26 @@ function ordItemHtml(it) {
   if (it.lastOrderDate) meta += '<span>' + esc(t('ordLastOrderFmt', { d: it.lastOrderDate })) + '</span>';
   var vchips = (it.vendors || []).map(function (v) {
     var cls = 'ord-vchip' + (v.vendor === it.primaryVendor ? ' primary' : '') + (v.stale ? ' stale' : '');
-    var label = vendorLabel(v.vendor) + ' ฿' + fmt2(v.price) + (v.unit ? ' / ' + rawFree(v.unit) : '');
+    var label = vendorLabel(v.vendor) + ' ฿' + fmt2(v.price) + (v.unit ? ' / ' + ordUnitLabel(v.unit) : '');
     var ageTxt = ordPriceAgeText(v);
     if (ageTxt) label += ' · ' + ageTxt;
-    return '<span class="' + cls + '">' + esc(label) + (v.stale ? ' <b class="ord-badge stale">' + esc(t('ordStaleBadge')) + '</b>' : '') + '</span>';
+    var staleBtn = v.stale ? (' <button type="button" class="ord-badge stale ord-stale-btn" data-act="recheck" data-item="' + esc(it.id) + '" data-vendor="' + esc(v.vendor) + '">' + esc(t('ordStaleBadge')) + '</button>') : '';
+    return '<span class="' + cls + '">' + esc(label) + staleBtn + '</span>';
   }).join('');
   var stockVal = (state.order.stock && state.order.stock[it.id] !== undefined) ? state.order.stock[it.id] : '';
   var qtyVal = (state.order.qty && state.order.qty[it.id] !== undefined) ? state.order.qty[it.id] : '';
   var inputs = sel ? ('<div class="ord-inputs">' +
       '<div class="ord-input-wrap"><div class="ord-input-lbl">' + esc(t('ordStock')) + '</div><input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-stock-input" data-item="' + esc(it.id) + '" value="' + esc(stockVal) + '"></div>' +
-      '<div class="ord-input-wrap"><div class="ord-input-lbl">' + esc(t('ordQty')) + ' (' + esc(rawFree(it.unit || '')) + ')</div><input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-qty-input" data-item="' + esc(it.id) + '" value="' + esc(qtyVal) + '"></div>' +
+      '<div class="ord-input-wrap"><div class="ord-input-lbl">' + esc(t('ordQty')) + ' (' + esc(ordUnitLabel(it.unit || '')) + ')</div><input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-qty-input" data-item="' + esc(it.id) + '" value="' + esc(qtyVal) + '"></div>' +
     '</div>') : '';
+  var sub = '';
+  if (state.lang === 'th') {
+    var onTxt = ordOrderNameDisplay(it, it.primaryVendor);
+    if (onTxt && onTxt !== '—') sub = '<div class="ord-item-sub">' + esc(t('ordOrderNameFmt', { name: onTxt })) + '</div>';
+  }
   return '<div class="ord-item' + (sel ? ' checked' : '') + (it.active ? '' : ' off') + '" data-item="' + esc(it.id) + '">' +
     '<div class="ord-item-top"><button type="button" class="ord-check" data-act="toggle" data-item="' + esc(it.id) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">' + (sel ? ORD_CHECK_SVG : '') + '</button>' +
-    '<div class="ord-item-body"><div class="ord-item-name">' + esc(rawFree(it.name)) + '</div>' +
+    '<div class="ord-item-body"><div class="ord-item-name">' + esc(ordItemTitle(it)) + '</div>' + sub +
     '<div class="ord-item-meta">' + meta + '</div>' +
     (vchips ? '<div class="ord-vendors">' + vchips + '</div>' : '') + inputs + '</div></div></div>';
 }
@@ -5056,10 +5374,11 @@ function ordPendingHtml(p) {
   var vbtns = vendors.map(function (v) {
     return '<button type="button" class="ord-vsw-btn' + (v.vendor === vendor ? ' active' : '') + '" data-act="vendor" data-row="' + esc(p.row) + '" data-vendor="' + esc(v.vendor) + '">' + esc(vendorLabel(v.vendor)) + ' ฿' + esc(fmt2(v.price)) + '</button>';
   }).join('');
+  var nm = it ? ordItemTitle(it) : rawFree(p.itemName);
   return '<div class="ord-pend" data-row="' + esc(p.row) + '">' +
-    '<div class="ord-pend-top"><div style="min-width:0"><div class="ord-pend-name">' + esc(rawFree(p.itemName)) + '</div>' +
+    '<div class="ord-pend-top"><div style="min-width:0"><div class="ord-pend-name">' + esc(nm) + '</div>' +
       '<div class="ord-pend-sub">' + esc(t('ordReqByFmt', { name: personName(p.requesterName, p.requesterId), time: String(p.requestedAt || '').slice(5, 16) })) + ' · ' + esc(orderCatLabel(p.category)) + (p.stock !== null && p.stock !== undefined ? ' · ' + esc(t('ordStockFmt', { s: ordTrimNum(p.stock) })) : '') + '</div></div>' +
-      '<div style="text-align:right"><div class="ord-input-lbl">' + esc(t('ordQty')) + ' (' + esc(rawFree(p.unit || '')) + ')</div>' +
+      '<div style="text-align:right"><div class="ord-input-lbl">' + esc(t('ordQty')) + ' (' + esc(ordUnitLabel(p.unit || '')) + ')</div>' +
       '<input type="number" inputmode="decimal" min="0" step="any" class="ord-pend-qty" data-row="' + esc(p.row) + '" data-field="qty" value="' + esc(qty) + '"></div></div>' +
     '<div class="ord-pend-sub" style="margin-top:6px">' + esc(t('ordSwitchVendor')) + '</div>' +
     '<div class="ord-vsw">' + vbtns + '</div>' +
@@ -5070,7 +5389,12 @@ function ordThaiDate(ymd) {
   var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(ymd || '');
 }
-/** 승인된 발주 이력 → 업체별 태국어 발주 문구 자동 분리 */
+function ordVendorOrderNameRow(r) {
+  var it = ordItemById(r.itemId);
+  var nm = it ? ordOrderName(it, r.vendor) : '';
+  return String(nm || r.itemName || '').trim();
+}
+/** 승인된 발주 이력 → 업체별 태국어 발주 문구 자동 분리 (품목명은 해당 업체 인보이스 원문 주문명만 출력) */
 function ordBuildVendorMessages(rows) {
   var byVendor = {}, order = [];
   (rows || []).forEach(function (r) {
@@ -5085,7 +5409,7 @@ function ordBuildVendorMessages(rows) {
     lines.push('สวัสดีครับ ขอสั่งสินค้าสำหรับ Elder Burger Thonglor ประจำวันที่ ' + ordThaiDate(g.date));
     lines.push('');
     g.rows.forEach(function (r, i) {
-      lines.push((i + 1) + '. ' + String(r.itemName || '').trim() + ' — ' + ordTrimNum(r.qty) + ' ' + String(r.unit || '').trim());
+      lines.push((i + 1) + '. ' + ordVendorOrderNameRow(r) + ' — ' + ordTrimNum(r.qty) + ' ' + String(r.unit || '').trim());
     });
     lines.push('');
     lines.push('รวม ' + g.rows.length + ' รายการ · ขอบคุณครับ');
@@ -5120,7 +5444,7 @@ function ordHistoryHtml(hist) {
     if (h.confirmerName || h.confirmerId) by.push(t('ordHistConfirmerFmt', { name: personName(h.confirmerName, h.confirmerId) }));
     if (by.length) sub.push(by.join(' · '));
     html += '<div class="ord-hist-row" data-status="' + esc(h.status) + '" data-row="' + esc(h.row) + '"><div class="ord-hist-main">' +
-      '<span class="ord-badge ' + stCls + '">' + esc(orderStatusLabel(h.status)) + '</span> ' + esc(rawFree(h.itemName)) + ' · ' + esc(t('ordQtyFmt', { q: ordTrimNum(h.qty), u: rawFree(h.unit || '') })) + (h.vendor ? ' · ' + esc(vendorLabel(h.vendor)) : '') +
+      '<span class="ord-badge ' + stCls + '">' + esc(orderStatusLabel(h.status)) + '</span> ' + esc(ordItemTitleById(h.itemId, h.itemName)) + ' · ' + esc(t('ordQtyFmt', { q: ordTrimNum(h.qty), u: ordUnitLabel(h.unit || '') })) + (h.vendor ? ' · ' + esc(vendorLabel(h.vendor)) : '') +
       '<div class="ord-hist-sub">' + esc(sub.join(' · ')) + '</div></div>' +
       '<div class="ord-hist-amt">' + esc(thb(h.amount)) + '</div></div>';
   });
@@ -5128,13 +5452,19 @@ function ordHistoryHtml(hist) {
 }
 function ordMasterHtml(items) {
   if (!items.length) return '<div class="ord-empty">' + esc(t('ordMasterEmpty')) + '</div>';
-  return items.map(function (it) {
-    var tags = '<span class="ord-badge">' + esc(orderCatLabel(it.category)) + '</span> ' +
+  var sorted = items.slice().sort(function (a, b) {
+    var za = ORD_ZONES.indexOf(ordZoneOf(a)), zb = ORD_ZONES.indexOf(ordZoneOf(b));
+    if (za !== zb) return za - zb;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  return sorted.map(function (it) {
+    var tags = '<span class="ord-badge">' + esc(ordZoneLabel(ordZoneOf(it))) + '</span> ' +
+      '<span class="ord-badge">' + esc(orderCatLabel(it.category)) + '</span> ' +
       '<span class="ord-badge' + (it.cycleDays <= 1 ? ' daily' : '') + '">' + esc(it.cycleDays <= 1 ? t('ordDailyBadge') : t('ordCycleFmt', { n: it.cycleDays })) + '</span>' +
       (it.manual ? ' <span class="ord-badge manual">' + esc(t('ordManualBadge')) + '</span>' : '') +
       (it.active ? '' : ' <span class="ord-badge off">' + esc(t('ordInactiveBadge')) + '</span>');
     var vtxt = (it.vendors || []).map(function (v) { return vendorLabel(v.vendor) + ' ฿' + fmt2(v.price); }).join(' / ');
-    return '<div class="ord-master-row" data-item="' + esc(it.id) + '"><div style="min-width:0"><div class="ord-hist-main">' + esc(rawFree(it.name)) + '</div>' +
+    return '<div class="ord-master-row" data-item="' + esc(it.id) + '"><div style="min-width:0"><div class="ord-hist-main">' + esc(ordItemTitle(it)) + '</div>' +
       '<div class="ord-hist-sub">' + tags + (vtxt ? ' · ' + esc(vtxt) : '') + '</div></div>' +
       '<button type="button" class="ord-master-edit" data-act="edit" data-item="' + esc(it.id) + '">' + esc(t('ordEdit')) + '</button></div>';
   }).join('');
@@ -5149,19 +5479,91 @@ function renderOrdering() {
     $('ordItemList').innerHTML = '<div class="card"><div class="ord-empty">' + esc(t('staffNoData')) + '</div></div>';
     $('ordPendingList').innerHTML = ''; $('ordMsgList').innerHTML = ''; $('ordHistoryList').innerHTML = '';
     $('ordMasterList').innerHTML = '';
+    $('ordDoneWrap').hidden = true;
+    $('ordRecheckBtn').hidden = true;
+    $('ordZoneTabs').innerHTML = '';
     updateOrdSubmitUi();
     return;
   }
   var today = d.today || todayBangkok();
   $('ordTodayChip').textContent = t('ordTodayFmt', { d: today });
-  var items = ordDueItems();
-  $('ordDueCount').textContent = t('ordDueCountFmt', { n: items.length });
+  var zonesOrder = (Array.isArray(d.zones) && d.zones.length) ? d.zones : ORD_ZONES;
+  var q = String(state.order.search || '').trim();
+  var searching = !!q;
+
+  // 구역 필터 탭 (현재 뷰 기준 개수 표시)
+  var baseAll = ordBaseItems();
+  var zcount = { '': baseAll.length };
+  zonesOrder.forEach(function (z) { zcount[z] = 0; });
+  baseAll.forEach(function (x) { var z = ordZoneOf(x); zcount[z] = (zcount[z] || 0) + 1; });
+  var zt = '<button type="button" class="ord-zone-tab' + (!state.order.zone ? ' active' : '') + '" role="tab" aria-selected="' + (!state.order.zone ? 'true' : 'false') + '" data-zone="">' + esc(t('ordZoneAll')) + '<span class="zc">' + zcount[''] + '</span></button>';
+  zonesOrder.forEach(function (z) {
+    var act = state.order.zone === z;
+    zt += '<button type="button" class="ord-zone-tab' + (act ? ' active' : '') + '" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" data-zone="' + esc(z) + '">' + esc(ordZoneLabel(z)) + '<span class="zc">' + (zcount[z] || 0) + '</span></button>';
+  });
+  $('ordZoneTabs').innerHTML = zt;
+
+  var items = ordFilteredItems();
+  $('ordListTitle').textContent = searching ? t('ordSearchTitle') : (state.order.showAll ? t('ordAllTitle') : t('ordTodayTitle'));
+  var dueCountEl = $('ordDueCount');
+  if (dueCountEl) dueCountEl.textContent = t('ordDueCountFmt', { n: items.length });
   var toggleBtn = $('ordShowAllBtn');
   toggleBtn.textContent = state.order.showAll ? t('ordShowDue') : t('ordShowAll');
   toggleBtn.classList.toggle('on', !!state.order.showAll);
   toggleBtn.setAttribute('aria-pressed', state.order.showAll ? 'true' : 'false');
-  $('ordItemList').innerHTML = items.length ? items.map(ordItemHtml).join('') : ('<div class="card"><div class="ord-empty">' + esc(t(state.order.showAll ? 'ordAllEmpty' : 'ordEmpty')) + '</div></div>');
+
+  var todo = items.filter(function (x) { return !ordIsDoneItem(x.id); });
+  var doneItems = (d.items || []).filter(function (x) { return ordIsDoneItem(x.id); });
+
+  var html = '';
+  if (!items.length) {
+    html = '<div class="card"><div class="ord-empty">' + esc(t(searching ? 'ordSearchEmpty' : (state.order.showAll ? 'ordAllEmpty' : 'ordEmpty'))) + '</div></div>';
+  } else if (!todo.length) {
+    html = '<div class="card"><div class="ord-empty">' + esc(t('ordDoneEmpty')) + '</div></div>';
+  } else {
+    zonesOrder.forEach(function (z) {
+      var zs = todo.filter(function (x) { return ordZoneOf(x) === z; });
+      if (!zs.length) return;
+      html += '<div class="ord-zone-block" data-zone="' + esc(z) + '"><div class="ord-zone-head"><span class="ord-zone-name">' + esc(ordZoneLabel(z)) + '</span><span class="ord-zone-count">' + esc(t('ordZoneCountFmt', { n: zs.length })) + '</span></div>' +
+        zs.map(ordItemHtml).join('') + '</div>';
+    });
+  }
+  $('ordItemList').innerHTML = html;
+
+  // 체크 완료(체크 + 수량 입력) 항목 — 하단 접기
+  var doneWrap = $('ordDoneWrap'), doneList = $('ordDoneList'), doneBtn = $('ordDoneToggle');
+  if (doneItems.length) {
+    doneWrap.hidden = false;
+    $('ordDoneTitle').textContent = t('ordDoneFmt', { n: doneItems.length });
+    var open = !!state.order.doneOpen;
+    doneBtn.classList.toggle('open', open);
+    doneBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    doneList.hidden = !open;
+    if (open) {
+      var dh = '';
+      zonesOrder.forEach(function (z) {
+        var zs = doneItems.filter(function (x) { return ordZoneOf(x) === z; });
+        if (!zs.length) return;
+        dh += '<div class="ord-zone-head"><span class="ord-zone-name">' + esc(ordZoneLabel(z)) + '</span><span class="ord-zone-count">' + esc(t('ordZoneCountFmt', { n: zs.length })) + '</span></div>' + zs.map(ordItemHtml).join('');
+      });
+      doneList.innerHTML = dh;
+    } else {
+      doneList.innerHTML = '';
+    }
+  } else {
+    doneWrap.hidden = true;
+    doneList.innerHTML = '';
+  }
   updateOrdSubmitUi();
+
+  // 재확인 배지 카운트 (헤더 칩)
+  var pairs = ordStalePairs();
+  var rcBtn = $('ordRecheckBtn');
+  if (rcBtn) {
+    if (pairs.length) { rcBtn.hidden = false; $('ordRecheckChipText').textContent = t('ordStaleCountFmt', { n: pairs.length }); }
+    else rcBtn.hidden = true;
+  }
+  if (state.order.recheckOpen) renderOrdRecheck();
 
   $('ordOwnerPending').hidden = !owner;
   if (owner) {
@@ -5169,7 +5571,7 @@ function renderOrdering() {
     $('ordPendingCount').textContent = t('ordDueCountFmt', { n: pend.length });
     if (!pend.length) $('ordPendingList').innerHTML = '<div class="card"><div class="ord-empty">' + esc(t('ordPendingEmpty')) + '</div></div>';
     else {
-      $('ordPendingList').innerHTML = '<div style="margin-top:8px"><button type="button" class="ord-mini-btn" id="ordApproveAllBtn"' + (state.order.approving ? ' disabled' : '') + '>' + esc(t('ordApproveAll')) + '</button></div>' +
+      $('ordPendingList').innerHTML = '<div class="ord-approve-all-wrap"><button type="button" class="ord-approve-all-btn" id="ordApproveAllBtn"' + (state.order.approving ? ' disabled' : '') + '>' + esc(t('ordApproveAll')) + '</button></div>' +
         pend.map(ordPendingHtml).join('');
     }
     var mr = ordApprovedRowsForMsg();
@@ -5204,7 +5606,7 @@ function ordSubmit() {
   Bridge.submitOrderRequest(state.auth.token, { items: items }).then(function (res) {
     state.order.submitting = false;
     if (res && res.ok) {
-      state.order.sel = {}; state.order.stock = {}; state.order.qty = {};
+      state.order.sel = {}; state.order.stock = {}; state.order.qty = {}; state.order.doneOpen = false;
       applyOrderingData(res);
       showToast(t('ordSubmitted', { n: res.submitted || items.length }));
     } else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { handleSessionExpired(); }
@@ -5270,12 +5672,118 @@ function ordCopyMsg(idx) {
   fail();
 }
 
+/* ---- v7.9: 단가 재확인 시트 (14일+ 경과 업체별 태국어 문의 문구 · 원터치 복사 · 새 단가 입력 → 오늘 재확인) ---- */
+function ordRecheckMessage(vendor, pairs) {
+  var lines = [];
+  lines.push('สวัสดีครับ ขอสอบถามราคาสินค้าล่าสุดสำหรับ Elder Burger Thonglor ครับ');
+  lines.push('');
+  pairs.forEach(function (p, i) {
+    var nm = String(p.orderName || '').trim();
+    var unit = String(p.unit || '').trim();
+    lines.push((i + 1) + '. ' + nm + ' — ล่าสุด ฿' + fmt2(p.price) + (unit ? ' / ' + unit : '') + (p.lastConfirmed ? ' (ตรวจสอบล่าสุด ' + p.lastConfirmed + ')' : ''));
+  });
+  lines.push('');
+  lines.push('รบกวนแจ้งราคาล่าสุดและยืนยันว่าสินค้ายังมีพร้อมส่งครับ ขอบคุณครับ');
+  return lines.join('\n');
+}
+function ordRecheckGroups() {
+  var pairs = ordStalePairs();
+  var map = {}, order = [];
+  pairs.forEach(function (p) {
+    var v = String(p.vendor || '').trim() || '—';
+    if (!map[v]) { map[v] = []; order.push(v); }
+    map[v].push(p);
+  });
+  order.sort(function (a, b) { return (ordVendorRank(a) - ordVendorRank(b)) || a.localeCompare(b); });
+  return order.map(function (v) { return { vendor: v, pairs: map[v], text: ordRecheckMessage(v, map[v]) }; });
+}
+function renderOrdRecheck() {
+  var listEl = $('ordRecheckList'); if (!listEl) return;
+  var groups = ordRecheckGroups();
+  var n = groups.reduce(function (a, g) { return a + g.pairs.length; }, 0);
+  $('ordRecheckIntro').textContent = n ? t('ordRecheckIntroFmt', { n: n, v: groups.length }) : t('ordRecheckIntroEmpty');
+  if (!groups.length) { listEl.innerHTML = '<div class="card"><div class="ord-empty">' + esc(t('ordRecheckIntroEmpty')) + '</div></div>'; return; }
+  var owner = isOwner();
+  var html = '';
+  groups.forEach(function (g, gi) {
+    html += '<div class="ord-rc-group" data-vendor="' + esc(g.vendor) + '">' +
+      '<div class="ord-rc-head"><span class="ord-rc-vendor">' + esc(vendorLabel(g.vendor)) + ' <span class="ord-zone-count">' + esc(t('ordDueCountFmt', { n: g.pairs.length })) + '</span></span>' +
+      '<button type="button" class="ord-rc-copy" data-act="rc-copy" data-idx="' + gi + '">' + esc(t('ordRecheckCopy')) + '</button></div>' +
+      '<pre class="ord-rc-pre" data-raw-memo="1">' + esc(g.text) + '</pre>' +
+      '<div class="ord-rc-items">';
+    g.pairs.forEach(function (p) {
+      var key = p.item.id + '|' + g.vendor;
+      var busy = !!(state.order.priceBusy && state.order.priceBusy[key]);
+      var ageTxt = p.lastConfirmed ? t('ordRecheckLastFmt', { d: p.lastConfirmed, age: p.ageDays }) : t('ordRecheckLastNever');
+      html += '<div class="ord-rc-row" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '">' +
+        '<div class="ord-rc-info"><div class="ord-rc-name">' + esc(ordItemTitle(p.item)) + '</div>' +
+        '<div class="ord-rc-sub">' + esc(ageTxt) + ' · ' + esc(ordUnitLabel(p.unit || '')) + '</div></div>';
+      if (owner) {
+        html += '<input type="number" inputmode="decimal" min="0" step="any" class="ord-rc-price" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '" aria-label="' + esc(t('ordRecheckNewPrice')) + '" value="' + esc(ordTrimNum(p.price)) + '">' +
+          '<button type="button" class="ord-rc-save" data-act="rc-save" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"' + (busy ? ' disabled' : '') + '>' + esc(busy ? t('ordRecheckSaving') : t('ordRecheckSave')) + '</button>';
+      }
+      html += '</div>';
+    });
+    html += '</div></div>';
+  });
+  if (!owner) html += '<div class="ord-rc-owner-note">' + esc(t('ordRecheckOwnerOnly')) + '</div>';
+  listEl.innerHTML = html;
+}
+function openOrdRecheck() {
+  if (!state.order.data) return;
+  state.order.recheckOpen = true;
+  renderOrdRecheck();
+  $('ordRecheckBackdrop').hidden = false;
+  $('ordRecheckSheet').hidden = false;
+  $('ordRecheckSheet').scrollTop = 0;
+}
+function closeOrdRecheck() {
+  state.order.recheckOpen = false;
+  var sh = $('ordRecheckSheet'); if (!sh) return;
+  sh.hidden = true; $('ordRecheckBackdrop').hidden = true;
+}
+function ordRecheckCopy(idx) {
+  var g = ordRecheckGroups()[Number(idx)];
+  if (!g || !g.text) return;
+  var done = function () { showToast(t('ordRecheckCopied')); };
+  var fail = function () { if (approvalFallbackCopy(g.text)) done(); else showToast(t('ordRecheckCopyFail')); };
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') { navigator.clipboard.writeText(g.text).then(done, fail); return; }
+  } catch (e) { /* fall through */ }
+  fail();
+}
+function ordRecheckSave(itemId, vendor) {
+  var key = itemId + '|' + vendor;
+  state.order.priceBusy = state.order.priceBusy || {};
+  if (state.order.priceBusy[key]) return;
+  var inp = null, ins = document.querySelectorAll('#ordRecheckList .ord-rc-price');
+  for (var i = 0; i < ins.length; i++) { if (ins[i].getAttribute('data-item') === itemId && ins[i].getAttribute('data-vendor') === vendor) { inp = ins[i]; break; } }
+  var price = Number(inp ? inp.value : '');
+  if (!(price > 0)) { showToast(t('ordRecheckBadPrice')); return; }
+  state.order.priceBusy[key] = true;
+  renderOrdRecheck();
+  Bridge.updateOrderPrice(state.auth.token, { itemId: itemId, vendor: vendor, price: price }).then(function (res) {
+    delete state.order.priceBusy[key];
+    if (res && res.ok) {
+      applyOrderingData(res);
+      showToast(t('ordRecheckSaved'));
+    } else if (res && res.error === 'FORBIDDEN') { renderOrdRecheck(); showToast(t('ordRecheckOwnerOnly')); }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdRecheck(); handleSessionExpired(); }
+    else { renderOrdRecheck(); showToast((res && res.message) || t('ordRecheckSaveFail')); }
+  }, function () { delete state.order.priceBusy[key]; renderOrdRecheck(); showToast(t('ordRecheckSaveFail')); });
+}
+
 /* ---- 품목 설정 시트 (수기 품목 등록 · 체크 주기/거래처 수정 — owner) ---- */
 function ordFormError(msg) { var el = $('orfError'); if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
 function renderOrfCategories() {
   var sel = $('orfCategory'); if (!sel) return;
   var cats = (state.order.data && state.order.data.categories) || [];
   sel.innerHTML = cats.map(function (c) { return '<option value="' + esc(c) + '">' + esc(orderCatLabel(c)) + '</option>'; }).join('');
+}
+function renderOrfZones() {
+  var sel = $('orfZone'); if (!sel) return;
+  var zones = (state.order.data && Array.isArray(state.order.data.zones) && state.order.data.zones.length) ? state.order.data.zones : ORD_ZONES;
+  sel.innerHTML = zones.map(function (z) { return '<option value="' + esc(z) + '">' + esc(ordZoneLabel(z)) + '</option>'; }).join('');
 }
 function renderOrfVendors() {
   var f = state.order.form;
@@ -5286,18 +5794,25 @@ function renderOrfVendors() {
       '<input class="text-input orf-v-item" list="ordVendorOptions" type="text" placeholder="' + esc(t('ordFieldVendorName')) + '" value="' + esc(v.vendor || '') + '">' +
       '<input class="text-input orf-p-item" type="number" inputmode="decimal" min="0" step="any" placeholder="' + esc(t('ordFieldPrice')) + '" value="' + esc(v.price === undefined || v.price === null ? '' : v.price) + '">' +
       '<input class="text-input orf-u-item" type="text" placeholder="' + esc(t('ordFieldVendorUnit')) + '" value="' + esc(v.unit || '') + '">' +
+      '<input class="text-input orf-o-item" type="text" placeholder="' + esc(t('ordFieldVendorOrderName')) + '" value="' + esc(v.orderName || '') + '">' +
       '<button type="button" class="ord-rm-btn" data-act="rmvendor" data-idx="' + i + '">' + esc(t('ordRemove')) + '</button></div>';
   }).join('');
 }
 function ordOpenForm(it) {
   var f = state.order.form;
   f.open = true; f.row = it ? it.row : 0; f.id = it ? it.id : ''; f.busy = false;
-  f.vendors = (it && it.vendors && it.vendors.length) ? it.vendors.map(function (v) { return { vendor: v.vendor, price: v.price, unit: v.unit || '', lastConfirmed: v.lastConfirmed || '' }; }) : [{ vendor: '', price: '', unit: '', lastConfirmed: '' }];
+  f.vendors = (it && it.vendors && it.vendors.length) ? it.vendors.map(function (v) {
+    var onRaw = (it.orderNames && it.orderNames[v.vendor]) ? String(it.orderNames[v.vendor]) : '';
+    return { vendor: v.vendor, price: v.price, unit: v.unit || '', lastConfirmed: v.lastConfirmed || '', orderName: onRaw };
+  }) : [{ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' }];
   f.active = it ? !!it.active : true;
-  renderOrfCategories();
+  renderOrfCategories(); renderOrfZones();
   $('ordItemSheetTitle').textContent = it ? t('ordFormTitle') : t('ordFormNewTitle');
   $('orfName').value = it ? (it.name || '') : '';
+  $('orfNameKo').value = it ? (it.nameKo || '') : '';
+  $('orfNameTh').value = it ? (it.nameTh || '') : '';
   $('orfCategory').value = (it && it.category) ? it.category : '기타';
+  $('orfZone').value = it ? ordZoneOf(it) : '건식창고';
   $('orfUnit').value = it ? (it.unit || '') : '';
   $('orfCycle').value = it ? (it.cycleDays || 7) : 7;
   $('orfNote').value = it ? (it.note || '') : '';
@@ -5325,10 +5840,13 @@ function ordSaveForm() {
     if (!vn) continue;
     var pr = rows[i].querySelector('.orf-p-item').value;
     var un = String(rows[i].querySelector('.orf-u-item').value || '').trim();
-    vendors.push({ vendor: vn, price: Number(pr) || 0, unit: un, lastConfirmed: rows[i].getAttribute('data-confirmed') || '' });
+    var onEl = rows[i].querySelector('.orf-o-item');
+    var onTxt = onEl ? String(onEl.value || '').trim() : '';
+    vendors.push({ vendor: vn, price: Number(pr) || 0, unit: un, lastConfirmed: rows[i].getAttribute('data-confirmed') || '', orderName: onTxt });
   }
   var payload = {
-    name: name, category: $('orfCategory').value, unit: ($('orfUnit').value || '').trim(),
+    name: name, nameKo: ($('orfNameKo').value || '').trim(), nameTh: ($('orfNameTh').value || '').trim(),
+    category: $('orfCategory').value, storageZone: ($('orfZone').value || '').trim(), unit: ($('orfUnit').value || '').trim(),
     cycleDays: cycle, active: !!f.active, note: ($('orfNote').value || '').trim(), vendors: vendors
   };
   if (f.row) payload.row = f.row;
@@ -5351,6 +5869,8 @@ function syncOrfVendorsFromDom() {
     f.vendors[idx].vendor = String(rows[i].querySelector('.orf-v-item').value || '').trim();
     f.vendors[idx].price = rows[i].querySelector('.orf-p-item').value;
     f.vendors[idx].unit = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    if (onEl) f.vendors[idx].orderName = String(onEl.value || '').trim();
   }
 }
 
@@ -5614,24 +6134,72 @@ function bindV78Events() {
       renderExpenseDetail();
     }
   });
-  // 발주 관리
+  // 발주 관리 (v7.8 기본 + v7.9 동선 개편)
   if ($('ordShowAllBtn')) $('ordShowAllBtn').addEventListener('click', function () { state.order.showAll = !state.order.showAll; renderOrdering(); });
-  if ($('ordItemList')) $('ordItemList').addEventListener('click', function (ev) {
+  function ordHandleItemClick(ev) {
+    // 재확인 빨간 배지 클릭 → 단가 재확인 시트
+    var sb = ev.target.closest ? ev.target.closest('.ord-stale-btn') : null;
+    if (sb) { openOrdRecheck(); return; }
     var b = ev.target.closest ? ev.target.closest('.ord-check') : null;
     if (!b) return;
     var id = b.getAttribute('data-item');
     if (!id) { var itemEl = b.closest ? b.closest('.ord-item') : null; id = itemEl ? itemEl.getAttribute('data-item') : ''; }
     if (!id) return;
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0);
     if (state.order.sel[id]) delete state.order.sel[id]; else state.order.sel[id] = true;
     renderOrdering();
-  });
-  if ($('ordItemList')) $('ordItemList').addEventListener('input', function (ev) {
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  }
+  if ($('ordItemList')) $('ordItemList').addEventListener('click', ordHandleItemClick);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('click', ordHandleItemClick);
+  function ordHandleItemInput(ev) {
     var el = ev.target;
     if (!el || !el.getAttribute) return;
     var id = el.getAttribute('data-item'); if (!id) return;
     if (el.classList.contains('ord-stock-input')) state.order.stock[id] = el.value;
     else if (el.classList.contains('ord-qty-input')) state.order.qty[id] = el.value;
     updateOrdSubmitUi();
+  }
+  function ordHandleItemChange(ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute || !el.classList.contains('ord-qty-input')) return;
+    // 수량 입력 완료(blur/Enter) → 체크 완료 항목으로 하단 접기 이동
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0);
+    renderOrdering();
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  }
+  if ($('ordItemList')) $('ordItemList').addEventListener('input', ordHandleItemInput);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('input', ordHandleItemInput);
+  if ($('ordItemList')) $('ordItemList').addEventListener('change', ordHandleItemChange);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('change', ordHandleItemChange);
+  if ($('ordSearch')) $('ordSearch').addEventListener('input', function () {
+    state.order.search = this.value || '';
+    if ($('ordSearchClear')) $('ordSearchClear').hidden = !String(state.order.search).trim();
+    renderOrdering();
+  });
+  if ($('ordSearchClear')) $('ordSearchClear').addEventListener('click', function () {
+    state.order.search = '';
+    if ($('ordSearch')) $('ordSearch').value = '';
+    this.hidden = true;
+    renderOrdering();
+  });
+  if ($('ordZoneTabs')) $('ordZoneTabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.ord-zone-tab') : null;
+    if (!b) return;
+    var z = b.getAttribute('data-zone') || '';
+    state.order.zone = (z === '' || state.order.zone === z) ? '' : z;
+    renderOrdering();
+  });
+  if ($('ordDoneToggle')) $('ordDoneToggle').addEventListener('click', function () { state.order.doneOpen = !state.order.doneOpen; renderOrdering(); });
+  if ($('ordRecheckBtn')) $('ordRecheckBtn').addEventListener('click', openOrdRecheck);
+  if ($('ordRecheckClose')) $('ordRecheckClose').addEventListener('click', closeOrdRecheck);
+  if ($('ordRecheckBackdrop')) $('ordRecheckBackdrop').addEventListener('click', closeOrdRecheck);
+  if ($('ordRecheckList')) $('ordRecheckList').addEventListener('click', function (ev) {
+    var c = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!c) return;
+    var act = c.getAttribute('data-act');
+    if (act === 'rc-copy') ordRecheckCopy(c.getAttribute('data-idx'));
+    else if (act === 'rc-save') ordRecheckSave(c.getAttribute('data-item'), c.getAttribute('data-vendor'));
   });
   if ($('ordSubmitBtn')) $('ordSubmitBtn').addEventListener('click', ordSubmit);
   if ($('ordPendingList')) $('ordPendingList').addEventListener('click', function (ev) {
@@ -5672,7 +6240,7 @@ function bindV78Events() {
   if ($('orfActive')) $('orfActive').addEventListener('click', function () { state.order.form.active = !state.order.form.active; setToggle(this, state.order.form.active); });
   if ($('orfAddVendorBtn')) $('orfAddVendorBtn').addEventListener('click', function () {
     syncOrfVendorsFromDom();
-    state.order.form.vendors.push({ vendor: '', price: '', unit: '', lastConfirmed: '' });
+    state.order.form.vendors.push({ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' });
     renderOrfVendors();
   });
   if ($('orfVendors')) $('orfVendors').addEventListener('click', function (ev) {
@@ -5682,10 +6250,14 @@ function bindV78Events() {
     var idx = Number(b.getAttribute('data-idx'));
     var vs = state.order.form.vendors;
     if (vs.length > 1) vs.splice(idx, 1);
-    else vs[0] = { vendor: '', price: '', unit: '', lastConfirmed: '' };
+    else vs[0] = { vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' };
     renderOrfVendors();
   });
   if ($('orfVendors')) $('orfVendors').addEventListener('input', syncOrfVendorsFromDom);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (state.order.recheckOpen) closeOrdRecheck();
+  });
 }
 function initApp() {
   document.body.classList.toggle('demo', IS_DEMO);
