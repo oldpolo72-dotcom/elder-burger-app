@@ -977,6 +977,40 @@ body:not(.demo) .demo-only{display:none !important}
 .ord-rc-save{height:40px; padding:0 11px; border-radius:10px; background:var(--denim); color:#fff; font-size:12px; font-weight:700; flex-shrink:0; white-space:nowrap}
 .ord-rc-save:disabled{opacity:.5}
 .ord-rc-owner-note{font-size:11px; color:var(--muted); margin-top:9px; line-height:1.45}
+/* ---------- v7.10: 내 휴무 현황 (직원 화면 — 대체휴무·연차만) ---------- */
+.leave-me-card { margin-top: 10px; }
+.leave-only-chip { font-size: 10px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+
+/* ---------- v7.10: 병가 기록 (점주 전용) ---------- */
+.sick-total { font-size: 12px; color: var(--muted); margin-bottom: 8px; line-height: 1.45; }
+.sick-staff { border-top: 1px solid var(--line); padding: 10px 0 8px; }
+.sick-staff:first-child { border-top: 0; padding-top: 2px; }
+.sick-staff-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sick-staff-name { font-size: 13.5px; font-weight: 700; color: var(--ink); min-width: 0; word-break: break-word; }
+.sick-count { font-size: 13px; font-weight: 700; color: var(--denim); white-space: nowrap; }
+.sick-count.over { color: var(--red); }
+.sick-count.none { color: var(--muted); font-weight: 600; font-size: 11px; }
+.sick-staff-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.45; }
+.sick-rec { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0 0; }
+.sick-rec-main { flex: 1; min-width: 0; }
+.sick-rec-top { font-size: 12px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+.sick-rec-days { display: inline-block; margin-left: 5px; font-size: 10.5px; font-weight: 700; color: var(--denim); }
+.sick-cert-req { display: inline-block; margin-left: 4px; font-size: 9.5px; font-weight: 700; color: var(--red); }
+.sick-rec-reason { font-size: 11.5px; color: var(--muted); line-height: 1.45; margin-top: 1px; word-break: break-word; }
+.sick-rec-memo { font-size: 10.5px; color: var(--warn); margin-top: 1px; line-height: 1.4; word-break: break-word; }
+.sick-rec-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+.sick-cert-btn { border: 1px solid #D8CDB8; border-radius: 999px; background: #fff; font-size: 10px; font-weight: 700; color: #6B6356; padding: 4px 8px; white-space: nowrap; line-height: 1.2; }
+.sick-cert-btn.on { background: #E8F3EC; border-color: #7FB897; color: #1E6B43; }
+.sick-cert-btn.req { border-color: #E0A3A3; color: #B3261E; background: #FDF1EF; }
+.sick-nocert { font-size: 9.5px; color: var(--muted); white-space: nowrap; }
+.sick-del-btn { border: 0; background: transparent; color: var(--red); font-size: 10.5px; font-weight: 600; padding: 4px; line-height: 1.2; }
+.sick-del-btn.confirm { background: var(--red); color: #fff; border-radius: 8px; padding: 4px 8px; }
+.sick-empty { font-size: 11px; color: var(--muted); margin-top: 6px; }
+.sick-sub-title { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 12px 0 4px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.sick-rule-hint { font-size: 9.5px; color: var(--muted); line-height: 1.5; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sick-days-preview { font-size: 11.5px; color: var(--denim); font-weight: 600; margin: -4px 0 10px 2px; }
+.sick-cert-hint { font-size: 10px; color: var(--muted); margin: -2px 0 10px 2px; line-height: 1.45; }
+.sick-cert-hint.req { color: var(--red); font-weight: 600; }
 </style>
 </head>
 <body class="logged-out">
@@ -1147,6 +1181,18 @@ body:not(.demo) .demo-only{display:none !important}
           <div class="att-sum"><div class="k" data-i18n="attLimit">휴식 기준</div><div class="v" id="attLimit">90분</div></div>
         </div>
         <div class="att-break-warn" id="attBreakWarn" hidden>휴식 초과</div>
+      </div>
+
+      <!-- v7.10: 직원 화면 — 대체휴무·연차 잔여만 표시 (병가 한도·잔여·사용일수는 표시하지 않음) -->
+      <div class="card leave-me-card" id="myLeaveCard">
+        <div class="att-me-top">
+          <span class="att-me-label" data-i18n="myLeaveTitle">내 휴무 현황</span>
+          <span class="leave-only-chip" data-i18n="myLeaveChip">대체휴무 · 연차</span>
+        </div>
+        <div class="att-summary-grid" style="grid-template-columns:1fr 1fr">
+          <div class="att-sum"><div class="k" data-i18n="myLeaveComp">대체휴무 잔여</div><div class="v" id="myLeaveComp">—</div></div>
+          <div class="att-sum"><div class="k" data-i18n="myLeaveAnnual">연차 잔여</div><div class="v" id="myLeaveAnnual">—</div></div>
+        </div>
       </div>
 
       <div class="clock-card">
@@ -1325,6 +1371,17 @@ body:not(.demo) .demo-only{display:none !important}
       </div>
       <div class="sec-title"><span data-i18n="staffListTitle">직원 목록</span><button type="button" class="mini-btn primary" id="staffAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="staffAdd">직원 추가</button></div>
       <div id="staffList"></div>
+      <!-- v7.10: 병가 기록 (점주 전용 · 직원 화면 비노출) -->
+      <div class="sec-title"><span data-i18n="sickTitle">병가 기록</span><button type="button" class="mini-btn primary" id="sickAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="sickAdd">병가 추가</button></div>
+      <div class="card admin-sec-card" id="sickCard">
+        <div class="sick-total" id="sickTotal">—</div>
+        <div id="sickStaffList"></div>
+        <div id="sickFormerWrap" hidden>
+          <div class="sick-sub-title" data-i18n="sickFormerTitle">참고 · 퇴사자 기록</div>
+          <div id="sickFormerList"></div>
+        </div>
+        <div class="sick-rule-hint" data-i18n="sickRuleHint">입사일 기준 1년 주기 · 연 30근무일 · 연속 3근무일 이상은 의사 진단서(ใบรับรองแพทย์) 첨부. 이 화면은 점주 전용이며 직원 화면에는 표시되지 않습니다.</div>
+      </div>
       <div class="sec-title"><span data-i18n="noticeAdminTitle">공지·매뉴얼 관리</span><button type="button" class="mini-btn primary" id="noticeAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="noticeAdd">새 공지/매뉴얼</button></div>
       <div class="card admin-sec-card" id="adminNoticeList"></div>
       <div class="sec-title"><span data-i18n="staffHolidayTitle">지정 공휴일</span><button type="button" class="mini-btn primary" id="holidayAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="holidayAdd">공휴일 추가</button></div>
@@ -1560,6 +1617,31 @@ body:not(.demo) .demo-only{display:none !important}
     </div>
   </div>
 
+  <!-- ================= v7.10: SICK LEAVE FORM SHEET (병가 기록 추가 — 점주 전용) ================= -->
+  <div class="sheet-backdrop" id="sickBackdrop" hidden></div>
+  <div class="sheet" id="sickSheet" hidden role="dialog" aria-modal="true" aria-labelledby="sickSheetTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title" id="sickSheetTitle" data-i18n="sickFormTitle">병가 기록 추가</div>
+    <div style="margin-top:10px">
+      <div class="field"><div class="field-label" data-i18n="sickFieldStaff">직원</div><select id="skStaff" class="sel-input"></select></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="sickFieldStart">시작일</div><input id="skStart" class="text-input" type="date"></div>
+        <div class="field"><div class="field-label" data-i18n="sickFieldEnd">종료일 (연속)</div><input id="skEnd" class="text-input" type="date"></div>
+      </div>
+      <div class="sick-days-preview" id="skDaysPreview" aria-live="polite">—</div>
+      <div class="field"><div class="field-label" data-i18n="sickFieldReason">사유/증상</div><input id="skReason" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="sickFieldReasonTh">사유/증상 (태국어, 선택)</div><input id="skReasonTh" class="text-input" type="text"></div>
+      <div class="field"><div class="field-label" data-i18n="sickFieldMemo">비고</div><input id="skMemo" class="text-input" type="text"></div>
+      <div class="toggle-row" style="margin-bottom:6px"><span class="toggle-label" data-i18n="sickCertLabel">의사 진단서 첨부</span><button type="button" class="toggle-btn" id="skCert">N</button></div>
+      <div class="sick-cert-hint" id="skCertHint" data-i18n="sickCertHint">연속 3근무일 이상이면 의사 진단서(ใบรับรองแพทย์)가 필요합니다.</div>
+      <div class="form-error" id="sickError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="sickCancel" data-i18n="cancel">취소</button>
+        <button type="button" class="btn-primary" id="sickSave"><span id="sickSaveText" data-i18n="save">저장</span></button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= v7.5: NOTICE VIEW SHEET (공지·매뉴얼 읽기 전용 상세) ================= -->
   <div class="sheet-backdrop" id="noticeViewBackdrop" hidden></div>
   <div class="sheet tall" id="noticeViewSheet" hidden role="dialog" aria-modal="true" aria-labelledby="noticeViewTitle">
@@ -1775,7 +1857,10 @@ var Bridge = {
   confirmOrderRequests: function (token, payload) { return gsRun('confirmOrderRequests', token, payload); },
   cancelOrderRequest: function (token, rowOrId) { return gsRun('cancelOrderRequest', token, rowOrId); },
   saveOrderItem: function (token, payload) { return gsRun('saveOrderItem', token, payload); },
-  updateOrderPrice: function (token, payload) { return gsRun('updateOrderPrice', token, payload); }
+  updateOrderPrice: function (token, payload) { return gsRun('updateOrderPrice', token, payload); },
+  saveSickRecord: function (token, payload) { return gsRun('saveSickRecord', token, payload); },
+  updateSickCert: function (token, id, cert) { return gsRun('updateSickCert', token, id, cert); },
+  deleteSickRecord: function (token, id) { return gsRun('deleteSickRecord', token, id); }
 };
 
 /* Service worker 등록 — 오프라인 셸 캐시(sw.js). 실패해도 앱 동작에는 영향 없음 */
@@ -1991,6 +2076,29 @@ var I18N = {
     ordFieldVendorOrderName: '업체 주문명 (인보이스 원문)',
     staffCompRuleHint: '방식 A · 도래한 지정 공휴일마다 재직 직원 전원 +1일 · 공휴일로 쉰 날(본인 주휴일 제외)만 사용 1일 차감',
     staffCompRuleHintShort: '발생 − 사용 = 잔여',
+    /* v7.10 내 휴무 현황 (직원 화면 — 대체휴무·연차만) */
+    myLeaveTitle: '내 휴무 현황', myLeaveChip: '대체휴무 · 연차',
+    myLeaveComp: '대체휴무 잔여', myLeaveAnnual: '연차 잔여', myLeaveDaysFmt: '{n}일', myLeaveNone: '—',
+    /* v7.10 병가 기록 (점주 전용) */
+    sickTitle: '병가 기록', sickAdd: '병가 추가',
+    sickTotalFmt: '재직 누적 {s}일 · 퇴사자 참고 {f}일 · 전체 {t}일',
+    sickCountFmt: '{u} / 30일', sickCountMissing: '입사일 미등록', sickCycleFmt: '주기 {a} ~ {b}',
+    sickAllTotalFmt: '전체 기록 합계 {n}일 (참고)',
+    sickNoRecords: '병가 기록이 없습니다', sickFormerTitle: '참고 · 퇴사자 기록', sickFormerBadge: '퇴사',
+    sickDaysFmt: '{n}일', sickCertAttached: '진단서 첨부', sickCertMissing: '진단서 미첨부', sickCertNotRequired: '진단서 대상 아님',
+    sickCertRequiredHint: '연속 {n}일 · 진단서 대상',
+    sickDelBtn: '삭제', sickDelConfirmBtn: '삭제 확인',
+    sickFormTitle: '병가 기록 추가',
+    sickFieldStaff: '직원', sickFieldStart: '시작일', sickFieldEnd: '종료일 (연속)',
+    sickFieldReason: '사유/증상', sickFieldReasonTh: '사유/증상 (태국어, 선택)', sickFieldMemo: '비고',
+    sickCertLabel: '의사 진단서 첨부', sickCertHint: '연속 3근무일 이상이면 의사 진단서(ใบรับรองแพทย์)가 필요합니다.',
+    sickCertNeedFmt: '연속 {n}일 — 의사 진단서 첨부 대상입니다.',
+    sickSpanPreviewFmt: '{a} ~ {b} · 연속 {n}일', sickSpanInvalid: '종료일은 시작일보다 앞설 수 없습니다',
+    sickErrStaff: '직원을 선택해 주세요', sickErrDate: '시작일을 선택해 주세요', sickErrReason: '사유/증상을 입력해 주세요',
+    sickSaved: '병가 기록을 저장했습니다', sickSaveFail: '병가 기록 저장에 실패했습니다',
+    sickCertSaved: '진단서 첨부 상태를 저장했습니다', sickCertSaveFail: '진단서 첨부 저장에 실패했습니다',
+    sickDeleted: '병가 기록을 삭제했습니다', sickDeleteFail: '병가 기록 삭제에 실패했습니다',
+    sickRuleHint: '입사일 기준 1년 주기 · 연 30근무일 · 연속 3근무일 이상은 의사 진단서(ใบรับรองแพทย์) 첨부. 이 화면은 점주 전용이며 직원 화면에는 표시되지 않습니다.',
   },
   th: {
     appTitle: 'Elder Burger', modeDemo: 'เดโม', modeLive: 'LIVE',
@@ -2178,7 +2286,30 @@ var I18N = {
     ordFieldNameKo: 'ชื่อภาษาเกาหลี', ordFieldNameTh: 'ชื่อภาษาไทย', ordFieldZone: 'โซนจัดเก็บ',
     ordFieldVendorOrderName: 'ชื่อสั่งร้าน (ตามบิล)',
     staffCompRuleHint: 'วิธี A · พนักงานทุกคนได้ +1 วันเมื่อถึงวันหยุดที่กำหนด · หัก 1 วันเฉพาะวันที่ได้หยุดจริง (ไม่ใช่วันหยุดประจำสัปดาห์)',
-    staffCompRuleHintShort: 'สะสม − ใช้ = คงเหลือ'
+    staffCompRuleHintShort: 'สะสม − ใช้ = คงเหลือ',
+    /* v7.10 วันหยุดของฉัน (หน้าพนักงาน — เฉพาะวันหยุดชดเชย·วันลาพักร้อน) */
+    myLeaveTitle: 'วันหยุดของฉัน', myLeaveChip: 'วันหยุดชดเชย · วันลาพักร้อน',
+    myLeaveComp: 'วันหยุดชดเชยคงเหลือ', myLeaveAnnual: 'วันลาพักร้อนคงเหลือ', myLeaveDaysFmt: '{n} วัน', myLeaveNone: '—',
+    /* v7.10 บันทึกการลาป่วย (เฉพาะเจ้าของร้าน) */
+    sickTitle: 'บันทึกการลาป่วย', sickAdd: 'เพิ่มการลาป่วย',
+    sickTotalFmt: 'พนักงานปัจจุบันรวม {s} วัน · อดีตพนักงานอ้างอิง {f} วัน · ทั้งหมด {t} วัน',
+    sickCountFmt: '{u} / 30 วัน', sickCountMissing: 'ยังไม่มีวันที่เริ่มงาน', sickCycleFmt: 'รอบ {a} ~ {b}',
+    sickAllTotalFmt: 'รวมทุกรายการ {n} วัน (อ้างอิง)',
+    sickNoRecords: 'ไม่มีการบันทึกลาป่วย', sickFormerTitle: 'อ้างอิง · อดีตพนักงาน', sickFormerBadge: 'ลาออก',
+    sickDaysFmt: '{n} วัน', sickCertAttached: 'แนบใบรับรองแพทย์', sickCertMissing: 'ยังไม่แนบใบรับรองแพทย์', sickCertNotRequired: 'ไม่ต้องใช้ใบรับรองแพทย์',
+    sickCertRequiredHint: 'ต่อเนื่อง {n} วัน · ต้องมีใบรับรองแพทย์',
+    sickDelBtn: 'ลบ', sickDelConfirmBtn: 'ยืนยันลบ',
+    sickFormTitle: 'เพิ่มบันทึกการลาป่วย',
+    sickFieldStaff: 'พนักงาน', sickFieldStart: 'วันเริ่มต้น', sickFieldEnd: 'วันสิ้นสุด (ต่อเนื่อง)',
+    sickFieldReason: 'อาการ/เหตุผล', sickFieldReasonTh: 'อาการ/เหตุผล (ไทย)', sickFieldMemo: 'หมายเหตุ',
+    sickCertLabel: 'แนบใบรับรองแพทย์', sickCertHint: 'ลาต่อเนื่อง 3 วันขึ้นไปต้องมีใบรับรองแพทย์',
+    sickCertNeedFmt: 'ต่อเนื่อง {n} วัน — ต้องแนบใบรับรองแพทย์',
+    sickSpanPreviewFmt: '{a} ~ {b} · ต่อเนื่อง {n} วัน', sickSpanInvalid: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่มต้น',
+    sickErrStaff: 'กรุณาเลือกพนักงาน', sickErrDate: 'กรุณาเลือกวันเริ่มต้น', sickErrReason: 'กรุณากรอกอาการ/เหตุผล',
+    sickSaved: 'บันทึกการลาป่วยแล้ว', sickSaveFail: 'บันทึกการลาป่วยไม่สำเร็จ',
+    sickCertSaved: 'บันทึกสถานะใบรับรองแพทย์แล้ว', sickCertSaveFail: 'บันทึกสถานะใบรับรองแพทย์ไม่สำเร็จ',
+    sickDeleted: 'ลบบันทึกการลาป่วยแล้ว', sickDeleteFail: 'ลบบันทึกการลาป่วยไม่สำเร็จ',
+    sickRuleHint: 'รอบ 1 ปีนับจากวันเริ่มงาน · ปีละ 30 วันทำการ · ลาต่อเนื่อง 3 วันขึ้นไปต้องแนบใบรับรองแพทย์ หน้านี้สำหรับเจ้าของร้านเท่านั้นและไม่แสดงในหน้าพนักงาน'
   }
 };
 
@@ -2323,7 +2454,7 @@ var state = {
     selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' }
   },
   att: {
-    me: null, logs: [], allLogs: [],
+    me: null, leave: null, logs: [], allLogs: [],
     gps: { status: 'checking', distance: null, lat: null, lng: null, mode: '' }, busy: false, pending: '', seq: 0
   },
   report: { pricePeriod: '1m', priceTrends: [], priceLoaded: false, priceLoading: false, exec: { open: false, lang: '' }, exp: { open: false, group: '' } },
@@ -2337,7 +2468,8 @@ var state = {
     loaded: false, loading: false, data: null,
     form: { open: false, row: 0, perms: { attendance: true, invoiceUpload: false, invoicePay: false, report: false }, sc: true, busy: false, compEarned: 0 },
     holiday: { open: false, row: 0, busy: false },
-    notice: { open: false, row: 0, id: '', busy: false }
+    notice: { open: false, row: 0, id: '', busy: false },
+    sick: { open: false, busy: false, cert: false, confirmDel: '' }
   },
   notices: { loaded: false, loading: false, list: [], open: false, filter: 'ALL', view: { open: false, id: '' } },
   payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '' }
@@ -2556,7 +2688,7 @@ function showLogin() {
   state.staff.loaded = false; state.staff.data = null; state.staff.loading = false;
   state.payslip = { open: false, loading: false, data: null, staffId: '', month: '', error: '' };
   if ($('payslipOverlay')) $('payslipOverlay').hidden = true;
-  closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet(); closeNoticeView();
+  closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet(); closeNoticeView(); closeSickSheet();
   $('resultCard').hidden = true;
   closePaySheet();
   closePinSheet();
@@ -2803,6 +2935,7 @@ function applyAttendance(res) {
   };
   if (res.logs) state.att.logs = res.logs;
   if (res.allLogs) state.att.allLogs = res.allLogs;
+  if (res.leave !== undefined) state.att.leave = res.leave;
   renderAttendance();
 }
 function loadAttendance() {
@@ -2829,6 +2962,11 @@ function renderAttendance() {
   var warn = $('attBreakWarn');
   if (me && me.breakOver) { warn.textContent = t('attBreakWarn', { n: limit }); warn.hidden = false; }
   else warn.hidden = true;
+  /* v7.10: 내 휴무 현황 — 대체휴무·연차 잔여만 표시 (병가 항목은 직원 화면에 없음) */
+  var lv = state.att.leave;
+  var lcEl = $('myLeaveComp'), laEl = $('myLeaveAnnual');
+  if (lcEl) lcEl.textContent = (lv && lv.compRemaining !== null && lv.compRemaining !== undefined) ? t('myLeaveDaysFmt', { n: lv.compRemaining }) : t('myLeaveNone');
+  if (laEl) laEl.textContent = (lv && lv.annualRemaining !== null && lv.annualRemaining !== undefined) ? t('myLeaveDaysFmt', { n: lv.annualRemaining }) : t('myLeaveNone');
   var can = {
     IN: stt === 'none',
     BREAK_OUT: stt === 'working',
@@ -4692,6 +4830,7 @@ function renderStaffTab() {
     $('staffCount').textContent = t('staffNoData');
     $('staffList').innerHTML = '<div class="card"><div class="inv-empty">' + esc(state.staff.loading ? t('staffNoData') : t('staffNone')) + '</div></div>';
     $('adminNoticeList').innerHTML = ''; $('adminHolidayList').innerHTML = '';
+    renderSickSection();
     return;
   }
   var staff = d.staff || [];
@@ -4736,8 +4875,194 @@ function renderStaffTab() {
         '<button type="button" class="mini-btn danger" data-act="pin">' + esc(t('staffPinResetBtn')) + '</button>' +
       '</div></div>';
   }).join('') || '<div class="card"><div class="inv-empty">' + esc(t('staffNone')) + '</div></div>';
-  renderAdminNotices(); renderAdminHolidays();
+  renderAdminNotices(); renderAdminHolidays(); renderSickSection();
 }
+
+/* ---------------- v7.10: 병가 기록 (점주 전용) — 입사일 기준 1년 내 N / 30일 · 연속 3일 이상 진단서 ---------------- */
+function findSickRecord(id) {
+  var sk = state.staff.data && state.staff.data.sick;
+  var list = (sk && sk.records) || [];
+  for (var i = 0; i < list.length; i++) { if (String(list[i].id) === String(id)) return list[i]; }
+  return null;
+}
+function sickReasonText(rec) {
+  if (!rec) return '';
+  if (state.lang === 'th') {
+    var th = String(rec.reasonTh || '').trim();
+    if (th) return th;
+    return rawFree(rec.reason || '');
+  }
+  return String(rec.reason || '').trim() || String(rec.reasonTh || '').trim();
+}
+function sickDateLabel(rec) {
+  var s = String(rec.start || '').slice(5);
+  var e = String(rec.end || rec.start || '').slice(5);
+  return (s === e) ? s : (s + ' ~ ' + e);
+}
+function sickRecordHtml(rec) {
+  var reason = sickReasonText(rec);
+  var memo = rawFree(rec.memo || '');
+  if (memo === '—') memo = '';
+  if (state.lang === 'th' && !/[\u0E00-\u0E7F]/.test(memo)) memo = '';
+  var confirmDel = state.staff.sick && state.staff.sick.confirmDel === rec.id;
+  var side = '';
+  if (rec.certRequired) {
+    side += '<button type="button" class="sick-cert-btn ' + (rec.cert ? 'on' : 'req') + '" data-act="cert" data-id="' + esc(rec.id) + '">' + esc(rec.cert ? t('sickCertAttached') : t('sickCertMissing')) + '</button>';
+  } else {
+    side += '<span class="sick-nocert">' + esc(t('sickCertNotRequired')) + '</span>';
+  }
+  side += '<button type="button" class="sick-del-btn' + (confirmDel ? ' confirm' : '') + '" data-act="del" data-id="' + esc(rec.id) + '">' + esc(confirmDel ? t('sickDelConfirmBtn') : t('sickDelBtn')) + '</button>';
+  return '<div class="sick-rec" data-id="' + esc(rec.id) + '">' +
+    '<div class="sick-rec-main">' +
+      '<div class="sick-rec-top">' + esc(sickDateLabel(rec)) + '<span class="sick-rec-days">' + esc(t('sickDaysFmt', { n: rec.days })) + '</span>' +
+      (rec.certRequired ? '<span class="sick-cert-req">' + esc(t('sickCertRequiredHint', { n: rec.runDays || rec.days })) + '</span>' : '') + '</div>' +
+      (reason ? '<div class="sick-rec-reason">' + esc(reason) + '</div>' : '') +
+      (memo ? '<div class="sick-rec-memo">' + esc(memo) + '</div>' : '') +
+    '</div>' +
+    '<div class="sick-rec-side">' + side + '</div></div>';
+}
+function renderSickSection() {
+  var el = $('sickStaffList'); if (!el) return;
+  var d = state.staff.data; var sk = d && d.sick;
+  if (!d || !sk) {
+    $('sickTotal').textContent = '—'; el.innerHTML = '';
+    $('sickFormerWrap').hidden = true; $('sickFormerList').innerHTML = '';
+    return;
+  }
+  $('sickTotal').textContent = t('sickTotalFmt', { s: sk.staffTotalDays, f: sk.formerTotalDays, t: sk.totalDays });
+  var byStaff = {};
+  (sk.records || []).forEach(function (r) {
+    var k = String(r.staffId || '').toUpperCase();
+    if (!byStaff[k]) byStaff[k] = [];
+    byStaff[k].push(r);
+  });
+  var sortRecs = function (arr) { return arr.slice().sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); }); };
+  el.innerHTML = (sk.staff || []).map(function (s) {
+    var sid = String(s.staffId || '').toUpperCase();
+    var list = sortRecs(byStaff[sid] || []);
+    var countHtml, subHtml;
+    if (s.hasJoin) {
+      countHtml = '<span class="sick-count' + ((s.usedDays || 0) >= (sk.limit || 30) ? ' over' : '') + '">' + esc(t('sickCountFmt', { u: s.usedDays || 0 })) + '</span>';
+      subHtml = t('sickCycleFmt', { a: s.cycleStart, b: s.cycleEnd });
+    } else {
+      countHtml = '<span class="sick-count none">' + esc(t('sickCountMissing')) + '</span>';
+      subHtml = t('sickAllTotalFmt', { n: s.totalDays || 0 });
+    }
+    var recHtml = list.length ? list.map(sickRecordHtml).join('') : '<div class="sick-empty">' + esc(t('sickNoRecords')) + '</div>';
+    return '<div class="sick-staff" data-staff="' + esc(s.staffId) + '">' +
+      '<div class="sick-staff-head"><span class="sick-staff-name">' + esc(personName(s.name, s.staffId) + ' · ' + s.staffId) + '</span>' + countHtml + '</div>' +
+      '<div class="sick-staff-sub">' + esc(subHtml) + '</div>' + recHtml + '</div>';
+  }).join('') || '<div class="sick-empty">' + esc(t('staffNone')) + '</div>';
+  var formers = sk.former || [];
+  var fw = $('sickFormerWrap'), fl = $('sickFormerList');
+  if (!formers.length) { fw.hidden = true; fl.innerHTML = ''; return; }
+  fw.hidden = false;
+  fl.innerHTML = formers.map(function (f) {
+    var sid = String(f.staffId || '').toUpperCase();
+    var list = sortRecs(byStaff[sid] || []);
+    var recHtml = list.length ? list.map(sickRecordHtml).join('') : '<div class="sick-empty">' + esc(t('sickNoRecords')) + '</div>';
+    return '<div class="sick-staff" data-staff="' + esc(f.staffId) + '">' +
+      '<div class="sick-staff-head"><span class="sick-staff-name">' + esc(personName(f.name, f.staffId) + ' · ' + f.staffId) + ' <span class="chip off">' + esc(t('sickFormerBadge')) + '</span></span>' +
+      '<span class="sick-count none">' + esc(t('sickAllTotalFmt', { n: f.totalDays || 0 })) + '</span></div>' + recHtml + '</div>';
+  }).join('');
+}
+function sickSpanDays(a, b) {
+  if (!a || !b || b < a) return 0;
+  var ma = a.split('-'), mb = b.split('-');
+  var da = Date.UTC(Number(ma[0]), Number(ma[1]) - 1, Number(ma[2]));
+  var db = Date.UTC(Number(mb[0]), Number(mb[1]) - 1, Number(mb[2]));
+  return Math.round((db - da) / 86400000) + 1;
+}
+function renderSickFormPreview() {
+  var f = state.staff.sick; if (!f || !f.open) return;
+  var el = $('skDaysPreview'); if (!el) return;
+  var a = $('skStart').value || '', b = $('skEnd').value || a;
+  if (!a) { el.textContent = t('sickErrDate'); return; }
+  if (b < a) { el.textContent = t('sickSpanInvalid'); return; }
+  var n = sickSpanDays(a, b);
+  el.textContent = t('sickSpanPreviewFmt', { a: a, b: b, n: n });
+  var need = n >= 3;
+  var hint = $('skCertHint');
+  hint.textContent = need ? t('sickCertNeedFmt', { n: n }) : t('sickCertHint');
+  hint.className = 'sick-cert-hint' + (need ? ' req' : '');
+}
+function openSickSheet() {
+  var f = state.staff.sick;
+  var sk = state.staff.data && state.staff.data.sick;
+  if (!sk) return;
+  f.open = true; f.busy = false; f.cert = false; f.confirmDel = '';
+  var opts = [];
+  (sk.staff || []).forEach(function (s) { opts.push({ id: s.staffId, label: personName(s.name, s.staffId) + ' · ' + s.staffId }); });
+  (sk.former || []).forEach(function (s) { opts.push({ id: s.staffId, label: personName(s.name, s.staffId) + ' · ' + s.staffId + ' (' + t('sickFormerBadge') + ')' }); });
+  $('skStaff').innerHTML = opts.map(function (o) { return '<option value="' + esc(o.id) + '">' + esc(o.label) + '</option>'; }).join('');
+  var today = todayBangkok();
+  $('skStart').value = today; $('skEnd').value = today;
+  $('skReason').value = ''; $('skReasonTh').value = ''; $('skMemo').value = '';
+  setToggle($('skCert'), false);
+  $('sickError').hidden = true;
+  renderSickFormPreview();
+  $('sickSheet').hidden = false; $('sickBackdrop').hidden = false;
+  $('sickSheet').scrollTop = 0;
+}
+function closeSickSheet() {
+  var sh = $('sickSheet'); if (!sh) return;
+  sh.hidden = true; $('sickBackdrop').hidden = true;
+  state.staff.sick.open = false; state.staff.sick.busy = false;
+}
+function saveSickForm() {
+  var f = state.staff.sick; if (f.busy || !f.open) return;
+  var staffId = $('skStaff').value || '';
+  var start = $('skStart').value || '';
+  var end = $('skEnd').value || start;
+  var reason = ($('skReason').value || '').trim();
+  var errEl = $('sickError');
+  var fail = function (msg) { errEl.textContent = msg; errEl.hidden = false; };
+  if (!staffId) { fail(t('sickErrStaff')); return; }
+  if (!start) { fail(t('sickErrDate')); return; }
+  if (end < start) { fail(t('sickSpanInvalid')); return; }
+  if (!reason) { fail(t('sickErrReason')); return; }
+  var payload = { staffId: staffId, start: start, end: end, reason: reason,
+    reasonTh: ($('skReasonTh').value || '').trim(), memo: ($('skMemo').value || '').trim(),
+    cert: $('skCert').classList.contains('on') };
+  f.busy = true; $('sickSave').disabled = true; renderStaffFormTexts(); errEl.hidden = true;
+  Bridge.saveSickRecord(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('sickSave').disabled = false; renderStaffFormTexts();
+    if (res && res.ok) {
+      if (res.data && res.data.ok) state.staff.data = res.data;
+      closeSickSheet(); showToast(t('sickSaved')); renderStaffTab();
+    } else if (res && res.error === 'FORBIDDEN') { fail(t('staffNoPerm')); }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeSickSheet(); handleSessionExpired(); }
+    else { fail((res && res.message) ? res.message : t('sickSaveFail')); }
+  }, function () {
+    f.busy = false; $('sickSave').disabled = false; renderStaffFormTexts();
+    fail(t('sickSaveFail'));
+  });
+}
+function onSickListClick(ev) {
+  var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+  if (!btn) return;
+  var act = btn.getAttribute('data-act');
+  var id = btn.getAttribute('data-id');
+  if (act === 'cert') {
+    var rec = findSickRecord(id); if (!rec) return;
+    Bridge.updateSickCert(state.auth.token, id, !rec.cert).then(function (res) {
+      if (res && res.ok) { if (res.data && res.data.ok) state.staff.data = res.data; showToast(t('sickCertSaved')); renderStaffTab(); }
+      else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+      else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+      else showToast(t('sickCertSaveFail'));
+    }, function () { showToast(t('sickCertSaveFail')); });
+  } else if (act === 'del') {
+    if (state.staff.sick.confirmDel !== id) { state.staff.sick.confirmDel = id; renderStaffTab(); return; }
+    state.staff.sick.confirmDel = '';
+    Bridge.deleteSickRecord(state.auth.token, id).then(function (res) {
+      if (res && res.ok) { if (res.data && res.data.ok) state.staff.data = res.data; showToast(t('sickDeleted')); renderStaffTab(); }
+      else if (res && res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+      else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+      else showToast(t('sickDeleteFail'));
+    }, function () { showToast(t('sickDeleteFail')); });
+  }
+}
+
 function renderAdminNotices() {
   var d = state.staff.data; if (!d) return;
   var list = d.notices || [];
@@ -4815,6 +5140,7 @@ function renderAdminHolidays() {
 }
 function renderStaffFormTexts() {
   if ($('staffSaveText')) $('staffSaveText').textContent = state.staff.form.busy ? t('saving') : t('save');
+  if ($('sickSaveText')) $('sickSaveText').textContent = state.staff.sick.busy ? t('saving') : t('save');
   if ($('staffSheetTitle') && state.staff.form.open) $('staffSheetTitle').textContent = state.staff.form.row ? t('staffEditTitle') : t('staffNewTitle');
   if ($('holidaySaveText')) $('holidaySaveText').textContent = state.staff.holiday.busy ? t('saving') : t('save');
   if ($('noticeSaveText')) $('noticeSaveText').textContent = state.staff.notice.busy ? t('saving') : t('save');
@@ -6052,6 +6378,18 @@ function bindEvents() {
     setToggle(this, state.staff.form.sc);
   });
   $('sfComp').addEventListener('input', renderCompSummary);
+  // v7.10: 병가 기록 (점주 전용)
+  if ($('sickAddBtn')) $('sickAddBtn').addEventListener('click', openSickSheet);
+  if ($('sickStaffList')) $('sickStaffList').addEventListener('click', onSickListClick);
+  if ($('sickFormerList')) $('sickFormerList').addEventListener('click', onSickListClick);
+  if ($('sickCancel')) $('sickCancel').addEventListener('click', closeSickSheet);
+  if ($('sickBackdrop')) $('sickBackdrop').addEventListener('click', closeSickSheet);
+  if ($('sickSave')) $('sickSave').addEventListener('click', saveSickForm);
+  if ($('skCert')) $('skCert').addEventListener('click', function () { state.staff.sick.cert = !state.staff.sick.cert; setToggle(this, state.staff.sick.cert); });
+  if ($('skStart')) $('skStart').addEventListener('change', renderSickFormPreview);
+  if ($('skStart')) $('skStart').addEventListener('input', renderSickFormPreview);
+  if ($('skEnd')) $('skEnd').addEventListener('change', renderSickFormPreview);
+  if ($('skEnd')) $('skEnd').addEventListener('input', renderSickFormPreview);
   // v7: holidays admin
   $('holidayAddBtn').addEventListener('click', function () { openHolidaySheet(null); });
   $('adminHolidayList').addEventListener('click', function (ev) {
@@ -6111,6 +6449,7 @@ function bindEvents() {
     else if (state.staff.form.open) closeStaffSheet();
     else if (state.staff.holiday.open) closeHolidaySheet();
     else if (state.staff.notice.open) closeNoticeSheet();
+    else if (state.staff.sick && state.staff.sick.open) closeSickSheet();
   });
 }
 function bindV78Events() {
