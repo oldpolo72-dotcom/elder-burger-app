@@ -12,12 +12,17 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Elder Burger">
+<!-- v7.13: မြန်မာ 폰트 — Google Fonts Noto Sans Myanmar (400/500/600/700). မြန်မာ 언어 선택 시에만 로드: setLang('my') → ensureMyFontLink() (PWA 로컬 @font-face 'NotoMyanmar' 준비됨) -->
 <style>
 @font-face{font-family:'Kanit';src:url('assets/fonts/Kanit-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
 @font-face{font-family:'Kanit';src:url('assets/fonts/Kanit-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
 @font-face{font-family:'Kanit';src:url('assets/fonts/Kanit-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
 @font-face{font-family:'Kanit';src:url('assets/fonts/Kanit-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 @font-face{font-family:'NotoThai';src:url('assets/fonts/NotoSansThai-VF.ttf') format('truetype');font-weight:100 900;font-display:swap}
+@font-face{font-family:'NotoMyanmar';src:url('assets/fonts/NotoSansMyanmar-Regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'NotoMyanmar';src:url('assets/fonts/NotoSansMyanmar-Medium.ttf') format('truetype');font-weight:500;font-display:swap}
+@font-face{font-family:'NotoMyanmar';src:url('assets/fonts/NotoSansMyanmar-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}
+@font-face{font-family:'NotoMyanmar';src:url('assets/fonts/NotoSansMyanmar-Bold.ttf') format('truetype');font-weight:700;font-display:swap}
 :root{
   --cream:#F7F3EB; --paper:#FFFFFF; --ink:#1D1B19; --denim:#2F4F6F; --denim-deep:#24405C;
   --bun:#B65C2A; --bun-soft:#F1DCCB; --amber:#F2B27F; --sand:#EFE7D8; --line:rgba(29,27,25,.11);
@@ -1037,8 +1042,21 @@ body:not(.demo) .demo-only{display:none !important}
 .sick-cert-hint { font-size: 10px; color: var(--muted); margin: -2px 0 10px 2px; line-height: 1.45; }
 .sick-cert-hint.req { color: var(--red); font-weight: 600; }
 /* v7.11 — EN 언어 버튼 3개(한 | ไทย | EN) 390px 헤더 정렬 · 근태 수정 요청/조회 UI */
-.lang-toggle button{font-size:10.5px; font-weight:600; padding:4px 7px; white-space:nowrap}
-.lang-toggle button[data-lang="ko"]{padding:4px 8px}
+/* v7.13 — 미얀마어(မြန်မာ) 4번째 버튼: 390px 헤더 1줄 · 오버플로 금지 */
+.lang-toggle button{font-size:10.5px; font-weight:600; padding:4px 6px; white-space:nowrap}
+.lang-toggle button[data-lang="ko"]{padding:4px 7px}
+.lang-toggle button[data-lang="my"]{padding:4px 6px; line-height:1.4}
+/* v7.13 — 미얀마어(မြန်မာ) 폰트 스택 · 행간 보정 (성조·모음 잘림 방지) */
+html[lang="my"] body{font-family:'Noto Sans Myanmar','NotoMyanmar','Kanit','NotoThai','Noto Sans Thai',system-ui,-apple-system,sans-serif; line-height:1.55}
+html[lang="my"] .brand-title{line-height:1.45}
+html[lang="my"] .nav-btn{line-height:1.3}
+html[lang="my"] .mode-pill, html[lang="my"] .lang-toggle button{line-height:1.4}
+/* v7.13 — 미얀마어 라벨이 긴 버튼(직원 관리 카드의 PIN 재설정 등)이 가로로 넘치지 않게 줄바꿈 허용 */
+html[lang="my"] .staff-actions{flex-wrap:wrap}
+html[lang="my"] .staff-actions .mini-btn{white-space:normal; word-break:break-word; overflow-wrap:anywhere; line-height:1.3; font-size:10.5px; padding:3px 6px; height:auto; min-height:34px}
+html[lang="my"] .exec-langseg{flex:1 1 100%; flex-wrap:wrap}
+html[lang="my"] .exec-langseg button{white-space:normal; font-size:10px; padding:4px 5px; line-height:1.25}
+html[lang="my"] .ap-langseg{flex-wrap:wrap}
 .attfix-card{padding:13px 14px}
 .attfix-card .att-me-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
 .attfix-open{flex:0 0 auto; min-width:auto; padding:0 12px; height:32px}
@@ -1104,6 +1122,7 @@ body:not(.demo) .demo-only{display:none !important}
           <button type="button" data-lang="ko" class="active">한</button>
           <button type="button" data-lang="th">ไทย</button>
           <button type="button" data-lang="en">EN</button>
+          <button type="button" data-lang="my" aria-label="မြန်မာ">မြန်မာ</button>
         </div>
       </div>
     </div>
@@ -1865,6 +1884,7 @@ body:not(.demo) .demo-only{display:none !important}
         <button type="button" data-aplang="ko" class="active">한국어</button>
         <button type="button" data-aplang="th">ไทย</button>
         <button type="button" data-aplang="en">EN</button>
+        <button type="button" data-aplang="my">မြန်မာ</button>
         <button type="button" data-aplang="mix" data-i18n="apLangMix">혼용(한·태)</button>
       </div>
     </div>
@@ -1887,6 +1907,7 @@ body:not(.demo) .demo-only{display:none !important}
           <button type="button" data-exlang="ko" class="active">한국어</button>
           <button type="button" data-exlang="th">ไทย</button>
           <button type="button" data-exlang="en">EN</button>
+          <button type="button" data-exlang="my">မြန်မာ</button>
           <button type="button" data-exlang="mix" id="execLangMixBtn">혼용(한·태)</button>
         </div>
         <button type="button" class="exec-tool-btn primary" id="execPrintBtn">인쇄 / PDF 저장</button>
@@ -2780,7 +2801,657 @@ var I18N = {
     attOvAdminReasonPh: 'e.g. Corrected after owner check', attOvAdminSaved: 'Attendance log saved', attOvAdminFail: 'Failed to save',
     attOvBreaks: 'Breaks', attOvWarnNoIn: 'Missing clock-in', attOvWarnNoOut: 'Missing clock-out', attOvWarnBreakOpen: 'Missing break end', attOvWarnBreakOrphan: 'Break sequence error',
     attOvToday: 'Today', attOvRowOpen: 'In progress',
-    fixErrDuplicate: 'A fix request for the same date and type is already pending.', fixErrAction: 'Please choose a type.', attOvErrStaff: 'Please select a staff member.',
+    fixErrDuplicate: 'A fix request for the same date and type is already pending.', fixErrAction: 'Please choose a type.', attOvErrStaff: 'Please select a staff member.'
+  },
+  /* v7.13 — 미얀마어 (MY) : ko 사전 647항목(고유 키 645) 100% + v7.11·v7.12 신규 키 */
+  my: {
+    appTitle: 'Elder Burger',
+    modeDemo: 'ဒီမို',
+    modeLive: 'LIVE',
+    navInvoice: 'ဘေလ်',
+    navAttendance: 'အလုပ်ချိန်',
+    navReport: 'အစီရင်ခံစာ',
+    navOrder: 'မှာယူရန်',
+    navStaff: 'ဝန်ထမ်း',
+    loginTitle: 'ဝန်ထမ်း ဝင်ရောက်ခြင်း',
+    loginSub: 'မိမိ ID နှင့် PIN ဖြင့် ဝင်ရောက်ပါ',
+    loginIdLabel: 'ဝန်ထမ်း ID',
+    loginIdPh: 'ဥပမာ: E01',
+    loginPinLabel: 'PIN (ဂဏန်း ၄ လုံး)',
+    loginBtn: 'ဝင်ရောက်ရန်',
+    loginBtnLoading: 'ဝင်ရောက်နေသည်…',
+    loginInvalid: 'ID သို့မဟုတ် PIN မှားနေသည်။',
+    loginMissing: 'ဝန်ထမ်း ID နှင့် PIN ကို ထည့်ပါ။',
+    loginFailed: 'ဝင်ရောက်ခြင်း မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။',
+    loginFoot: 'ဝင်ရောက်ပြီးနောက် မိမိ၏ အလုပ်တက်/ဆင်း နှင့် အနားယူချိန်ကိုသာ မှတ်တမ်းတင်နိုင်သည်။',
+    demoHint: 'နမူနာစာရင်း (ဒီမို): E01 / 1234 မန်နေဂျာ · E04 / 4444 ဆူပါဗိုက်ဇာ(အားလုံး) · E02 / 2222 ဟော·အစားထိုး(အလုပ်ချိန်+ဘေလ်တင်) · E03 / 3333 မီးဖိုချောင်(အလုပ်ချိန်သာ) · E05 / 0000 မူလ PIN ပြောင်းရန် အကြောင်းကြား',
+    logout: 'ထွက်ရန်',
+    loginSessionExpired: 'အတည်ပြုချက် သက်တမ်းကုန်သွားသည်။ ထပ်ဝင်ရောက်ပါ။',
+    pinChangeBtn: 'PIN ပြောင်းရန်',
+    pinDefaultBanner: 'မူလ PIN (0000) ကို ပြောင်းပါ',
+    pinBannerAction: 'ပြောင်းရန်',
+    pinSheetTitle: 'PIN ပြောင်းရန်',
+    pinCurrentLabel: 'လက်ရှိ PIN (၄ လုံး)',
+    pinNewLabel: 'PIN အသစ် (၄ လုံး)',
+    pinConfirmLabel: 'PIN အသစ် ထပ်လုံးထည့်ပါ (၄ လုံး)',
+    pinHint: 'ဂဏန်း ၄ လုံး သတ်မှတ်ပါ။ ချက်ချင်း သက်ရောက်သည်။',
+    pinSave: 'သိမ်းရန်',
+    pinSaving: 'ပြောင်းလဲနေသည်…',
+    pinErrFormat: 'PIN သည် ဂဏန်း ၄ လုံး ဖြစ်ရမည်။',
+    pinErrMismatch: 'PIN အသစ် နှစ်ခု မကိုက်ညီပါ။',
+    pinErrWrong: 'လက်ရှိ PIN မှားနေသည်။',
+    pinErrUnauthorized: 'ထပ်ဝင်ရောက်ပါ။',
+    pinFailed: 'PIN ပြောင်းခြင်း မအောင်မြင်ပါ။ ထပ်ကြိုးစားပါ။',
+    pinChanged: 'PIN ပြောင်းပြီးပါပြီ',
+    role_owner: 'ဆိုင်ပိုင်ရှင်',
+    role_manager: 'မန်နေဂျာ',
+    role_staff: 'ဝန်ထမ်း',
+    tabLocked: 'ဤစာမျက်နှာ ကြည့်ရှုခွင့် မရှိပါ။',
+    perm_attendance: 'အလုပ်ချိန်',
+    perm_invoiceUpload: 'ဘေလ်တင်ခြင်း',
+    perm_invoicePay: 'ငွေပေးချေမှု',
+    perm_report: 'ရောင်းရငွေ အစီရင်ခံစာ',
+    perm_none: 'ခွင့်ပြုချက် မရှိ',
+    noPermTitle: 'အသုံးပြုနိုင်သော ခွင့်ပြုချက် မရှိပါ',
+    noPermSub: 'ဝန်ထမ်း စာရင်းဇယားရှိ ဝန်ထမ်း·တက်ရောက်မှု·ဗီဇာ X~AA ကော်လံ ခွင့်ပြုချက် သတ်မှတ်ရန် မန်နေဂျာကို တောင်းဆိုပါ။',
+    uploadOnlyHint: 'ဘေလ်ဓာတ်ပုံ တင်လွှင့်ပြီး မှတ်တမ်းတင်ရုံသာ လုပ်နိုင်သည်။ ငွေပမာဏ·ငွေပေးချေမှုကို မန်နေဂျာ/ဆူပါဗိုက်ဇာက စစ်ဆေးသည်။',
+    unpaidTitleStaff: 'ကျွန်ုပ် တင်ထားသော မပေးရသေးသော ဘေလ်များ',
+    unpaidSubStaffFmt: 'မပေးရသေး {n} ခု · မိမိတင်သည့်',
+    noInvoicesStaff: 'တင်ထားသော ဘေလ် မရှိသေးပါ။',
+    amountsHiddenNote: 'ငွေပမာဏ·ဈေးနှုန်း·ဈေးနှုန်းသတိပေးချက်များကို ရောင်းရငွေအစီရင်ခံစာ ခွင့်ရှိသော ဝန်ထမ်းများသာ မြင်နိုင်သည်။',
+    invHeroTitle: 'ဘေလ်ဓာတ်ပုံရိုက်လိုက်ပါ — AI က စာရင်းသွင်းပေးမည်',
+    invHeroSub: 'Gemini Vision AI · ထပ်နေမှု အလိုအလျောက်စစ်ဆေး · ဈေးနှုန်းပြောင်းလဲ သတိပေးချက်',
+    uploadTitle: 'ဘေလ်ဓာတ်ပုံရိုက်ခြင်း · ဓာတ်ပုံရွေးခြင်း',
+    uploadSub: 'ကင်မရာဖြင့် တိုက်ရိုက်ရိုက် သို့မဟုတ် အယ်လ်ဘမ်မှ ရွေးပါ',
+    uploadChange: 'အခြားဓာတ်ပုံ ရွေးရန်',
+    sampleBtn: 'နမူနာဘေလ်ဖြင့် စမ်းသုံးရန်',
+    noteLabel: 'မှတ်ချက် (ရွေးချယ်နိုင်သည်)',
+    notePlaceholder: 'ဥပမာ: ရေခဲသေတ္တာ ပစ္စည်း',
+    unpaidRuleHint: 'မှတ်တမ်းတင်လျှင် အကြွေး·မပေးရသေးအဖြစ် သိမ်းသည် → "ငွေပေးချေပြီး" ကိုနှိပ်လျှင် ငွေပေးချေနည်းနှင့် ရက်စွဲကို မှတ်တမ်းတင်ပြီး ကုန်သည်ဆိုင်ဖိုဒါသို့ ရွှေ့သည်။',
+    submitBtn: 'OCR ဖတ်ပြီး မပေးရသေးအဖြစ် မှတ်တမ်းတင်ရန်',
+    submitLoading: 'ဖတ်ရှုစစ်ဆေးနေသည်...',
+    selectImageFirst: 'ဦးစွာ ဘေလ်ဓာတ်ပုံ ရွေးပါ။',
+    cashRegisterBtn: 'ငွေသားဖြင့် ပေးချေပြီး မှတ်တမ်းတင်ရန်',
+    cashLoading: 'ဖတ်ရှုစစ်ဆေးနေသည်...',
+    cashRegisterHint: 'ပေးချေပြီး · ငွေသားဖြင့် တိုက်ရိုက်မှတ်တမ်းတင်ရန် — ပေးချေသည့်ရက်သည် ဘေလ်ပါရက်စွဲ (မရှိလျှင် ယနေ့)',
+    toastCashSaved: 'ပေးချေပြီး · ငွေသားအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
+    cashPayFail: 'ငွေသားပေးချေမှု မှတ်တမ်းတင်ခြင်း မအောင်မြင်ပါ။',
+    resSavedPaid: 'ပေးချေပြီးအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
+    resSaved: 'မပေးရသေးအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
+    resDup: 'ထပ်နေနိုင်သည် — စစ်ဆေးပါ',
+    resNew: 'အသစ်',
+    resDupBadge: 'ထပ်နေနိုင်သည်',
+    resWaitBadge: 'အကြွေး · မပေးရသေး',
+    resPaidBadge: 'ပေးချေပြီး',
+    dateLabel: 'ရက်စွဲ',
+    invNoLabel: 'ဘေလ်နံပါတ်',
+    subtotalLabel: 'VAT မတိုင်မီ ကျသင့်ငွေ',
+    vatLabel: 'VAT 7%',
+    totalLabel: 'စုစုပေါင်း',
+    paymentLabel: 'ပေးချေမှု · အခြေအနေ',
+    itemsLabel: 'ပစ္စည်းများ',
+    itemsMore: 'နောက်ထပ် {n} ခု',
+    resFoot: 'အသုံးစရိတ်စာရင်း · ပစ္စည်းအသေးစိတ်သို့ အလိုအလျောက်ထည့်သွင်း · Drive 00_မပေးရသေးဘေလ်/ သိမ်းသည်',
+    resFootLink: 'Drive မူရင်းဖိုင်ဖွင့်ရန်',
+    ocrFailed: 'ဖတ်ရှုခြင်း မအောင်မြင်ပါ',
+    toastSaved: 'မပေးရသေးအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
+    ocrMismatchTitle: 'ဖတ်ရှုမှုအမှား — စုစုပေါင်းငွေ မကိုက်ညီပါ',
+    ocrMismatchToast: 'ဖတ်ရှုမှုအမှား — စုစုပေါင်းစစ်ဆေးမှု မကိုက်ညီသဖြင့် မသိမ်းပါ',
+    ocrMismatchSub: 'စာရင်းသို့ မသိမ်းရသေးပါ။ ဘေလ်ကို ပြန်ရိုက်ပါ။',
+    ocrMismatchVendor: 'ကုန်သည်ဆိုင်',
+    ocrMismatchInvNo: 'ဘေလ်နံပါတ်',
+    ocrMismatchDate: 'ရက်စွဲ',
+    ocrMismatchReadTotal: 'ဖတ်ရသည့် စုစုပေါင်း (ဘေလ်စုစုပေါင်း)',
+    ocrMismatchCheckTitle: 'စစ်ဆေးမှု အသေးစိတ်',
+    ocrChkTotalMissing: 'စုစုပေါင်းကို ဖတ်၍မရပါ',
+    ocrChkSplit: 'အခွန်ကင်း+အခွန်ကောက်+VAT+ပို့ဆောင်ခ−လျှော့စျေး',
+    ocrChkSubtotalVat: 'VAT မတိုင်မီ + VAT + ပို့ဆောင်ခ − လျှော့စျေး',
+    ocrChkItems: 'ပစ္စည်းများ၏ ငွေပမာဏပေါင်း',
+    ocrCalcLabel: 'တွက်ချက်မှု စုစုပေါင်း',
+    ocrReadLabel: 'ဖတ်ရသည့် စုစုပေါင်း',
+    ocrDiffLabel: 'ကွာခြားချက်',
+    ocrRetake: 'ပြန်ရိုက်ရန်',
+    ocrMismatchMasked: 'ငွေပမာဏ ဖော်ပြမထားပါ',
+    ocrMismatchFoot: 'ငွေပမာဏ မကိုက်ညီလျှင် မသိမ်းပါ။ ဘေလ်တစ်ခုလုံး ထင်ရှားစွာမြင်ရအောင် လင်းသောနေရာတွင် ပြန်ရိုက်ပါ။',
+    dupFileTitle: 'ဤဓာတ်ပုံကို မှတ်တမ်းတင်ပြီးဖြစ်သည်',
+    dupFileSub: 'တူညီသောဓာတ်ပုံကို ထပ်တင်၍မရပါ။ ဘေလ်အသစ်ကို ရိုက်ပါ။',
+    dupFileToast: 'မှတ်တမ်းတင်ပြီးသား ဓာတ်ပုံ — ထပ်တင်ခြင်း ပိတ်ထားသည်',
+    dupFileFoot: 'ထပ်မံမှတ်တမ်းတင်ခြင်း မဖြစ်စေရန် ကာကွယ်ထားသည်။',
+    segUnpaid: 'မပေးရသေး·အားလုံး',
+    segVendors: 'ကုန်သည်ဆိုင် ဖိုဒါများ',
+    unpaidTitle: 'မပေးရသေးသော ဘေလ်များ',
+    unpaidSubFmt: 'မပေးရသေး {n} ခု · ฿{amt} / စုစုပေါင်း {total} ခု',
+    wait: 'မပေးရသေး',
+    paid: 'ပေးချေပြီး',
+    credit: 'အကြွေး',
+    payBtn: 'ငွေပေးချေပြီး',
+    onlyManagerPay: 'ငွေပေးချေမှုကို ငွေပေးချေခွင့်ရှိသော ဝန်ထမ်းများသာ ဆောင်ရွက်နိုင်သည်',
+    paySheetTitle: 'ငွေပေးချေမှု အတည်ပြုရန်',
+    payMethodLabel2: 'ငွေပေးချေနည်း ရွေးရန်',
+    paidDateLabel: 'ပေးချေသည့်ရက်',
+    payConfirm: 'ပေးချေမှု အတည်ပြုရန်',
+    payLoading: 'လုပ်ဆောင်နေသည်…',
+    cancel: 'ပယ်ဖျက်',
+    payDone: 'ငွေပေးချေပြီး — {vendor} ဖိုဒါသို့ ရွှေ့ပြီးပါပြီ',
+    payFail: 'ငွေပေးချေမှု မအောင်မြင်ပါ။',
+    alreadyPaid: 'ဤဘေလ်ကို ပေးချေပြီးဖြစ်သည်။',
+    vendorsTitle: 'ကုန်သည်ဆိုင် ဖိုဒါများ',
+    vendorsSubFmt: 'ပေးချေပြီး {n} ခု · ฿{amt} · ဖိုဒါ {f} ခု',
+    folderItems: '{n} ခု',
+    folderEmpty: 'ပေးချေပြီးသော ဘေလ် မရှိသေးပါ။',
+    noInvoices: 'မှတ်တမ်းတင်ထားသော ဘေလ် မရှိပါ။',
+    vdClose: 'ပိတ်ရန်',
+    vdEmpty: 'အသေးစိတ် မရှိပါ။',
+    vdStatus: 'ပေးချေမှုအခြေအနေ',
+    vdMethod: 'ငွေပေးချေနည်း',
+    vdCategory: 'အမျိုးအစား',
+    vdPaid: 'ပေးချေသည့်ရက်',
+    vdNote: 'မှတ်ချက်',
+    vdStorage: 'သိမ်းဆည်းမှု',
+    paidSection: 'မကြာသေးမီ ပေးချေပြီးများ',
+    dupBadge: 'ထပ်နေနိုင်သည်',
+    reviewBadge: 'စစ်ဆေးရန်လိုသည်',
+    noVendorPaid: 'ဖွင့်ကြည့်ရန် ပေးချေပြီး ဘေလ် မရှိပါ။',
+    priceAlertTitle: 'ဈေးနှုန်းပြောင်းလဲ သတိပေးချက်',
+    sev_SURGE: 'သိသိသာသာ တက်သည်',
+    sev_DROP: 'သိသိသာသာ ကျသည်',
+    sev_UP: '▲ အနည်းငယ် တက်သည်',
+    sev_DOWN: '▼ အနည်းငယ် ကျသည်',
+    sev_FLAT: '-',
+    priceTitle: 'ပစ္စည်းဈေးနှုန်း ပြောင်းလဲမှု',
+    period1m: '၁ လ',
+    period3m: '၃ လ',
+    period6m: '၆ လ',
+    period1y: '၁ နှစ်',
+    avgLabel1m: '၁ လ ပျမ်းမျှ',
+    avgLabel3m: '၃ လ ပျမ်းမျှ',
+    avgLabel6m: '၆ လ ပျမ်းမျှ',
+    avgLabel1y: '၁ နှစ် ပျမ်းမျှ',
+    ptLatest: 'နောက်ဆုံး',
+    ptPrev: 'ယခင်',
+    ptCount: 'နှိုင်းယှဉ် {n} ခု',
+    ptFoot: 'အခြေခံ ±{p}% နှင့်အထက် ပြောင်းလဲလျှင် တက်သည်/ကျသည် သတိပေးချက် (ဆက်တင်တွင် ချိန်ညှိနိုင်သည်)',
+    priceAlertsN: 'သတိပေးချက် {n} ခု',
+    priceNoAlert: 'သတိပေးချက် မရှိ',
+    priceEmpty: 'ဈေးနှုန်းမှတ်တမ်း မရှိသေးပါ။',
+    attMeLabel: 'ကျွန်ုပ်၏ အလုပ်တက်/ဆင်း',
+    st_none: 'အလုပ်မတက်ရသေး',
+    st_working: 'အလုပ်လုပ်နေသည်',
+    st_break: 'အနားယူနေသည်',
+    st_done: 'အလုပ်ဆင်းပြီး',
+    attTotalBreak: 'စုစုပေါင်း အနားယူချိန်',
+    attWorked: 'အလုပ်လုပ်ချိန်',
+    attLimit: 'အနားယူချိန် ကန့်သတ်',
+    attBreakWarn: 'အနားယူချိန် ကျော်လွန် — တစ်နေ့တာ ကန့်သတ်ချက် {n} မိနစ်ကို ကျော်သွားသည်။',
+    clockLabel: 'ဘန်ကောက်အချိန် (ICT)',
+    gpsTitle: 'ဆိုင်မှ အကွာအဝေး',
+    gpsChecking: 'တည်နေရာ စစ်ဆေးနေသည်…',
+    gpsIn: 'အပိုင်းအခြားအတွင်း',
+    gpsOut: 'အပိုင်းအခြားပြင်',
+    gpsDenied: 'တည်နေရာ ခွင့်ပြုချက် လိုသည်',
+    gpsRadius: 'ခွင့်ပြုအချင်းဝက်',
+    gpsDemo: 'ဒီမို တည်နေရာ',
+    gpsStore: 'ဆိုင် GPS',
+    btnIn: 'အလုပ်တက်',
+    btnBreakOut: 'အနားစ',
+    btnBreakIn: 'အနားပြီး',
+    btnOut: 'အလုပ်ဆင်း',
+    subIn: 'IN / အလုပ်တက်',
+    subBreakOut: 'BREAK OUT / အနားစ',
+    subBreakIn: 'BREAK IN / အနားပြီး',
+    subOut: 'OUT / အလုပ်ဆင်း',
+    todayLog: 'ယနေ့ မှတ်တမ်း',
+    noLog: 'ယနေ့ မှတ်တမ်း မရှိသေးပါ။',
+    attDone: 'မှတ်တမ်းတင်ပြီး',
+    attSaving: 'မှတ်တမ်းတင်နေသည်...',
+    attBlockedOut: 'ဆိုင်အချင်းဝက်ပြင်တွင် မှတ်တမ်းတင်၍ မရပါ။',
+    attNoEmp: 'ဝင်ရောက်ရန် လိုအပ်သည်။',
+    attNoGps: 'GPS တည်နေရာ စစ်ဆေး၍မရသဖြင့် မှတ်တမ်းတင်၍မရပါ။',
+    attInvalidState: 'ယခု လုပ်ဆောင်၍မရသော အခြေအနေဖြစ်သည်။',
+    actIN: 'အလုပ်တက်',
+    actBREAK_OUT: 'အနားစ',
+    actBREAK_IN: 'အနားပြီး',
+    actOUT: 'အလုပ်ဆင်း',
+    proxyBadge: 'အခြားသူကိုယ်စား သံသယ',
+    breakMinFmt: 'အနားယူချိန် {n} မိနစ်',
+    workedHFmt: 'အလုပ်လုပ်ချိန် {h}h',
+    hourMinFmt: '{h} နာရီ {m} မိနစ်',
+    hourOnly: '{h} နာရီ',
+    minOnly: '{m} မိနစ်',
+    repTitle: '{y} ခုနှစ် {m} လ · သုံလော ဆိုင်',
+    repBadge: '{range} ရလဒ်',
+    repHeroLabel: 'ရောင်းရငွေ စုစုပေါင်း ({range})',
+    repTarget: 'စုစုပေါင်း ပစ်မှတ်',
+    repAch: 'ပြည့်မီမှုနှုန်း',
+    repExceed: 'ပစ်မှတ်ကျော်လွန်',
+    repDays: '{n} ရက်',
+    repExpense: 'စုစုပေါင်း အသုံးစရိတ်',
+    repExpenseSub: 'ဘေလ်စာရင်း',
+    repUnpaid: 'မပေးရသေး',
+    repCashDiff: 'လက်ထဲငွေ ကွာခြားချက်',
+    repWarn: 'D-30 သတိပေးချက်',
+    repWarnSub: 'ဗီဇာ·စာချုပ် သက်တမ်းကုန်ရန် နီးသည်',
+    repMix: 'ငွေပေးချေနည်း အချိုး',
+    repMixSub: '{range} ရောင်းရငွေအခြေခံ',
+    repDaily: 'နေ့စဉ် ရောင်းရငွေ ({range})',
+    repDailyOver: 'ပစ်မှတ်ကျော်',
+    repWarnList: 'သက်တမ်းကုန်ရန် နီးသော ဝန်ထမ်း',
+    repWarnSub2: 'စာချုပ် · ဗီဇာ/WP D-Day',
+    repPayroll: 'လုပ်အားခ အသားတင်',
+    repNoWarn: 'သတိပေးရမည့်အရာ မရှိ',
+    subExpense: 'ဘေလ်စာရင်း',
+    subUnpaid: '{n} ခု · စစ်ဆေးရန်လို {r} ခု',
+    subCash: '{date} ပိတ်သိမ်း · {status}',
+    subMonth: 'လပစ်မှတ် ฿{goal} ၏ {pct} · ကျန်သေး ฿{rem}',
+    subSource: 'အခြေခံရက် {date} · {src}',
+    srcLive: 'LIVE · Google Sheets',
+    srcDemo: 'ဒီမိုဒေတာ',
+    footAfterPayroll: 'လုပ်အားခနုတ်ပြီးနောက် အမြတ်အစွန်း ฿{v}',
+    footAfterPayrollK: '₩{v}',
+    payrollLine: 'အခြေခံလစာ ฿{basic} + SC ฿{sc} − SSO ฿{sso} = အသားတင် ฿{net} · ပေးရန်စောင့် {n} ဦး',
+    contractD: 'စာချုပ် D-{d}',
+    visaD: 'ဗီဇာ D-{d}',
+    dDayToday: 'D-DAY',
+    expired: 'သက်တမ်းကုန်ပြီး',
+    cardPay: 'ကတ်',
+    cashPay: 'ငွေသား',
+    pay_cash: 'ငွေသား',
+    pay_transfer: 'ဘဏ်လွှဲ',
+    pay_credit: 'အကြွေး',
+    staffTitle: 'ဝန်ထမ်း စီမံခန့်ခွဲမှု',
+    staffListTitle: 'ဝန်ထမ်းစာရင်း',
+    staffCountFmt: '{n} ဦး',
+    staffAdd: 'ဝန်ထမ်းထည့်ရန်',
+    staffFormTitle: 'ဝန်ထမ်းအချက်အလက်',
+    staffNewTitle: 'ဝန်ထမ်းအသစ် ထည့်ရန်',
+    staffEditTitle: 'ဝန်ထမ်းအချက်အလက် ပြင်ရန်',
+    staffSaved: 'ဝန်ထမ်းအချက်အလက် သိမ်းပြီးပါပြီ',
+    staffAdded: 'ဝန်ထမ်းအသစ် ထည့်ပြီးပါပြီ',
+    staffSaveFail: 'သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    staffNoData: 'ဖွင့်ယူနေသည်…',
+    staffNone: 'မှတ်တမ်းတင်ထားသော ဝန်ထမ်း မရှိပါ။',
+    staffPinResetBtn: 'PIN ပြန်လည်သတ်မှတ်ရန်',
+    staffPinResetDone: '{name} ၏ PIN ကို 0000 သို့ ပြန်သတ်မှတ်ပြီးပါပြီ',
+    staffPinResetFail: 'PIN ပြန်သတ်မှတ်ခြင်း မအောင်မြင်ပါ',
+    staffPinDefaultChip: 'မူလ PIN (0000)',
+    staffPinChangedChip: 'PIN ပြောင်းပြီး',
+    staffCompFmt: 'အစားထိုးအနားရက် ရရှိ {e} · အသုံးပြု {u} · ကျန် {r}',
+    staffCompSummaryFmt: 'ရရှိ {e} ရက် · အသုံးပြု {u} ရက် · ကျန် {r} ရက်',
+    staffNoPerm: 'ဆိုင်ပိုင်ရှင်သာ အသုံးပြုနိုင်သည့် လုပ်ဆောင်ချက် ဖြစ်သည်။',
+    fieldId: 'ဝန်ထမ်း ID',
+    fieldIdPh: 'အလိုအလျောက် (ဥပမာ E10)',
+    fieldLogin: 'လော့ဂ်အင် ID',
+    fieldName: 'အမည်',
+    fieldJob: 'တာဝန်နေရာ',
+    fieldNat: 'နိုင်ငံသား',
+    fieldShift: 'အလုပ်ခွ',
+    fieldRole: 'အခန်းကဏ္ဍ',
+    fieldBase: 'အခြေခံလစာ (THB)',
+    shiftOptNone: 'မသတ်မှတ်',
+    shiftOptOpen: 'အဖွင့်',
+    shiftOptMid: 'အလယ်',
+    shiftOptClose: 'အပိတ်',
+    shiftOptFull: 'အချိန်ပြည့်',
+    fieldJoin: 'အလုပ်စတင်ရက်',
+    fieldContract: 'စာချုပ်ကုန်ဆုံးရက်',
+    fieldVisa: 'ဗီဇာ/WP သက်တမ်းကုန်ရက်',
+    fieldCompUsed: 'အစားထိုးအနားရက် အသုံးပြုပြီး',
+    fieldMemo: 'မှတ်ချက်',
+    fieldPerms: 'အက်ပ် ခွင့်ပြုချက်',
+    fieldSc: 'SC 3% ခံစားခွင့်',
+    staffErrName: 'အမည် ထည့်ပါ။',
+    staffErrDupId: 'ဤဝန်ထမ်း ID ကို အသုံးပြုပြီးဖြစ်သည်။',
+    staffErrId: 'ဝန်ထမ်း ID ကို အင်္ဂလိပ်စာလုံးနှင့် ဂဏန်းဖြင့် ထည့်ပါ။',
+    save: 'သိမ်းရန်',
+    saving: 'သိမ်းနေသည်…',
+    close: 'ပိတ်ရန်',
+    edit: 'ပြင်ရန်',
+    del: 'ဖျက်ရန်',
+    openTxt: 'ဖွင့်ရန်',
+    payCardTitle: 'လစာစာရွက်',
+    payCardSub: 'နေ့အလိုက် SC 3% · အစားထိုးအနားရက် ပါဝင်',
+    paySelectStaff: 'ဝန်ထမ်း ရွေးရန်',
+    paySelectMonth: 'လ ရွေးရန်',
+    payViewBtn: 'လစာစာရွက် ကြည့်ရန်',
+    payTitle: 'လစာစာရွက်',
+    payDocTitle: 'လစာစာရွက် · Payslip',
+    payMonth: 'စာရင်းရှင်းသည့်လ',
+    payEmployee: 'ဝန်ထမ်း',
+    payJob: 'တာဝန်နေရာ',
+    payStaffId: 'ဝန်ထမ်း ID',
+    payEarnings: 'ရရှိငွေ အသေးစိတ်',
+    payBase: 'အခြေခံလစာ',
+    payDays: 'အလုပ်တက်ရက်',
+    payDayUnit: '{n} ရက်',
+    paySc: 'နေ့အလိုက် SC 3% စုစုပေါင်း',
+    payTips: 'သီပ်/အခြား',
+    payDeduct: 'ကြိုထုတ်/နုတ်ငွေ',
+    paySso: 'SSO (5%, အမြင့်ဆုံး 750)',
+    payComp: 'သတ်မှတ်ရုံးပိတ်ရက် အစားထိုးအနားရက်',
+    payCompEarned: 'ရရှိ',
+    payCompUsed: 'အသုံးပြု',
+    payCompRemain: 'ကျန်',
+    payCompUnit: '{n} ရက်',
+    payCompDates: 'အကျုံးဝင်သော သတ်မှတ်ရုံးပိတ်ရက်များ (ရောက်ရှိသည့်ရက်အလိုက်)',
+    payNet: 'လက်ခံရရှိငွေ',
+    payKrwFmt: 'ကိုရီးယားဝမ် ကိုးကား (1 THB = {fx} KRW)',
+    payScDetail: 'SC 3% နေ့အလိုက် တွက်ချက်မှု အခြေခံ',
+    payColDate: 'ရက်စွဲ',
+    payColSales: 'နေ့စဉ်ရောင်းရငွေ (လျှော့စျေးပြီး)',
+    payColPool: 'SC စုစုပေါင်း (3%)',
+    payColStaff: 'အလုပ်တက်သည့် ဦးရေ',
+    payColShare: 'ကျွန်ုပ် ရှယ်ယာ',
+    payUnentered: 'မထည့်ရသေး',
+    payTotal: 'စုစုပေါင်း',
+    payNote: '※ အခြေခံလစာ·သီပ်·နုတ်ငွေများသည် စာရင်းတွင် ထည့်ထားသော တန်ဖိုးများကိုသာ ပြသသည်။ SC 3% မှာ နေ့စဉ်ရောင်းရငွေ×3% ကို ထိုနေ့ SC ခံစားခွင့်ရှိ အလုပ်တက်ဦးရေဖြင့် ခွဲ၍ အလုပ်တက်ရက်များပေါင်း ရသည့် ငွေဖြစ်သည်။ SSO မှာ အခြေခံလစာ×5%(အမြင့်ဆုံး 750 THB) ဖြစ်သည်။ အစားထိုးအနားရက်ကို နည်းလမ်း A (ရောက်ရှိသည့် သတ်မှတ်ရုံးပိတ်ရက်တိုင်း ဆက်လက်အလုပ်လုပ်နေသော ဝန်ထမ်းအားလုံး +1 ရက် · ရုံးပိတ်ရက်ဖြင့် အနားယူသည့်နေ့ကိုသာ အသုံးပြု 1 ရက် နုတ်သည်) ဖြင့် တွက်ချက်သည်။',
+    payScExcluded: 'SC မပါဝင်သော တာဝန်နေရာ (မားကတ်တင်းစသည်) — ရှယ်ယာ 0',
+    payGenAt: 'ဖန်တီးချိန် {ts}',
+    payLoading: 'ဖွင့်ယူနေသည်…',
+    payFail: 'လစာစာရွက် ဖွင့်ယူ၍ မရပါ။',
+    payPrint: 'ပရင့်ထုတ် / PDF သိမ်း',
+    payClose: 'ပိတ်ရန်',
+    noticeCardTitle: 'ကြေညာချက်·လမ်းညွှန်',
+    noticeCardCount: 'ကြေညာချက် {n} · လမ်းညွှန် {m}',
+    noticeToggleOpen: 'ဖွင့်ရန်',
+    noticeToggleClose: 'ခေါက်ထားရန်',
+    noticeFilterAll: 'အားလုံး',
+    noticeEmpty: 'ကြေညာချက်·လမ်းညွှန် မရှိသေးပါ။',
+    noticeOpenLink: 'လင့်ခ်ဖွင့်ရန်',
+    noticePinnedTag: 'ပင်ထားသည်',
+    noticeTypeNotice: 'ကြေညာချက်',
+    noticeTypeManual: 'လမ်းညွှန်',
+    noticeAdminTitle: 'ကြေညာချက်·လမ်းညွှန် စီမံရန်',
+    noticeAdd: 'ကြေညာချက်/လမ်းညွှန် အသစ်',
+    noticeFormTitle: 'ကြေညာချက်·လမ်းညွှန်',
+    noticeEditTitle: 'ကြေညာချက်·လမ်းညွှန် ပြင်ရန်',
+    noticeNewTitle: 'ကြေညာချက်·လမ်းညွှန် အသစ်',
+    noticeSaved: 'သိမ်းပြီးပါပြီ',
+    noticeDeleted: 'ဖျက်ပြီးပါပြီ',
+    noticeSaveFail: 'သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    noticeErrTitle: 'ခေါင်းစဉ် ထည့်ပါ။',
+    noticeTypeLabel: 'အမျိုးအစား',
+    noticeCategory: 'ကဏ္ဍ',
+    noticePinned: 'ပင်ထားရန် (အပေါ်တွင် ပြသည်)',
+    noticeTitleKo: 'ခေါင်းစဉ် (ကိုရီးယား)',
+    noticeTitleTh: 'ခေါင်းစဉ် (ထိုင်း)',
+    noticeBodyKo: 'စာကိုယ် (ကိုရီးယား)',
+    noticeBodyTh: 'စာကိုယ် (ထိုင်း)',
+    noticeLink: 'တွဲဖက်လင့်ခ် (URL)',
+    noticeEmptyAdmin: 'ကြေညာချက်·လမ်းညွှန် မရှိသေးပါ။',
+    noticeViewClose: 'ပိတ်ရန်',
+    noticeViewNoTitle: '(ခေါင်းစဉ်မရှိ)',
+    noticeViewEmpty: 'အကြောင်းအရာ မရှိပါ။',
+    staffHolidayTitle: 'သတ်မှတ်ရုံးပိတ်ရက်များ',
+    holidayAdd: 'ရုံးပိတ်ရက် ထည့်ရန်',
+    holidayFormTitle: 'သတ်မှတ်ရုံးပိတ်ရက်',
+    holidayDate: 'ရက်စွဲ',
+    holidayNameKo: 'အမည် (ကိုရီးယား)',
+    holidayNameTh: 'အမည် (ထိုင်း)',
+    holidayNameEn: 'အမည် (အင်္ဂလိပ်)',
+    holidayNote: 'မှတ်ချက်',
+    holidaySaved: 'ရုံးပိတ်ရက် သိမ်းပြီးပါပြီ',
+    holidayDeleted: 'ရုံးပိတ်ရက် ဖျက်ပြီးပါပြီ',
+    holidaySaveFail: 'ရုံးပိတ်ရက် သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    holidayErrDate: 'ရက်စွဲ ထည့်ပါ။',
+    holidayErrName: 'အမည် ထည့်ပါ။',
+    selAll: 'အားလုံး ရွေးရန်',
+    selClear: 'အားလုံး ရွေးမှုဖျက်ရန်',
+    apSelectAria: 'ငွေပေးချေမှု တောင်းဆိုချက်တွင် ထည့်ရန်',
+    apBtn: 'ငွေပေးချေမှု တောင်းဆိုစာ ဖန်တီးရန်',
+    apTitle: 'ငွေပေးချေမှု တောင်းဆိုစာ',
+    apLangMix: 'ကိုရီးယား+ထိုင်း',
+    apClear: 'ရွေးချယ်မှု ဖျက်ရန်',
+    apClose: 'ပိတ်ရန်',
+    apCopy: 'စာသား ကော်ပီကူးရန်',
+    apCopied: 'စာသား ကော်ပီကူးပြီးပါပြီ',
+    apCopyFail: 'ကော်ပီကူးခြင်း မအောင်မြင်ပါ — စာသားကို ကြာကြာနှိပ်ပြီး ကိုယ်တိုင်ကော်ပီကူးပါ',
+    apCleared: 'ရွေးချယ်မှု ဖျက်ပြီးပါပြီ',
+    apCountFmt: '{n} ခု ရွေးပြီး',
+    apAmountHidden: 'ငွေပမာဏ ဖော်ပြမထားပါ',
+    apViewMsg: 'အဖွဲ့ချက် စာသား',
+    apViewForm: 'Payment Requisition Form (A4 ပရင့်)',
+    apPrint: 'ပရင့်ထုတ် / PDF သိမ်း',
+    execBtn: 'လစဉ်ပိတ်သိမ်း စီမံခန့်ခွဲမှု အစီရင်ခံစာ (PDF)',
+    execBtnSub: 'A4 တစ်မျက်နှာ · ရောင်းရငွေ·အသုံးစရိတ်·အမြတ်အစွန်း·ချွေတာနိုင်သည့်အချက်',
+    execLangMix: 'ကိုရီးယား+ထိုင်း',
+    expDetailTitle: 'အသုံးစရိတ် အသေးစိတ်',
+    expDetailSubFmt: 'အဓိကအုပ်စု {n} ခု · {cnt} ခု · ฿{amt}',
+    expDetailEmpty: 'အသုံးစရိတ် မရှိပါ။',
+    expDetailHint: 'အမျိုးအစားတန်းကို နှိပ်လျှင် ထိုအုပ်စု၏ အသုံးစရိတ်အသေးစိတ်ကိုသာ ကြည့်နိုင်သည်။',
+    expGroupItemsFmt: 'အမျိုးအစားခွဲ {d} ခု',
+    expGroupCntFmt: '{n} ခု',
+    expGroupShareFmt: 'အသုံးစရိတ်၏ {p}',
+    expGroupDetailTitle: '{name} အသေးစိတ်',
+    expGroupDetailFmt: '{n} ခု · ฿{amt}',
+    expBackAll: 'အဓိကအုပ်စု အားလုံး',
+    expItemUnpaid: 'မပေးရသေး',
+    expItemPaid: 'ပေးချေပြီး',
+    expItemReview: 'စစ်ဆေးရန်လိုသည်',
+    ordTitle: 'မှာယူရန်',
+    ordSub: 'ယနေ့ စစ်ရမည့်ပစ္စည်း · လက်ကျန်/မှာယူတောင်းဆိုမှု · ဆိုင်ပိုင်ရှင် အတည်ပြု',
+    ordTodayTitle: 'ယနေ့ စစ်ရမည့် ပစ္စည်းများ',
+    ordShowAll: 'ပစ္စည်းအားလုံး ကြည့်ရန်',
+    ordShowDue: 'ယနေ့ စစ်ရမည့်ပစ္စည်းများသာ ကြည့်ရန်',
+    ordDueCountFmt: 'ပစ္စည်း {n} မျိုး',
+    ordTodayFmt: 'ယနေ့ {d}',
+    ordEmpty: 'ယနေ့ စစ်ရမည့်ပစ္စည်း မရှိပါ။',
+    ordAllEmpty: 'မှတ်တမ်းတင်ထားသော ပစ္စည်း မရှိပါ။',
+    ordSelectHint: 'ပစ္စည်းကို အမှန်ခြစ်ပြီး လက်ရှိလက်ကျန်နှင့် မှာယူအရေအတွက် ထည့်ပါ (စံပစ္စည်း ၁ မျိုးတည်းသာ အမှန်ခြစ်)',
+    ordSubmit: 'မှာယူတောင်းဆိုချက် ပို့ရန် ({n})',
+    ordNoSelect: 'မှာယူတောင်းဆိုချက် ပို့ရန်',
+    ordSubmitting: 'တောင်းဆိုချက် ပို့နေသည်…',
+    ordSubmitted: 'ပစ္စည်း {n} မျိုး မှာယူတောင်းဆိုချက် ပို့ပြီးပါပြီ',
+    ordSubmitFail: 'မှာယူတောင်းဆိုချက် ပို့ခြင်း မအောင်မြင်ပါ',
+    ordNothingSelected: 'အမှန်ခြစ်ထားသော ပစ္စည်း မရှိပါ။',
+    ordQtyRequired: 'မှာယူအရေအတွက် ထည့်ပါ။',
+    ordDailyBadge: 'နေ့စဉ်',
+    ordCycleFmt: '{n} ရက်တစ်ကြိမ်',
+    ordDueBadge: 'ကျရောက်',
+    ordNeverBadge: 'မစစ်ရသေး',
+    ordStaleBadge: 'ပြန်စစ်ရန်',
+    ordManualBadge: 'ကိုယ်တိုင်',
+    ordInactiveBadge: 'ပိတ်ထား',
+    ordActiveBadge: 'အသုံးပြု',
+    ordLastCheckFmt: 'နောက်ဆုံးစစ် {d}',
+    ordLastOrderFmt: 'နောက်ဆုံးမှာယူ {d}',
+    ordNoDate: 'မှတ်တမ်းမရှိ',
+    ordStock: 'လက်ရှိလက်ကျန်',
+    ordQty: 'မှာယူအရေအတွက်',
+    ordNote: 'မှတ်ချက် (ရွေးချယ်နိုင်သည်)',
+    ordPriceToday: 'ယနေ့',
+    ordPriceDaysFmt: '{d} ရက်က',
+    ordPriceStaleFmt: '{d} ရက်ကြာပြီ',
+    ordPendingTitle: 'ဆိုင်ပိုင်ရှင် အတည်ပြုရန် စောင့်နေသည်',
+    ordPendingEmpty: 'အတည်ပြုရန် စောင့်နေသော တောင်းဆိုချက် မရှိပါ။',
+    ordApprove: 'အတည်ပြုရန်',
+    ordApproveAll: 'အားလုံး အတည်ပြုရန်',
+    ordApproving: 'အတည်ပြုနေသည်…',
+    ordCancel: 'ပယ်ဖျက်',
+    ordCanceled: 'တောင်းဆိုချက် ပယ်ဖျက်ပြီးပါပြီ',
+    ordApprovedFmt: 'တောင်းဆိုချက် {n} ခု အတည်ပြုပြီးပါပြီ',
+    ordApproveFail: 'အတည်ပြုခြင်း မအောင်မြင်ပါ',
+    ordCancelFail: 'ပယ်ဖျက်ခြင်း မအောင်မြင်ပါ',
+    ordReqByFmt: '{name} တောင်းဆိုမှု · {time}',
+    ordStockFmt: 'လက်ကျန် {s}',
+    ordQtyFmt: '{q} {u}',
+    ordAmountFmt: '฿{amt}',
+    ordSwitchVendor: 'ကုန်သည်ဆိုင် တစ်ချက်နှိပ်ပြောင်းရန်',
+    ordMsgTitle: 'ဆိုင်အလိုက် မှာယူစာ (ထိုင်းဘာသာ)',
+    ordMsgSubToday: 'ယနေ့ အတည်ပြုပြီးများ',
+    ordMsgSub: 'မကြာသေးမီ အတည်ပြုပြီးများ',
+    ordMsgCopy: 'ကော်ပီကူးရန်',
+    ordMsgCopied: 'မှာယူစာသား ကော်ပီကူးပြီးပါပြီ',
+    ordMsgCopyFail: 'ကော်ပီကူးခြင်း မအောင်မြင်ပါ — စာသားကို ကြာကြာနှိပ်ပြီး ကိုယ်တိုင်ကော်ပီကူးပါ',
+    ordMsgEmpty: 'အတည်ပြုပြီးသော မှာယူမှု မရှိသေးပါ။',
+    ordMsgItemFmt: '{i}. {name} — {qty} {unit}',
+    ordHistoryTitle: 'နေ့စဉ် မှာယူမှု မှတ်တမ်း',
+    ordHistoryEmpty: 'မှာယူမှု မှတ်တမ်း မရှိသေးပါ။',
+    ordStatusRequested: 'တောင်းဆိုထား',
+    ordStatusApproved: 'အတည်ပြုပြီး',
+    ordStatusCanceled: 'ပယ်ဖျက်',
+    ordHistRequesterFmt: 'တောင်းဆို {name}',
+    ordHistConfirmerFmt: 'အတည်ပြု {name}',
+    ordHistByFmt: '{req} · {conf}',
+    ordMasterTitle: 'ပစ္စည်း စီမံရန်',
+    ordMasterAdd: 'ကိုယ်တိုင်ပစ္စည်း ထည့်ရန်',
+    ordMasterEmpty: 'မှတ်တမ်းတင်ထားသော ပစ္စည်း မရှိပါ။',
+    ordFormTitle: 'ပစ္စည်း ဆက်တင်',
+    ordFormNewTitle: 'ကိုယ်တိုင်ပစ္စည်း ထည့်ရန်',
+    ordEdit: 'ပြင်ရန်',
+    ordFieldName: 'စံပစ္စည်းအမည်',
+    ordFieldCat: 'အမျိုးအစား',
+    ordFieldUnit: 'ယူနစ်',
+    ordFieldCycle: 'လက်ကျန်စစ်ဆေးမည့် ကာလ (ရက်)',
+    ordFieldVendors: 'ကုန်သည်ဆိုင် · ဈေးနှုန်း (ပထမတန်းသည် အဓိကဆိုင်)',
+    ordFieldVendorName: 'ကုန်သည်ဆိုင်',
+    ordFieldPrice: 'ဈေးနှုန်း (THB)',
+    ordFieldVendorUnit: 'ယူနစ်',
+    ordFieldPrimary: 'အဓိကကုန်သည်ဆိုင်',
+    ordFieldActive: 'အသုံးပြု (ယနေ့စစ်ရမည့်စာရင်းတွင် ပြရန်)',
+    ordFieldNote: 'မှတ်ချက်',
+    ordAddVendor: 'ကုန်သည်ဆိုင် ထည့်ရန်',
+    ordRemove: 'ဖျက်ရန်',
+    ordSaved: 'ပစ္စည်းဆက်တင် သိမ်းပြီးပါပြီ',
+    ordSaveFail: 'သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    ordErrName: 'ပစ္စည်းအမည် ထည့်ပါ။',
+    ordErrCycle: 'စစ်ဆေးကာလကို ၁ မှ ၃၆၅ အတွင်း ဂဏန်းဖြင့် ထည့်ပါ။',
+    ordOwnerOnly: 'ဆိုင်ပိုင်ရှင်သာ အသုံးပြုနိုင်သည်။',
+    ordLoadFail: 'မှာယူမှုအချက်အလက် ဖွင့်ယူ၍ မရပါ။',
+    ordTotal: 'စုစုပေါင်း',
+    ordSearchPh: 'ပစ္စည်းအမည် ရှာရန် (ကိုရီးယား·ထိုင်း·အင်္ဂလိပ်·ဆိုင်မှာယူအမည်)',
+    ordSearchClear: 'ရှာဖွေစာသား ရှင်းရန်',
+    ordSearchTitle: 'ရှာဖွေမှု ရလဒ်',
+    ordAllTitle: 'ပစ္စည်း အားလုံး',
+    ordSearchEmpty: 'ရှာဖွေမှု ရလဒ် မရှိပါ။',
+    ordZoneAll: 'အားလုံး',
+    ordZoneCountFmt: 'ပစ္စည်း {n} မျိုး',
+    ordZoneEmpty: 'ဤနေရာတွင် ပြရမည့် ပစ္စည်း မရှိပါ။',
+    ordDoneFmt: 'အမှန်ခြစ်ပြီး ({n})',
+    ordDoneEmpty: 'အမှန်ခြစ်ထားသော ပစ္စည်း မရှိပါ။',
+    ordOrderNameFmt: 'ဆိုင်မှာယူအမည်: {name}',
+    ordStaleCountFmt: 'ပြန်စစ်ရန် {n}',
+    ordRecheckTitle: 'ဈေးနှုန်း ပြန်စစ်ရန် (၁၄ ရက်အထက် ကြာပြီ)',
+    ordRecheckIntroFmt: '၁၄ ရက်ထက်ပိုကြာသော ကုန်သည်ဆိုင်ဈေးနှုန်း {n} ခု · ဆိုင် {v} ခု — ဆိုင်အလိုက် ထိုင်းဘာသာ မေးမြန်းစာကို ကော်ပီကူးပြီး ပို့ပါ။',
+    ordRecheckIntroEmpty: '၁၄ ရက်ထက်ပိုကြာသော ကုန်သည်ဆိုင်ဈေးနှုန်း မရှိပါ။',
+    ordRecheckCopy: 'ကော်ပီကူးရန်',
+    ordRecheckCopied: 'ဈေးမေးမြန်းစာသား ကော်ပီကူးပြီးပါပြီ',
+    ordRecheckCopyFail: 'ကော်ပီကူးခြင်း မအောင်မြင်ပါ — စာသားကို ကြာကြာနှိပ်ပြီး ကိုယ်တိုင်ကော်ပီကူးပါ',
+    ordRecheckLastFmt: 'နောက်ဆုံးစစ်ချိန် {d} · {age} ရက်ကြာပြီ',
+    ordRecheckLastNever: 'နောက်ဆုံးစစ်ဆေးမှု မှတ်တမ်း မရှိ',
+    ordRecheckNewPrice: 'ဈေးနှုန်းအသစ် (THB)',
+    ordRecheckSave: 'သိမ်းရန်',
+    ordRecheckSaving: 'သိမ်းနေသည်…',
+    ordRecheckSaved: 'ဈေးနှုန်း သိမ်းပြီး နောက်ဆုံးစစ်ဆေးသည့်ရက်ကို ယနေ့သို့ အပ်ဒိတ်လုပ်ပြီးပါပြီ',
+    ordRecheckSaveFail: 'ဈေးနှုန်း သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    ordRecheckOwnerOnly: 'ဈေးနှုန်း ပြင်ဆင်ခြင်းကို ဆိုင်ပိုင်ရှင်သာ လုပ်နိုင်သည်။',
+    ordRecheckBadPrice: 'ဈေးနှုန်းသည် 0 ထက်ကြီးရမည်။',
+    ordRecheckClose: 'ပိတ်ရန်',
+    ordFieldNameKo: 'ကိုရီးယား ပစ္စည်းအမည်',
+    ordFieldNameTh: 'ထိုင်း ပစ္စည်းအမည်',
+    ordFieldZone: 'သိမ်းဆည်းသည့်နေရာ',
+    ordFieldVendorOrderName: 'ဆိုင်မှာယူအမည် (ဘေလ်မူရင်းအတိုင်း)',
+    staffCompRuleHint: 'နည်းလမ်း A · ရောက်ရှိသည့် သတ်မှတ်ရုံးပိတ်ရက်တိုင်း ဆက်လက်အလုပ်လုပ်နေသော ဝန်ထမ်းအားလုံး +1 ရက် · ရုံးပိတ်ရက်ဖြင့် အနားယူသည့်နေ့(မိမိအပတ်စဉ်အနားရက်မပါ)ကိုသာ အသုံးပြု 1 ရက် နုတ်သည်',
+    staffCompRuleHintShort: 'ရရှိ − အသုံးပြု = ကျန်',
+    myLeaveTitle: 'ကျွန်ုပ်၏ ခွင့်ရက် အခြေအနေ',
+    myLeaveChip: 'အစားထိုးအနားရက် · နှစ်စဉ်ခွင့်',
+    myLeaveComp: 'အစားထိုးအနားရက် ကျန်',
+    myLeaveAnnual: 'နှစ်စဉ်ခွင့် ကျန်',
+    myLeaveDaysFmt: '{n} ရက်',
+    myLeaveNone: '—',
+    sickTitle: 'ဖျားနာခွင့် မှတ်တမ်း',
+    sickAdd: 'ဖျားနာခွင့် ထည့်ရန်',
+    sickTotalFmt: 'လက်ရှိဝန်ထမ်း စုစုပေါင်း {s} ရက် · ထွက်သွားပြီးဝန်ထမ်း ကိုးကား {f} ရက် · စုစုပေါင်း {t} ရက်',
+    sickCountFmt: '{u} / 30 ရက်',
+    sickCountMissing: 'အလုပ်စတင်ရက် မသတ်မှတ်ရသေး',
+    sickCycleFmt: 'ကာလ {a} ~ {b}',
+    sickAllTotalFmt: 'မှတ်တမ်းအားလုံး စုစုပေါင်း {n} ရက် (ကိုးကား)',
+    sickNoRecords: 'ဖျားနာခွင့် မှတ်တမ်း မရှိပါ',
+    sickFormerTitle: 'ကိုးကား · ထွက်သွားပြီးဝန်ထမ်း မှတ်တမ်း',
+    sickFormerBadge: 'ထွက်ပြီး',
+    sickDaysFmt: '{n} ရက်',
+    sickCertAttached: 'ဆရာဝန်ထောက်ခံစာ တွဲထားသည်',
+    sickCertMissing: 'ဆရာဝန်ထောက်ခံစာ မတွဲရသေး',
+    sickCertNotRequired: 'ထောက်ခံစာ မလိုပါ',
+    sickCertRequiredHint: 'ဆက်တိုက် {n} ရက် · ထောက်ခံစာ လိုသည်',
+    sickDelBtn: 'ဖျက်ရန်',
+    sickDelConfirmBtn: 'ဖျက်ရန် အတည်ပြု',
+    sickFormTitle: 'ဖျားနာခွင့် မှတ်တမ်း ထည့်ရန်',
+    sickFieldStaff: 'ဝန်ထမ်း',
+    sickFieldStart: 'စတင်သည့်ရက်',
+    sickFieldEnd: 'ပြီးဆုံးသည့်ရက် (ဆက်တိုက်)',
+    sickFieldReason: 'အကြောင်းရင်း/ရောဂါလက္ခဏာ',
+    sickFieldReasonTh: 'အကြောင်းရင်း/ရောဂါလက္ခဏာ (ထိုင်း၊ ရွေးချယ်နိုင်သည်)',
+    sickFieldMemo: 'မှတ်ချက်',
+    sickCertLabel: 'ဆရာဝန်ထောက်ခံစာ တွဲရန်',
+    sickCertHint: 'ဆက်တိုက် အလုပ်ရက် ၃ ရက်နှင့်အထက်ဖြစ်လျှင် ဆရာဝန်ထောက်ခံစာ (ใบรับรองแพทย์) လိုအပ်သည်။',
+    sickCertNeedFmt: 'ဆက်တိုက် {n} ရက် — ဆရာဝန်ထောက်ခံစာ တွဲရမည်။',
+    sickSpanPreviewFmt: '{a} ~ {b} · ဆက်တိုက် {n} ရက်',
+    sickSpanInvalid: 'ပြီးဆုံးရက်သည် စတင်ရက်ထက် စောနိုင်မည်မဟုတ်ပါ',
+    sickErrStaff: 'ဝန်ထမ်း ရွေးပါ',
+    sickErrDate: 'စတင်သည့်ရက် ရွေးပါ',
+    sickErrReason: 'အကြောင်းရင်း/ရောဂါလက္ခဏာ ထည့်ပါ',
+    sickSaved: 'ဖျားနာခွင့် မှတ်တမ်း သိမ်းပြီးပါပြီ',
+    sickSaveFail: 'ဖျားနာခွင့် မှတ်တမ်း သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    sickCertSaved: 'ထောက်ခံစာ တွဲထားမှု အခြေအနေ သိမ်းပြီးပါပြီ',
+    sickCertSaveFail: 'ထောက်ခံစာ တွဲထားမှု သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    sickDeleted: 'ဖျားနာခွင့် မှတ်တမ်း ဖျက်ပြီးပါပြီ',
+    sickDeleteFail: 'ဖျားနာခွင့် မှတ်တမ်း ဖျက်ခြင်း မအောင်မြင်ပါ',
+    sickRuleHint: 'အလုပ်စတင်ရက်မှစ၍ ၁ နှစ်ကာလ · တစ်နှစ် အလုပ်ရက် ၃၀ ရက် · ဆက်တိုက် အလုပ်ရက် ၃ ရက်နှင့်အထက်သည် ဆရာဝန်ထောက်ခံစာ (ใบรับรองแพทย์) တွဲရမည်။ ဤစာမျက်နှာသည် ဆိုင်ပိုင်ရှင်သာ ကြည့်ရပြီး ဝန်ထမ်းစာမျက်နှာတွင် မပြပါ။',
+    attFixTitle: 'အလုပ်တက်/ဆင်း ကျန်ခဲ့သည့် မှတ်တမ်း ပြင်ရန် တောင်းဆိုချက်',
+    attFixOpenBtn: 'ပြင်ရန် တောင်းဆိုမည်',
+    attFixSub: 'မေ့သွားသော အလုပ်တက်/အနားယူ/အလုပ်ဆင်း မှတ်တမ်းအတွက် ဆိုင်ပိုင်ရှင်၏ အတည်ပြုချက် တောင်းခံရန်',
+    attFixFormTitle: 'အလုပ်တက်/ဆင်း ကျန်ခဲ့သည့် မှတ်တမ်း ပြင်ရန် တောင်းဆိုချက်',
+    attFixMyTitle: 'ကျွန်ုပ်၏ ပြင်ဆင်ရန် တောင်းဆိုချက်များ',
+    attFixNone: 'ပြင်ဆင်ရန် တောင်းဆိုချက် မရှိပါ။',
+    fixFieldDate: 'သက်ဆိုင်ရာရက်',
+    fixFieldAction: 'အမျိုးအစား',
+    fixFieldTime: 'အလိုရှိသော အချိန် (HH:mm)',
+    fixFieldReason: 'အကြောင်းရင်း',
+    fixReasonPh: 'ဥပမာ: အလုပ်ဆင်းခလုတ် မနှိပ်ဖြစ်ခဲ့',
+    fixSubmit: 'ပြင်ဆင်ရန် တောင်းဆိုချက် ပို့ရန်',
+    fixSubmitting: 'ပို့နေသည်…',
+    fixSubmitted: 'ပြင်ဆင်ရန် တောင်းဆိုချက် ပို့ပြီးပါပြီ',
+    fixSubmitFail: 'ပြင်ဆင်ရန် တောင်းဆိုချက် ပို့ခြင်း မအောင်မြင်ပါ',
+    fixErrDate: 'ရက်စွဲ ရွေးပါ',
+    fixErrTime: 'အချိန်ကို HH:mm ပုံစံဖြင့် ထည့်ပါ',
+    fixErrReason: 'အကြောင်းရင်း ထည့်ပါ',
+    fixStatusPending: 'စောင့်ဆိုင်းဆဲ',
+    fixStatusApproved: 'အတည်ပြုပြီး',
+    fixStatusRejected: 'ငြင်းပယ်',
+    fixMineItemFmt: '{date} · {action} {time}',
+    fixMineRequestedFmt: 'တောင်းဆိုချိန် {at}',
+    fixMineHandledFmt: 'ဆောင်ရွက်ချိန် {at}',
+    fixMineReasonFmt: 'အကြောင်းရင်း: {r}',
+    fixMineMemoFmt: 'မှတ်ချက်: {m}',
+    attOvTitle: 'တက်ရောက်မှု ကြည့်ရှုရန်',
+    attOvAdminBtn: 'ကိုယ်တိုင် ထည့်/ပြင်ရန်',
+    attOvAllStaff: 'အားလုံး',
+    attOvSearch: 'ရှာဖွေရန်',
+    attOvLoading: 'ဖွင့်ယူနေသည်…',
+    attOvEmpty: 'ဤကာလအတွင်း အလုပ်တက်/ဆင်း မှတ်တမ်း မရှိပါ။',
+    attOvPendingTitle: 'ပြင်ဆင်ရန် တောင်းဆိုချက် စောင့်ဆိုင်းဆဲ',
+    attOvPendingEmpty: 'စောင့်ဆိုင်းဆဲ ပြင်ဆင်ရန် တောင်းဆိုချက် မရှိပါ။',
+    attOvApprove: 'အတည်ပြုရန်',
+    attOvReject: 'ငြင်းပယ်ရန်',
+    attOvMemoPh: 'ဆောင်ရွက်မှု မှတ်ချက် (ရွေးချယ်နိုင်သည်)',
+    attOvApproved: 'အတည်ပြုပြီးပါပြီ — အလုပ်ချိန်မှတ်တမ်းသို့ ထည့်သွင်းပြီးပါပြီ',
+    attOvRejected: 'ငြင်းပယ်ပြီးပါပြီ',
+    attOvHandleFail: 'ဆောင်ရွက်ခြင်း မအောင်မြင်ပါ',
+    attOvAdminTitle: 'အလုပ်တက်/ဆင်းမှတ်တမ်း ကိုယ်တိုင်ထည့်·ပြင်ရန်',
+    attOvAdminHint: 'တူညီသော ရက်စွဲ·အမျိုးအစား မှတ်တမ်းရှိလျှင် ပြင်ဆင်ပြီး မရှိလျှင် အသစ်ထည့်သည်။',
+    attOvAdminReasonPh: 'ဥပမာ: ဆိုင်ပိုင်ရှင် စစ်ဆေးပြီးနောက် ပြင်ဆင်ခြင်း',
+    attOvAdminSaved: 'အလုပ်ချိန်မှတ်တမ်း သိမ်းပြီးပါပြီ',
+    attOvAdminFail: 'သိမ်းဆည်းခြင်း မအောင်မြင်ပါ',
+    attOvBreaks: 'အနားယူချိန်',
+    attOvWarnNoIn: 'အလုပ်တက်ချိန် မရှိ',
+    attOvWarnNoOut: 'အလုပ်ဆင်းချိန် မရှိ',
+    attOvWarnBreakOpen: 'အနားပြီးချိန် မရှိ',
+    attOvWarnBreakOrphan: 'အနားယူချိန် အစီအစဉ် မှားနေသည်',
+    attOvToday: 'ယနေ့',
+    attOvRowOpen: 'ဆောင်ရွက်ဆဲ',
+    fixErrDuplicate: 'တူညီသော ရက်စွဲ·အမျိုးအစား၏ ပြင်ဆင်ရန် တောင်းဆိုချက် စောင့်ဆိုင်းဆဲ ရှိပြီးဖြစ်သည်။',
+    fixErrAction: 'အမျိုးအစား ရွေးပါ။',
+    attOvErrStaff: 'ဝန်ထမ်း ရွေးပါ။',
   }
 };
 
@@ -2840,18 +3511,21 @@ function expGroupLabel(key) {
   var k = String(key == null ? '' : key);
   if (state.lang === 'th') return TH_EXP_GROUP_MAP[k] || thClean(k);
   if (state.lang === 'en') return EN_EXP_GROUP_MAP[k] || enFree(k);
+  if (state.lang === 'my') return MY_EXP_GROUP_MAP[k] || myFree(k);
   return k;
 }
 function orderCatLabel(c) {
   var k = String(c == null ? '' : c);
   if (state.lang === 'th') return TH_ORDER_CAT_MAP[k] || thClean(k);
   if (state.lang === 'en') return EN_ORDER_CAT_MAP[k] || enFree(k);
+  if (state.lang === 'my') return MY_ORDER_CAT_MAP[k] || myFree(k);
   return k;
 }
 function orderStatusLabel(s) {
   var k = String(s == null ? '' : s);
   if (state.lang === 'th') return TH_ORDER_STATUS_MAP[k] || thClean(k);
   if (state.lang === 'en') return EN_ORDER_STATUS_MAP[k] || enFree(k);
+  if (state.lang === 'my') return MY_ORDER_STATUS_MAP[k] || myFree(k);
   return k;
 }
 var TH_NOTICE_CAT_MAP = {
@@ -2874,12 +3548,13 @@ function thClean(s) {
 function jobLabel(v) {
   var s = String(v || '');
   if (state.lang === 'en') return EN_JOB_MAP[s] !== undefined ? EN_JOB_MAP[s] : enFree(s);
+  if (state.lang === 'my') return MY_JOB_MAP[s] !== undefined ? MY_JOB_MAP[s] : myFree(s);
   if (state.lang !== 'th') return s;
   if (TH_JOB_MAP[s] !== undefined) return TH_JOB_MAP[s];
   return thClean(s);
 }
-function natLabel(v) { var s = String(v || ''); if (state.lang === 'en') return EN_NAT_MAP[s] || enFree(s); return state.lang === 'th' ? (TH_NAT_MAP[s] || thClean(s)) : s; }
-function shiftLabel(v) { var s = String(v || ''); if (state.lang === 'en') return EN_SHIFT_MAP[s] || enFree(s); return state.lang === 'th' ? (TH_SHIFT_MAP[s] || thClean(s)) : s; }
+function natLabel(v) { var s = String(v || ''); if (state.lang === 'en') return EN_NAT_MAP[s] || enFree(s); if (state.lang === 'my') return MY_NAT_MAP[s] || myFree(s); return state.lang === 'th' ? (TH_NAT_MAP[s] || thClean(s)) : s; }
+function shiftLabel(v) { var s = String(v || ''); if (state.lang === 'en') return EN_SHIFT_MAP[s] || enFree(s); if (state.lang === 'my') return MY_SHIFT_MAP[s] || myFree(s); return state.lang === 'th' ? (TH_SHIFT_MAP[s] || thClean(s)) : s; }
 /* v7.12(#16) — 태국어 법인명 → 널리 알려진 영문 브랜드명(Freshket 등). 공백·성조 부호 차이/오타 허용 */
 var VENDOR_BRAND_RULES = [
   { brand: 'Freshket', en: /freshk[ie]*t|fresh\s+ket|polar\s*bear/i, th: /เฟรชเก็ต/, thAnd: ['โพล', 'ชัน'] },
@@ -2933,18 +3608,21 @@ function vendorLabel(v) {
   var brand = vendorBrandOf(s);
   if (brand) return brand;
   if (state.lang === 'en') return EN_VENDOR_MAP[s] !== undefined ? EN_VENDOR_MAP[s] : enFree(s);
+  if (state.lang === 'my') return MY_VENDOR_MAP[s] !== undefined ? MY_VENDOR_MAP[s] : myFree(s);
   if (state.lang !== 'th') return s;
   return TH_VENDOR_MAP[s] !== undefined ? TH_VENDOR_MAP[s] : thClean(s);
 }
 function categoryLabel(v) {
   var s = String(v == null ? '' : v);
   if (state.lang === 'en') return EN_CAT_MAP[s] !== undefined ? EN_CAT_MAP[s] : enFree(s);
+  if (state.lang === 'my') return MY_CAT_MAP[s] !== undefined ? MY_CAT_MAP[s] : myFree(s);
   if (state.lang !== 'th') return s;
   return TH_CAT_MAP[s] !== undefined ? TH_CAT_MAP[s] : thClean(s);
 }
 function noticeCatLabel(c) {
   var s = String(c == null ? '' : c);
   if (state.lang === 'en') return EN_NOTICE_CAT_MAP[s] !== undefined ? EN_NOTICE_CAT_MAP[s] : enFree(s);
+  if (state.lang === 'my') return MY_NOTICE_CAT_MAP[s] !== undefined ? MY_NOTICE_CAT_MAP[s] : myFree(s);
   if (state.lang !== 'th') return s;
   return TH_NOTICE_CAT_MAP[s] !== undefined ? TH_NOTICE_CAT_MAP[s] : thClean(s);
 }
@@ -2954,6 +3632,10 @@ function storageLabel(v) {
     s = s.split('거래처별_정산완료').join('vendor-settled').split('00_미결제_인보이스').join('00_unpaid_invoices');
     return enFree(s);
   }
+  if (state.lang === 'my') {
+    s = s.split('거래처별_정산완료').join('ကုန်သည်ဆိုင်_ရှင်းလင်းပြီး').split('00_미결제_인보이스').join('00_မပေးရသေးဘေလ်');
+    return myFree(s);
+  }
   if (state.lang !== 'th') return s;
   s = s.split('거래처별_정산완료').join('แฟ้มตามร้านค้า').split('00_미결제_인보이스').join('00_บิลค้างชำระ');
   Object.keys(TH_VENDOR_MAP).forEach(function (k) { s = s.split(k).join(TH_VENDOR_MAP[k]); });
@@ -2962,6 +3644,7 @@ function storageLabel(v) {
 function rawFree(v) {
   if (state.lang === 'th') return thClean(v);
   if (state.lang === 'en') return enFree(v);
+  if (state.lang === 'my') return myFree(v);
   return String(v == null ? '' : v);
 }
 function personName(name, fallback) {
@@ -2974,6 +3657,12 @@ function personName(name, fallback) {
     if (inner) { var en = enFree(inner); return en || String(fallback || 'Staff'); }
     if (hasHangul(s)) return String(fallback || 'Staff');
     return s || String(fallback || 'Staff');
+  }
+  if (state.lang === 'my') {
+    if (inner && !hasHangul(inner)) return inner;
+    if (inner) { var mv = myFree(inner); return mv || String(fallback || 'ဝန်ထမ်း'); }
+    if (hasHangul(s)) return String(fallback || 'ဝန်ထမ်း');
+    return s || String(fallback || 'ဝန်ထမ်း');
   }
   if (inner && !/[\uAC00-\uD7A3]/.test(inner)) return inner;
   if (inner) { var c = thClean(inner); return (c && c !== '—') ? c : String(fallback || 'Staff'); }
@@ -3028,9 +3717,50 @@ function enFree(v) {
   if (m && m[1].trim() && !hasHangul(m[1])) return m[1].trim();
   return s.replace(/[\uAC00-\uD7A3]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
 }
+
+/* =====================================================================
+ *  v7.13 — 미얀마어 (MY) 표시 매핑 (한글 0건)
+ * ===================================================================== */
+var MY_JOB_MAP = {
+  '대표/매니저': 'ပိုင်ရှင်/မန်နေဂျာ', '매니저': 'မန်နေဂျာ', '슈퍼바이저': 'ဆူပါဗိုက်ဇာ',
+  '홀': 'ဟော', '주방': 'မီးဖိုချောင်', '주방 (수셰프)': 'မီးဖိုချောင် (Sous-chef)', '설거지': 'ပန်းကန်ဆေး',
+  '메이드 (파트타임)': 'အိမ်အကူ (အချိန်ပိုင်း)', '마케팅': 'မားကတ်တင်း'
+};
+var MY_NAT_MAP = { '태국': 'ထိုင်း', '미얀마': 'မြန်မာ', '한국': 'ကိုရီးယား', '기타': 'အခြား' };
+var MY_SHIFT_MAP = { '오픈': 'အဖွင့်', '미들': 'အလယ်', '클로즈': 'အပိတ်', '풀타임': 'အချိန်ပြည့်' };
+var MY_VENDOR_MAP = {
+  '광고/인플루언서': 'ကြော်ငြာ/အင်ဖလူအင်စာ', '임대료': 'ငှားရမ်းခ', '급여/SSO': 'လစာ/SSO',
+  '법무/회계': 'ဥပဒေ/စာရင်းကိုင်ခြင်း', '콘도(쿤차)': 'ကွန်ဒို (ခွန်ချာ)',
+  '콘도(셰프 데이비드)': 'ကွန်ဒို (ရှက်ဖ် ဒေးဗစ်)', '기타': 'အခြား'
+};
+var MY_CAT_MAP = {
+  '식재료-육류': 'ကုန်ကြမ်း-အသား', '식재료-채소/과일': 'ကုန်ကြမ်း-ဟင်းသီးဟင်းရွက်/သစ်သီး', '식재료-소스/유제품': 'ကုန်ကြမ်း-ဆော့စ်/နို့ထွက်ပစ္စည်း',
+  '포장/소모품': 'ထုပ်ပိုး/သုံးဆောင်ပစ္စည်း', '음료/주류': 'အချိုရည်/အရက်', '공과금/통신': 'ရေမီး/ဆက်သွယ်ရေး',
+  '위생/청소': 'တစ်ကိုယ်ရေသန့်ရှင်းရေး/သန့်ရှင်းရေး', '장비/수리': 'စက်ပစ္စည်း/ပြုပြင်ရေး', '임대료': 'ငှားရမ်းခ', '급여/SSO': 'လစာ/SSO',
+  '광고/인플루언서': 'ကြော်ငြာ/အင်ဖလူအင်စာ', '법무/회계': 'ဥပဒေ/စာရင်းကိုင်ခြင်း', '배달수수료': 'ပို့ဆောင်ခကော်မရှင်', '기타': 'အခြား'
+};
+var MY_EXP_GROUP_MAP = {
+  '식자재': 'ကုန်ကြမ်း', '포장재/소모품': 'ထုပ်ပိုး/သုံးဆောင်ပစ္စည်း', '급여/인건비': 'လစာ/လုပ်အားခ',
+  '임대료': 'ငှားရမ်းခ', '주거비/관리비': 'နေအိမ်/အထွေထွေကုန်ကျစရိတ်', '공과금/통신': 'ရေမီး/ဆက်သွယ်ရေး',
+  '광고/마케팅': 'ကြော်ငြာ/မားကတ်တင်း', '장비/수리': 'စက်ပစ္စည်း/ပြုပြင်ရေး', '법무/회계': 'ဥပဒေ/စာရင်းကိုင်ခြင်း',
+  '배달수수료': 'ပို့ဆောင်ခကော်မရှင်', '음료/주류': 'အချိုရည်/အရက်', '기타': 'အခြား'
+};
+var MY_ORDER_CAT_MAP = {
+  '야채류': 'ဟင်းသီးဟင်းရွက်', '육류': 'အသား', '가공품류': 'ပြုပြင်ထားသောအစားအစာ', '소스·유제품': 'ဆော့စ်/နို့ထွက်ပစ္စည်း',
+  '음료': 'အချိုရည်', '홀 비품·포장': 'ဟောပစ္စည်း/ထုပ်ပိုး', '위생·청소': 'သန့်ရှင်းရေး', '기타': 'အခြား'
+};
+var MY_ORDER_STATUS_MAP = { '요청': 'တောင်းဆိုထား', '승인': 'အတည်ပြုပြီး', '취소': 'ပယ်ဖျက်' };
+var MY_NOTICE_CAT_MAP = {
+  '공휴일': 'ရုံးပိတ်ရက်', '공지': 'ကြေညာချက်', '오픈·마감': 'ဖွင့်/ပိတ်', '주방': 'မီးဖိုချောင်', '홀': 'ဟော',
+  '위생': 'သန့်ရှင်းရေး', '정산': 'စာရင်းရှင်း', '기타': 'အခြား'
+};
+var MY_ORDER_ZONE_MAP = { '건식창고': 'ခြောက်သောဂိုဒေါင်', '냉장고': 'ရေခဲသေတ္တာ', '냉동고': 'အေးခဲခန်း', '홀비품': 'ဟောပစ္စည်း', '음료': 'အချိုရည်', '창고': 'ဂိုဒေါင်' };
+var MY_UNIT_MAP = { 'KG': 'ကီလို', 'Pack': 'ထုပ်', 'PACK': 'ထုပ်', 'PC': 'လုံး', 'Pcs': 'လုံး', 'EACH': 'လုံး', 'BOTTLE': 'ပုလင်း', 'CS': 'ကတ်တွန်း', 'ลัง': 'ကတ်တွန်း', 'แพ็ค': 'ထုပ်', 'แพ็ก': 'ထုပ်', 'ชิ้น': 'လုံး', 'ขวด': 'ပုလင်း', 'กล่อง': 'သေတ္တာ', 'ถุง': 'အိတ်', '개': 'လုံး', '팩': 'ထုပ်', '박스': 'သေတ္တာ', '병': 'ပုလင်း' };
+/** MY 모드에서 자유 입력·원본 데이터의 한글 제거 (한글 0건 보장) */
+function myFree(v) { return enFree(v); }
 /** 현재 언어에 맞춘 생성 문서(결재 문구·월간 보고서) 기본 언어 */
-function docLang() { return state.lang === 'th' ? 'th' : (state.lang === 'en' ? 'en' : 'ko'); }
-function L(ko, th, en) { return state.lang === 'th' ? th : (state.lang === 'en' ? en : ko); }
+function docLang() { return state.lang === 'th' ? 'th' : (state.lang === 'en' ? 'en' : (state.lang === 'my' ? 'my' : 'ko')); }
+function L(ko, th, en, my) { return state.lang === 'th' ? th : (state.lang === 'en' ? en : (state.lang === 'my' ? (my !== undefined ? my : en) : ko)); }
 
 var state = {
   lang: 'ko',
@@ -3181,13 +3911,22 @@ function roleCanPay() { return can('invoicePay'); }
 function roleLabel(role) { return t('role_' + role); }
 
 /* ---------------- language & tabs ---------------- */
+/* v7.13 — မြန်မာ(မြန်မာ) 폰트: Google Fonts Noto Sans Myanmar (400/500/600/700) — 미얀마어 선택 시에만 로드 */
+var MY_FONT_HREF = 'https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap';
+function ensureMyFontLink() {
+  if (document.getElementById('myFontLink')) return;
+  var lk = document.createElement('link');
+  lk.id = 'myFontLink'; lk.rel = 'stylesheet'; lk.href = MY_FONT_HREF;
+  document.head.appendChild(lk);
+}
 function getSavedLang() {
-  try { var v = localStorage.getItem('eb_lang'); return (v === 'th' || v === 'en' || v === 'ko') ? v : 'ko'; } catch (e) { return 'ko'; }
+  try { var v = localStorage.getItem('eb_lang'); return (v === 'th' || v === 'en' || v === 'my' || v === 'ko') ? v : 'ko'; } catch (e) { return 'ko'; }
 }
 function saveLang(lang) { try { localStorage.setItem('eb_lang', lang); } catch (e) { /* ignore */ } }
 function setLang(lang) {
-  state.lang = (lang === 'th') ? 'th' : (lang === 'en' ? 'en' : 'ko');
+  state.lang = (lang === 'th') ? 'th' : (lang === 'en' ? 'en' : (lang === 'my' ? 'my' : 'ko'));
   saveLang(state.lang);
+  if (state.lang === 'my') ensureMyFontLink();
   document.documentElement.lang = state.lang;
   var btns = document.querySelectorAll('#langToggle button');
   for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-lang') === state.lang);
@@ -3964,7 +4703,7 @@ function onAttend(actionCode) {
 function updateClock() {
   var now = new Date();
   var timeStr = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(now);
-  var dateStr = new Intl.DateTimeFormat(state.lang === 'ko' ? 'ko-KR' : (state.lang === 'en' ? 'en-US' : 'th-TH'), { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(now);
+  var dateStr = new Intl.DateTimeFormat(state.lang === 'ko' ? 'ko-KR' : ((state.lang === 'en' || state.lang === 'my') ? 'en-US' : 'th-TH'), { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }).format(now);
   $('clockTime').textContent = timeStr;
   $('clockDate').textContent = dateStr;
   var ld = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', day: '2-digit', month: '2-digit' }).format(now);
@@ -4376,6 +5115,7 @@ function payLabelTh(v) {
   if (v === '외상') return t('credit');
   if (state.lang === 'th') return thClean(v);
   if (state.lang === 'en') return enFree(v) || v || '';
+  if (state.lang === 'my') return myFree(v) || v || '';
   return v || '';
 }
 
@@ -4425,6 +5165,17 @@ var APPROVAL_TXT = {
     itemSep: ' · ', colon: ': ',
     hiddenAmt: 'Amount hidden',
     footer: 'Will be transferred from the store SCB account · Please review and approve via token.'
+  },
+  my: {
+    title: '{date} ငွေပေးချေမှု တောင်းဆိုချက်',
+    warn: 'စစ်ဆေးရန်လိုသည့် အချက် {n} ခု ပါဝင် — အတည်ပြုမီ ငွေပမာဏ·ထပ်နေမှုကို စစ်ဆေးပါ',
+    total: 'စုစုပေါင်း တောင်းဆိုငွေ: ฿{thb} · စုစုပေါင်း {n} ခု',
+    totalHidden: 'စုစုပေါင်း တောင်းဆိုငွေ: {amt} · စုစုပေါင်း {n} ခု',
+    krw: 'ကိုရီးယားဝမ် ကိုးကား: {krw} (1 THB = {fx} KRW)',
+    inv: 'ဘေလ်နံပါတ်', issued: 'ထုတ်ပြန်သည့်ရက်', method: 'ငွေပေးချေနည်း', memo: 'မှတ်ချက်', review: 'စစ်ဆေးရန်လိုသည်', dup: 'ထပ်နေနိုင်သည်',
+    itemSep: ' · ', colon: ': ',
+    hiddenAmt: 'ငွေပမာဏ ဖော်ပြမထားပါ',
+    footer: 'SCB ဆိုင်စာရင်းသို့ လွှဲပြောင်းမည် · ဆိုင်ပိုင်ရှင် စစ်ဆေးပြီး token ဖြင့် အတည်ပြုပေးပါ။'
   }
 };
 function apFill(tpl, map) {
@@ -4499,6 +5250,7 @@ function approvalVendorName(lang, inv) {
   var brand = vendorBrandOf(v);
   if (brand) v = brand;
   if (lang === 'en') return enFree(v) || v;
+  if (lang === 'my') return myFree(v) || v;
   if (lang !== 'th') return v;
   return TH_VENDOR_MAP[v] !== undefined ? TH_VENDOR_MAP[v] : thClean(v);
 }
@@ -4509,6 +5261,12 @@ function approvalPayLabel(lang, v) {
     if (s === '계좌이체') return 'Transfer';
     if (s === '외상') return 'Credit';
     return enFree(s);
+  }
+  if (lang === 'my') {
+    if (s === '현금') return 'ငွေသား';
+    if (s === '계좌이체') return 'ဘဏ်လွှဲ';
+    if (s === '외상') return 'အကြွေး';
+    return myFree(s);
   }
   if (lang === 'th') {
     if (s === '현금') return 'เงินสด';
@@ -4524,7 +5282,7 @@ function approvalPayLabel(lang, v) {
   }
   return s;
 }
-function approvalFree(lang, v) { return lang === 'th' ? thClean(v) : (lang === 'en' ? enFree(v) : String(v == null ? '' : v)); }
+function approvalFree(lang, v) { return lang === 'th' ? thClean(v) : (lang === 'en' ? enFree(v) : (lang === 'my' ? myFree(v) : String(v == null ? '' : v))); }
 function buildApprovalText(lang) {
   var L = APPROVAL_TXT[lang] || APPROVAL_TXT.ko;
   var invs = selectedInvoices().slice().sort(function (a, b) {
@@ -4749,7 +5507,7 @@ function setApprovalView(view) {
   renderApprovalSheet();
 }
 function setApprovalLang(lang) {
-  if (lang !== 'ko' && lang !== 'th' && lang !== 'en' && lang !== 'mix') lang = 'ko';
+  if (lang !== 'ko' && lang !== 'th' && lang !== 'en' && lang !== 'my' && lang !== 'mix') lang = 'ko';
   if (!state.invoice.approval) state.invoice.approval = { open: true, lang: lang, text: '' };
   state.invoice.approval.lang = lang;
   renderApprovalSheet();
@@ -4883,9 +5641,9 @@ function invoiceRowHtml(inv, compact) {
   var origRaw = inv.vendorOriginal && inv.vendorOriginal !== inv.vendorNormalized ? ' <em>← ' + esc(vendorLabel(inv.vendorOriginal)) + '</em>' : '';
   var orig = origRaw;
   var metaBits = [inv.date, rawFree(inv.invoiceNumber)];
-  if (paid && inv.paidDate) metaBits.push((state.lang === 'ko' ? '결제일 ' : (state.lang === 'en' ? 'Paid ' : 'ชำระ ')) + inv.paidDate);
+  if (paid && inv.paidDate) metaBits.push((state.lang === 'ko' ? '결제일 ' : (state.lang === 'en' ? 'Paid ' : (state.lang === 'my' ? 'ပေးချေသည့်ရက် ' : 'ชำระ '))) + inv.paidDate);
   if (paid && inv.storage) metaBits.push(storageLabel(inv.storage));
-  if (showMoney && inv.uploadedBy) metaBits.push((state.lang === 'ko' ? '등록 ' : (state.lang === 'en' ? 'By ' : 'ลง ')) + rawFree(inv.uploadedBy));
+  if (showMoney && inv.uploadedBy) metaBits.push((state.lang === 'ko' ? '등록 ' : (state.lang === 'en' ? 'By ' : (state.lang === 'my' ? 'တင်သူ ' : 'ลง '))) + rawFree(inv.uploadedBy));
   var selectable = invSelectable(inv);
   var checked = selectable && state.invoice.selected && state.invoice.selected[String(inv.row)];
   var checkHtml = selectable ? '<input type="checkbox" class="inv-check" data-row="' + esc(inv.row) + '" aria-label="' + esc(t('apSelectAria')) + '"' + (checked ? ' checked' : '') + '>' : '';
@@ -4914,7 +5672,7 @@ function renderInvoices() {
   } else {
     $('unpaidSummary').textContent = t('unpaidSubFmt', { n: unpaid.length, amt: fmt2(unpaidTotal), total: list.length });
   }
-  $('unpaidChip').textContent = unpaid.length + (state.lang === 'ko' ? '건' : (state.lang === 'en' ? ' items' : ' รายการ'));
+  $('unpaidChip').textContent = unpaid.length + (state.lang === 'ko' ? '건' : (state.lang === 'en' ? ' items' : (state.lang === 'my' ? ' ခု' : ' รายการ')));
 
   // view switch (거래처별 폴더는 결제·리포트 권한이 있을 때만)
   if (!canFolders) state.invoice.view = 'unpaid';
@@ -4949,7 +5707,7 @@ function renderInvoices() {
   // ---- vendor folders
   var groups = {};
   paid.forEach(function (inv) {
-    var rawV = inv.vendorNormalized || inv.vendorOriginal || (state.lang === 'ko' ? '기타' : (state.lang === 'en' ? 'Other' : 'อื่นๆ'));
+    var rawV = inv.vendorNormalized || inv.vendorOriginal || (state.lang === 'ko' ? '기타' : (state.lang === 'en' ? 'Other' : (state.lang === 'my' ? 'အခြား' : 'อื่นๆ')));
     var v = vendorBrandOf(rawV) || rawV;
     if (!groups[v]) groups[v] = { vendor: v, count: 0, total: 0, lastPaid: '', items: [] };
     groups[v].count++;
@@ -5193,9 +5951,9 @@ function renderReport() {
   $('miniUnpaid').textContent = thb(k.unpaid);
   $('miniUnpaidSub').textContent = t('subUnpaid', { n: k.unpaidCount, r: (k.reviewCount != null ? k.reviewCount : 0) });
   $('miniCash').textContent = (k.cashDiff < 0 ? '-฿' : '฿') + fmt2(Math.abs(k.cashDiff));
-  var cashStatusText = (k.cashStatus === '주의') ? L('주의', 'ระวัง', 'Caution') : ((k.cashStatus === '정상') ? L('정상', 'ปกติ', 'OK') : ((k.cashStatus === '미확인') ? L('미확인', 'ยังไม่ตรวจ', 'Unchecked') : rawFree(k.cashStatus || '—')));
+  var cashStatusText = (k.cashStatus === '주의') ? L('주의', 'ระวัง', 'Caution', 'သတိထားပါ') : ((k.cashStatus === '정상') ? L('정상', 'ปกติ', 'OK', 'ပုံမှန်') : ((k.cashStatus === '미확인') ? L('미확인', 'ยังไม่ตรวจ', 'Unchecked', 'မစစ်ဆေးရသေး') : rawFree(k.cashStatus || '—')));
   $('miniCashSub').textContent = t('subCash', { date: (s.asOf || '').slice(5).replace('-', '/'), status: cashStatusText });
-  $('miniWarn').textContent = (state.lang === 'ko' ? (k.warnCount + '명') : (state.lang === 'en' ? (k.warnCount + ' staff') : (k.warnCount + ' คน')));
+  $('miniWarn').textContent = (state.lang === 'ko' ? (k.warnCount + '명') : (state.lang === 'en' ? (k.warnCount + ' staff') : (state.lang === 'my' ? (k.warnCount + ' ဦး') : (k.warnCount + ' คน'))));
 
   var mix = s.paymentMix || [];
   var maxShare = 0.0001;
@@ -5499,6 +6257,47 @@ var EXEC_TXT = {
     chkNoInv: 'No invoice list — cannot compute savings points yet (pending check).',
     noInvTable: 'No invoice list — pending check',
     foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded.'
+  },
+  my: {
+    langMix: 'ကိုရီးယား+ထိုင်း', printBtn: 'ပရင့်ထုတ် / PDF သိမ်း', closeBtn: 'ပိတ်ရန်',
+    dash: '— (မထည့်ရသေး)',
+    docTitle: 'လစဉ်ပိတ်သိမ်း စီမံခန့်ခွဲမှု အစီရင်ခံစာ (Executive Monthly P&L)',
+    period: '{month} · ရောင်းရငွေ အခြေခံရက် {asOf}',
+    gen: 'ဖန်တီးသည့်ရက် {date}',
+    fx: 'ကိုးကားငွေလဲနှုန်း 1 THB = {fx} KRW',
+    salesK: 'စုစုပေါင်း ရောင်းရငွေ (ဝင်ငွေ)',
+    salesSub: 'ပစ်မှတ် ฿{target} နှင့် နှိုင်းယှဉ် ပြည့်မီမှုနှုန်း {ach}',
+    salesSubNoTarget: 'ပစ်မှတ် — (မထည့်ရသေး) · ပြည့်မီမှုနှုန်း {ach}',
+    expK: 'စုစုပေါင်း အသုံးစရိတ် (စာရင်းတင်ပြီး)',
+    expSub: 'ပေးချေပြီး ฿{paid} · မပေးရသေး ฿{unpaid} ({unpaidN} ခု)',
+    profitK: 'လုပ်ငန်းအမြတ်အစွန်း (ရောင်းရငွေ − အသုံးစရိတ်)',
+    profitPos: '+฿{v} ({label})',
+    profitNeg: '-฿{v} ({label})',
+    profitSurplus: 'အမြတ်', profitDeficit: 'အရှုံး',
+    profitKrw: '≈ ₩{v}',
+    profitSub: 'ရောင်းရငွေ ฿{sales} − အသုံးစရိတ် ฿{exp}',
+    pendK: 'မပေးရသေး / စစ်ဆေးရန်လို',
+    pendUnpaid: 'မပေးရသေး {n} ခု · ฿{amt}',
+    pendReview: 'စစ်ဆေးရန်လို {n} ခု · ฿{amt}',
+    pendDup: 'ထပ်နေနိုင်သည် {n} ခု · ฿{amt}',
+    catTitle: 'အမျိုးအစားအလိုက် အသုံးစရိတ် အချိုး',
+    catSub: 'ဘေလ် {n} ခု · အသုံးစရိတ် စုစုပေါင်း ฿{amt}',
+    colCat: 'အမျိုးအစား', colCnt: 'အရေအတွက်', colThb: 'ငွေပမာဏ (THB)', colKrw: 'ငွေပမာဏ (KRW)', colShare: 'အသုံးစရိတ်အချိုး', colSales: 'ရောင်းရငွေနှင့်',
+    total: 'စုစုပေါင်း',
+    barsTitle: 'အဓိက အသုံးစရိတ်အမျိုးအစားများ အချိုး',
+    checkTitle: 'ချွေတာနိုင်သည့်အချက် · အဓိကစစ်ဆေးရန်',
+    chkTop: 'အများဆုံး အသုံးစရိတ်အမျိုးအစား: {n1} ฿{a1} (အသုံးစရိတ်၏ {s1} · ရောင်းရငွေ၏ {m1}){second}',
+    chkTopSecond: ' · ဒုတိယ {n2} ฿{a2} (အသုံးစရိတ်၏ {s2} · ရောင်းရငွေ၏ {m2})',
+    chkIng: 'ကုန်ကြမ်းအချိုးကို စစ်ဆေးပါ: ကုန်ကြမ်း ฿{amt} — အသုံးစရိတ်၏ {es} · ရောင်းရငွေ၏ {ss} (35% နှင့်အထက်)။ ယခင်လမှ ကျန်ခဲ့သော သို့မဟုတ် အကြွေးဖြင့်ဝယ်၍ နောက်မှပေးချေသည့် ပစ္စည်းများ ရောနှောနိုင်သဖြင့် ကာလသတ်မှတ်မှုကို စစ်ဆေးပါ။',
+    chkAd: 'ကြော်ငြာ/မားကတ်တင်းနှင့် အခြား: ฿{amt} (အသုံးစရိတ်၏ {share})',
+    chkAdNone: 'ကြော်ငြာ/မားကတ်တင်းနှင့် အခြား: စာရင်းမရှိ',
+    chkReview: 'စစ်ဆေးရန်လို {rc} ခု ฿{ra} · ထပ်နေနိုင်သည် {dc} ခု ฿{da} — အတည်ပြုမီ ငွေပမာဏ·ထပ်နေမှုကို စစ်ဆေးပါ။',
+    chkReviewNone: 'စစ်ဆေးရန်လို·ထပ်နေနိုင်သည့် အချက် မရှိ',
+    chkUnpaid: 'မပေးရသေး {uc} ခု ฿{ua} — ပေးချေမည့်အစီအစဉ်နှင့် စာရွက်စာတမ်း စစ်ဆေးပါ။',
+    chkUnpaidNone: 'မပေးရသေး မရှိ',
+    chkNoInv: 'ဘေလ်စာရင်း မရှိသဖြင့် ချွေတာနိုင်သည့်အချက်များကို တွက်၍မရပါ — စစ်ဆေးရန်ကျန်သေး။',
+    noInvTable: 'ဘေလ်စာရင်း မရှိ — စစ်ဆေးရန်ကျန်သေး',
+    foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။'
   }
 };
 function execFill(tpl, map) { return apFill(tpl, map); }
@@ -5511,6 +6310,7 @@ function execCatLabel(lang, name) {
   var ko = String(name == null ? '' : name).trim() || '기타';
   if (lang === 'th') return TH_CAT_MAP[ko] !== undefined ? TH_CAT_MAP[ko] : thClean(ko);
   if (lang === 'en') return EN_CAT_MAP[ko] !== undefined ? EN_CAT_MAP[ko] : enFree(ko);
+  if (lang === 'my') return MY_CAT_MAP[ko] !== undefined ? MY_CAT_MAP[ko] : myFree(ko);
   var th = TH_CAT_MAP[ko];
   if (lang === 'mix' && th) return ko + ' / ' + th;
   return ko;
@@ -5726,7 +6526,7 @@ function renderExecReport() {
     return;
   }
   var lang = ex.lang;
-  if (lang !== 'ko' && lang !== 'th' && lang !== 'en' && lang !== 'mix') lang = docLang();
+  if (lang !== 'ko' && lang !== 'th' && lang !== 'en' && lang !== 'my' && lang !== 'mix') lang = docLang();
   ex.lang = lang;
   var D = EXEC_TXT[lang] || EXEC_TXT.ko;
   var segs = document.querySelectorAll('#execLangSeg button');
@@ -5758,7 +6558,7 @@ function closeExecReport() {
 }
 function setExecReportLang(lang) {
   if (!state.report.exec || !state.report.exec.open) return;
-  state.report.exec.lang = (lang === 'th' || lang === 'en' || lang === 'mix') ? lang : 'ko';
+  state.report.exec.lang = (lang === 'th' || lang === 'en' || lang === 'my' || lang === 'mix') ? lang : 'ko';
   renderExecReport();
 }
 
@@ -5812,7 +6612,7 @@ function renderPriceTrends() {
     var avg = it[avgKey];
     var deltaCls = (it.deltaPct || 0) > 0 ? 'up' : ((it.deltaPct || 0) < 0 ? 'down' : '');
     return '<div class="pt-row" data-status="' + esc(it.status) + '">' +
-      '<div class="pt-top"><span class="pt-name">' + esc(state.lang === 'th' ? thClean(it.name) : (state.lang === 'en' ? enFree(it.name) : it.name)) + '</span>' +
+      '<div class="pt-top"><span class="pt-name">' + esc(state.lang === 'th' ? thClean(it.name) : (state.lang === 'en' ? enFree(it.name) : (state.lang === 'my' ? myFree(it.name) : it.name))) + '</span>' +
       '<span class="pt-badge ' + cls + '">' + esc(badge) + (it.deltaPct ? ' ' + signedPct(it.deltaPct) : '') + '</span></div>' +
       '<div class="pt-prices"><span>' + esc(t('ptLatest')) + ' ' + thb(it.latestPrice) + '</span>' +
       '<span>' + esc(t('ptPrev')) + ' ' + (it.prevPrice != null ? thb(it.prevPrice) : '—') + '</span>' +
@@ -5839,13 +6639,13 @@ function loadNotices(force) {
 function noticeTitle(n) {
   if (!n) return '';
   if (state.lang === 'th') return String(n.titleTh || n.titleEn || '').trim();
-  if (state.lang === 'en') return String(n.titleEn || n.titleTh || '').trim();
+  if (state.lang === 'en' || state.lang === 'my') return String(n.titleEn || n.titleTh || '').trim();
   return String(n.titleKo || n.titleTh || '').trim();
 }
 function noticeBody(n) {
   if (!n) return '';
   if (state.lang === 'th') return String(n.bodyTh || '');
-  if (state.lang === 'en') return String(n.bodyEn || n.bodyTh || '');
+  if (state.lang === 'en' || state.lang === 'my') return String(n.bodyEn || n.bodyTh || '');
   return String(n.bodyKo || n.bodyTh || '');
 }
 function renderNotices() {
@@ -5909,7 +6709,7 @@ function staffRoleLabel(r) {
 function holidayName(h) {
   if (!h) return '';
   if (state.lang === 'th') return String(h.nameTh || h.nameEn || '').trim();
-  if (state.lang === 'en') return String(h.nameEn || h.nameTh || '').trim();
+  if (state.lang === 'en' || state.lang === 'my') return String(h.nameEn || h.nameTh || '').trim();
   return String(h.nameKo || h.nameTh || h.nameEn || '').trim();
 }
 function renderStaffTab() {
@@ -5981,12 +6781,12 @@ function sickReasonText(rec) {
     if (th) return th;
     return rawFree(rec.reason || '');
   }
-  if (state.lang === 'en') {
+  if (state.lang === 'en' || state.lang === 'my') {
     var r = String(rec.reason || '').trim();
     if (r && !hasHangul(r)) return r;
     var t2 = String(rec.reasonTh || '').trim();
     if (t2) return t2;
-    return enFree(r) || '';
+    return (state.lang === 'my' ? myFree(r) : enFree(r)) || '';
   }
   return String(rec.reason || '').trim() || String(rec.reasonTh || '').trim();
 }
@@ -6224,7 +7024,7 @@ function renderAdminHolidays() {
   var list = d.holidays || [];
   if (!list.length) { $('adminHolidayList').innerHTML = '<div class="inv-empty">' + esc(t('noticeEmptyAdmin')) + '</div>'; return; }
   $('adminHolidayList').innerHTML = list.map(function (h) {
-    var sub = state.lang === 'th' ? (h.nameEn || '') : (state.lang === 'en' ? rawFree(h.note || '') : [h.nameEn, h.note].filter(Boolean).join(' · '));
+    var sub = state.lang === 'th' ? (h.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? rawFree(h.note || '') : [h.nameEn, h.note].filter(Boolean).join(' · '));
     return '<div class="admin-row" data-row="' + esc(h.row) + '" data-date="' + esc(h.date) + '">' +
       '<div class="admin-row-main"><div class="admin-row-title">' + esc(h.date + ' · ' + holidayName(h)) + '</div>' +
       '<div class="admin-row-sub">' + esc(sub) + '</div></div>' +
@@ -6563,7 +7363,7 @@ function renderPayslip() {
     '</div>';
   if (comp.dates && comp.dates.length) {
     var dts = comp.dates.map(function (x) {
-      var nm = state.lang === 'th' ? (x.nameTh || x.nameEn || '') : (state.lang === 'en' ? (x.nameEn || x.nameTh || '') : (x.nameKo || x.nameTh || x.nameEn || ''));
+      var nm = state.lang === 'th' ? (x.nameTh || x.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? (x.nameEn || x.nameTh || '') : (x.nameKo || x.nameTh || x.nameEn || ''));
       return x.date + ' ' + nm;
     }).join(' / ');
     html += '<div class="ps-dates">' + esc(t('payCompDates') + ': ' + dts) + '</div>';
@@ -6600,6 +7400,7 @@ function ordZoneLabel(z) {
   var k = String(z == null ? '' : z);
   if (state.lang === 'th') return TH_ORDER_ZONE_MAP[k] || thClean(k);
   if (state.lang === 'en') return EN_ORDER_ZONE_MAP[k] || enFree(k) || k;
+  if (state.lang === 'my') return MY_ORDER_ZONE_MAP[k] || myFree(k) || k;
   return k || '창고';
 }
 function ordZoneOf(it) {
@@ -6618,6 +7419,7 @@ function ordUnitLabel(u) {
   if (!s) return '';
   if (state.lang === 'th') return TH_UNIT_MAP[s] || thClean(s);
   if (state.lang === 'en') return EN_UNIT_MAP[s] || enFree(s) || s;
+  if (state.lang === 'my') return MY_UNIT_MAP[s] || myFree(s) || s;
   if (ORD_UNIT_KO_MAP[s] !== undefined) return ORD_UNIT_KO_MAP[s];
   return s;
 }
@@ -6634,6 +7436,7 @@ function ordItemTitle(it) {
   if (!it) return '';
   if (state.lang === 'th') return thClean(it.nameTh || it.name || '');
   if (state.lang === 'en') return enFree(it.nameEn || it.name || it.nameTh || '') || '—';
+  if (state.lang === 'my') return myFree(it.nameEn || it.name || it.nameTh || '') || '—';
   return String(it.nameKo || it.name || '');
 }
 function ordItemTitleById(id, fallback) {

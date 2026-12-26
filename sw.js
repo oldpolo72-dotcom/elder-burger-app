@@ -4,7 +4,7 @@
  *  · Same-origin GET 정적 셸만 캐시한다.
  *  · POST(특히 Apps Script doPost API)와 교차 출처 요청은 절대 가로채지도, 캐시하지도 않는다.
  * ========================================================================== */
-var CACHE_VERSION = 'elder-burger-pwa-v13';
+var CACHE_VERSION = 'elder-burger-pwa-v14';
 var SHELL_FILES = [
   "./",
   "./index.html",
@@ -16,7 +16,11 @@ var SHELL_FILES = [
   "./assets/fonts/Kanit-Medium.ttf",
   "./assets/fonts/Kanit-SemiBold.ttf",
   "./assets/fonts/Kanit-Bold.ttf",
-  "./assets/fonts/NotoSansThai-VF.ttf"
+  "./assets/fonts/NotoSansThai-VF.ttf",
+  "./assets/fonts/NotoSansMyanmar-Regular.ttf",
+  "./assets/fonts/NotoSansMyanmar-Medium.ttf",
+  "./assets/fonts/NotoSansMyanmar-SemiBold.ttf",
+  "./assets/fonts/NotoSansMyanmar-Bold.ttf"
 ];
 
 self.addEventListener('install', function (event) {
