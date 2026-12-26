@@ -1,5 +1,9 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>v714 idx 6</title></head><body style="margin:0"><pre id="chunk" style="white-space:pre-wrap;font-size:11px;margin:0">    var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
+<html><head><meta charset="utf-8"><title>v714 idx 6</title>
+<style>body{margin:0;font-family:sans-serif}#chunk{width:100%;height:70vh;font-size:11px;box-sizing:border-box}#bar{padding:8px;font-size:14px}</style></head>
+<body><div id="bar">v714 idx chunk 6 / 6 · 23261 chars · <button id="copyBtn" type="button" onclick="(function(){var t=document.getElementById('chunk');t.focus();t.select();var v=t.value;var done=function(){document.getElementById('copyBtn').textContent='COPIED '+v.length;};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){document.execCommand('copy');done();});}else{document.execCommand('copy');done();}})()">COPY</button> <span id="st"></span></div>
+<textarea id="chunk" readonly>
+    var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
     if (b &amp;&amp; !b.disabled) registerResultCash(false);
   });
   // invoice segment
@@ -429,4 +433,4 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;
-</pre></body></html>
+</textarea></body></html>

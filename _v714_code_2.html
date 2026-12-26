@@ -1,5 +1,9 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>v714 code 2</title></head><body style="margin:0"><pre id="chunk" style="white-space:pre-wrap;font-size:11px;margin:0">    if (!recs || !recs.length) return;
+<html><head><meta charset="utf-8"><title>v714 code 2</title>
+<style>body{margin:0;font-family:sans-serif}#chunk{width:100%;height:70vh;font-size:11px;box-sizing:border-box}#bar{padding:8px;font-size:14px}</style></head>
+<body><div id="bar">v714 code chunk 2 / 2 · 124714 chars · <button id="copyBtn" type="button" onclick="(function(){var t=document.getElementById('chunk');t.focus();t.select();var v=t.value;var done=function(){document.getElementById('copyBtn').textContent='COPIED '+v.length;};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){document.execCommand('copy');done();});}else{document.execCommand('copy');done();}})()">COPY</button> <span id="st"></span></div>
+<textarea id="chunk" readonly>
+    if (!recs || !recs.length) return;
     recs = recs.slice().sort(function (a, b) {
       return (a.date ? a.date.getTime() : 0) - (b.date ? b.date.getTime() : 0);
     });
@@ -2600,4 +2604,4 @@ function formatNumber_(n) {
   var x = Number(n) || 0;
   return x.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 }
-</pre></body></html>
+</textarea></body></html>
