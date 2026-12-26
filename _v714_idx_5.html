@@ -1,0 +1,2450 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v714 idx 5</title></head><body style="margin:0"><pre id="chunk" style="white-space:pre-wrap;font-size:11px;margin:0">    ed.busy = false;
+    if ($('invEditSave')) $('invEditSave').disabled = false;
+    if ($('invEditSaveText')) $('invEditSaveText').textContent = t('save');
+    if (res &amp;&amp; res.ok) {
+      closeInvoiceEdit();
+      showToast(t('invEditSaved'));
+      loadInvoices();
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) {
+      closeInvoiceEdit(); handleSessionExpired();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') {
+      closeInvoiceEdit(); showToast(t('invOwnerOnly'));
+    } else if (res &amp;&amp; res.error === 'ROW_MISMATCH') {
+      fail(t('invEditRowMismatch'));
+      loadInvoices();
+    } else {
+      fail((res &amp;&amp; (res.message || res.error)) ? (res.message || res.error) : t('invEditFail'));
+    }
+  }, function (err) {
+    ed.busy = false;
+    if ($('invEditSave')) $('invEditSave').disabled = false;
+    if ($('invEditSaveText')) $('invEditSaveText').textContent = t('save');
+    fail(String(err &amp;&amp; err.message || err) || t('invEditFail'));
+  });
+}
+function renderInvoiceDeleteSummary(inv) {
+  var box = $('invDelSummary'); if (!box) return;
+  var amount = (inv.total != null &amp;&amp; inv.total !== '' &amp;&amp; !inv.amountsHidden) ? thb(inv.total) : '—';
+  box.innerHTML =
+    '&lt;div class="row"&gt;&lt;span class="k"&gt;' + esc(t('invNoLabel')) + '&lt;/span&gt;&lt;span class="v"&gt;' + esc(rawFree(inv.invoiceNumber) || '—') + '&lt;/span&gt;&lt;/div&gt;' +
+    '&lt;div class="row"&gt;&lt;span class="k"&gt;' + esc(t('ocrMismatchVendor')) + '&lt;/span&gt;&lt;span class="v"&gt;' + esc(vendorLabel(inv.vendorNormalized || inv.vendorOriginal || '—')) + '&lt;/span&gt;&lt;/div&gt;' +
+    '&lt;div class="row"&gt;&lt;span class="k"&gt;' + esc(t('dateLabel')) + '&lt;/span&gt;&lt;span class="v"&gt;' + esc(inv.date || '—') + '&lt;/span&gt;&lt;/div&gt;' +
+    '&lt;div class="row"&gt;&lt;span class="k"&gt;' + esc(t('totalLabel')) + '&lt;/span&gt;&lt;span class="v amt"&gt;' + esc(amount) + '&lt;/span&gt;&lt;/div&gt;';
+}
+function refreshInvoiceDeleteLang() {
+  var dl = state.invoice.del;
+  if (!dl || !dl.open || !dl.inv) return;
+  renderInvoiceDeleteSummary(dl.inv);
+  if (!dl.busy &amp;&amp; $('invDelConfirmText')) $('invDelConfirmText').textContent = t('invDelConfirm');
+}
+function openInvoiceDelete(row) {
+  if (!isOwner()) { showToast(t('invOwnerOnly')); return; }
+  var inv = findInvoiceByRow(row);
+  if (!inv) return;
+  var dl = state.invoice.del || (state.invoice.del = {});
+  dl.open = true; dl.row = inv.row; dl.busy = false; dl.inv = inv; dl.items = true; dl.drive = true;
+  setToggle($('invDelItems'), true);
+  setToggle($('invDelDrive'), true);
+  $('invDelError').hidden = true;
+  renderInvoiceDeleteSummary(inv);
+  $('invDelConfirm').disabled = false;
+  $('invDelConfirmText').textContent = t('invDelConfirm');
+  $('invDelSheet').hidden = false; $('invDelBackdrop').hidden = false;
+}
+function closeInvoiceDelete() {
+  var sh = $('invDelSheet'); if (!sh) return;
+  sh.hidden = true;
+  if ($('invDelBackdrop')) $('invDelBackdrop').hidden = true;
+  if (state.invoice.del) { state.invoice.del.open = false; state.invoice.del.busy = false; }
+}
+function submitInvoiceDelete() {
+  var dl = state.invoice.del;
+  if (!dl || !dl.open || dl.busy) return;
+  if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  var inv = dl.inv || {};
+  dl.busy = true;
+  $('invDelConfirm').disabled = true;
+  $('invDelConfirmText').textContent = t('invDelBusy');
+  $('invDelError').hidden = true;
+  var payload = { row: dl.row, invoiceNumber: inv.invoiceNumber || '', deleteItems: !!dl.items, trashDriveFile: !!dl.drive };
+  Bridge.deleteInvoice(state.auth.token, payload).then(function (res) {
+    dl.busy = false;
+    if ($('invDelConfirm')) $('invDelConfirm').disabled = false;
+    if ($('invDelConfirmText')) $('invDelConfirmText').textContent = t('invDelConfirm');
+    if (res &amp;&amp; res.ok) {
+      closeInvoiceDelete();
+      showToast(t('invDelDone', { n: res.deletedItemsCount || 0 }));
+      loadInvoices();
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) {
+      closeInvoiceDelete(); handleSessionExpired();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') {
+      closeInvoiceDelete(); showToast(t('invOwnerOnly'));
+    } else if (res &amp;&amp; res.error === 'ROW_MISMATCH') {
+      var e1 = $('invDelError'); e1.textContent = t('invDelRowMismatch'); e1.hidden = false;
+      loadInvoices();
+    } else {
+      var e2 = $('invDelError');
+      e2.textContent = (res &amp;&amp; (res.message || res.error)) ? (res.message || res.error) : t('invDelFail');
+      e2.hidden = false;
+    }
+  }, function (err) {
+    dl.busy = false;
+    if ($('invDelConfirm')) $('invDelConfirm').disabled = false;
+    if ($('invDelConfirmText')) $('invDelConfirmText').textContent = t('invDelConfirm');
+    var e3 = $('invDelError');
+    e3.textContent = String(err &amp;&amp; err.message || err) || t('invDelFail');
+    e3.hidden = false;
+  });
+}
+
+/* ---------------- pay sheet ---------------- */
+function openPaySheet(row) {
+  if (!can('invoicePay')) { showToast(t('onlyManagerPay')); return; }
+  var inv = (state.invoice.list || []).filter(function (x) { return String(x.row) === String(row); })[0];
+  if (!inv) return;
+  if (isPaidStatus(inv.payStatus)) { showToast(t('alreadyPaid')); return; }
+  state.invoice.paySheet = { open: true, row: inv.row, vendor: inv.vendorNormalized || inv.vendorOriginal || '', amount: inv.total, method: '현금', date: todayBangkok(), busy: false };
+  $('paySheetVendor').textContent = (inv.vendorOriginal || '') + (inv.vendorNormalized &amp;&amp; inv.vendorNormalized !== inv.vendorOriginal ? ' → ' + inv.vendorNormalized : '') + ' · ' + (inv.invoiceNumber || '');
+  $('paySheetAmount').textContent = thb(inv.total);
+  $('paidDate').value = state.invoice.paySheet.date;
+  var segs = document.querySelectorAll('#payMethodSeg .seg-btn');
+  for (var i = 0; i &lt; segs.length; i++) segs[i].classList.toggle('active', segs[i].getAttribute('data-method') === '현금');
+  $('paySheet').hidden = false;
+  $('payBackdrop').hidden = false;
+  $('payConfirm').disabled = false;
+  $('payConfirm').textContent = t('payConfirm');
+}
+function closePaySheet() {
+  state.invoice.paySheet.open = false;
+  state.invoice.paySheet.busy = false;
+  $('paySheet').hidden = true;
+  $('payBackdrop').hidden = true;
+}
+function confirmPay() {
+  var ps = state.invoice.paySheet;
+  if (!ps.open || ps.busy) return;
+  if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  ps.busy = true;
+  $('payConfirm').disabled = true;
+  $('payConfirm').textContent = t('payLoading');
+  var dt = $('paidDate').value || todayBangkok();
+  Bridge.markInvoicePaid(state.auth.token, ps.row, ps.method, dt).then(function (res) {
+    ps.busy = false;
+    $('payConfirm').disabled = false;
+    $('payConfirm').textContent = t('payConfirm');
+    if (res &amp;&amp; res.ok) {
+      closePaySheet();
+      showToast(t('payDone', { vendor: res.vendor || ps.vendor }));
+      loadInvoices();
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) {
+      closePaySheet();
+      handleSessionExpired();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') {
+      closePaySheet();
+      showToast(t('onlyManagerPay'));
+    } else if (res &amp;&amp; res.error === 'ALREADY_PAID') {
+      closePaySheet();
+      showToast(t('alreadyPaid'));
+      loadInvoices();
+    } else {
+      showToast((res &amp;&amp; (res.message || res.error)) ? (res.message || res.error) : t('payFail'));
+    }
+  }, function (err) {
+    ps.busy = false;
+    $('payConfirm').disabled = false;
+    $('payConfirm').textContent = t('payConfirm');
+    showToast(String(err &amp;&amp; err.message || err) || t('payFail'));
+  });
+}
+
+/* ---------------- report ---------------- */
+/* v7.9: 리포트 탭 기간 라벨 동적화 — 시트의 실제 최신 매출 기준일(asOf)에서 월/일을 읽는다 */
+var TH_MONTH_SHORT = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+var TH_MONTH_LONG = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+function reportRangeInfo() {
+  var s = state.summary || {};
+  var asOf = String(s.asOf || '');
+  var m = asOf.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  var y, mo, day;
+  if (m) { y = Number(m[1]); mo = Number(m[2]); day = Number(m[3]); }
+  else { var p = todayBangkok().split('-'); y = Number(p[0]); mo = Number(p[1]); day = Number(p[2]); }
+  var daily = s.daily || [];
+  var lastDailyDay = 0;
+  daily.forEach(function (d) {
+    var dm = String(d &amp;&amp; d.date || '').match(/^\d{4}-(\d{2})-(\d{2})$/);
+    if (dm &amp;&amp; Number(dm[1]) === mo &amp;&amp; Number(dm[2]) &gt; lastDailyDay) lastDailyDay = Number(dm[2]);
+  });
+  if (lastDailyDay &gt; day) day = lastDailyDay;
+  if (!(day &gt;= 1)) day = 1;
+  mo = mo || 1; y = y || 2026;
+  var koRange = mo + '/1~' + day;
+  var thRange = '1–' + day + ' ' + TH_MONTH_SHORT[mo - 1];
+  var days = daily.length || day;
+  return {
+    y: y, mo: mo, day: day, days: days,
+    koRange: koRange, thRange: thRange,
+    thumbShort: TH_MONTH_SHORT[mo - 1], thumbLong: TH_MONTH_LONG[mo - 1]
+  };
+}
+function setI18nKeyText(key, params) {
+  var els = document.querySelectorAll('[data-i18n="' + key + '"]');
+  for (var i = 0; i &lt; els.length; i++) els[i].textContent = t(key, params);
+}
+function applyReportLabels() {
+  var r = reportRangeInfo();
+  var range = state.lang === 'th' ? r.thRange : r.koRange;
+  setI18nKeyText('repBadge', { range: range });
+  setI18nKeyText('repHeroLabel', { range: range });
+  setI18nKeyText('repMixSub', { range: range });
+  setI18nKeyText('repDaily', { range: range });
+  setI18nKeyText('repTitle', { y: r.y, m: r.mo, monthName: r.thumbLong });
+  var chip = $('heroChip'); if (chip) chip.textContent = t('repDays', { n: r.days });
+  var dl = $('repDayLabels');
+  if (dl) {
+    var mid = Math.max(1, Math.round((1 + r.day) / 2));
+    var lab = function (d) { return state.lang === 'th' ? (d + '/' + r.mo) : (r.mo + '/' + d); };
+    dl.innerHTML = '&lt;span&gt;' + esc(lab(1)) + '&lt;/span&gt;&lt;span&gt;' + esc(lab(mid)) + '&lt;/span&gt;&lt;span&gt;' + esc(lab(r.day)) + '&lt;/span&gt;';
+  }
+}
+/** v7.12 — 상단 LIVE/데모 배지: IS_DEMO 빌드가 아니면(=실서버 PWA) 리포트 권한이 없는 직원도 항상 LIVE로 표시 */
+function applySourcePill() {
+  state.source = (typeof IS_DEMO !== 'undefined' &amp;&amp; IS_DEMO) ? 'demo' : 'live';
+  var pill = $('modePill');
+  if (pill) pill.classList.toggle('live', state.source === 'live');
+  document.body.classList.toggle('demo', state.source !== 'live');
+  var mt = $('modeText');
+  if (mt) mt.textContent = state.source === 'live' ? t('modeLive') : t('modeDemo');
+}
+function setSummary(sum) {
+  if (sum &amp;&amp; sum.kpi) {
+    state.summary = sum;
+  }
+  applySourcePill();
+  renderReport();
+  if (state.report.exec &amp;&amp; state.report.exec.open) renderExecReport();
+}
+function loadSummary() {
+  if (!state.auth.token) return;
+  if (IS_DEMO) { setSummary(DEMO_SUMMARY); return; }
+  Bridge.getSummary(state.auth.token).then(function (res) {
+    if (res &amp;&amp; res.ok &amp;&amp; res.kpi) setSummary(res);
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') { /* 매출 리포트 권한 없음 */ }
+  }, function () { /* keep */ });
+}
+function renderReport() {
+  applySourcePill();
+  applyReportLabels();
+  var s = state.summary;
+  if (!s || !s.kpi) return;
+  var k = s.kpi;
+  $('heroAmount').textContent = thb(k.totalSales);
+  $('heroKrw').textContent = '≈ ' + krw(k.krwSales);
+  $('heroChip').textContent = t('repDays', { n: reportRangeInfo().days });
+  $('heroTarget').textContent = '฿' + fmt0(k.cumTarget);
+  $('heroAch').textContent = pct(k.achievement);
+  $('heroBar').style.width = Math.min(100, Math.max(0, k.achievement * 100)) + '%';
+  $('heroFoot').textContent = t('subMonth', { goal: fmt0(k.monthlyTarget), pct: pct(k.monthProgress), rem: fmt0(k.remaining) });
+  $('repSub').textContent = t('subSource', { date: s.asOf || '—', src: state.source === 'live' ? t('srcLive') : t('srcDemo') });
+
+  $('miniExpense').textContent = thb(k.totalExpense);
+  $('miniUnpaid').textContent = thb(k.unpaid);
+  $('miniUnpaidSub').textContent = t('subUnpaid', { n: k.unpaidCount, r: (k.reviewCount != null ? k.reviewCount : 0) });
+  $('miniCash').textContent = (k.cashDiff &lt; 0 ? '-฿' : '฿') + fmt2(Math.abs(k.cashDiff));
+  var cashStatusText = (k.cashStatus === '주의') ? L('주의', 'ระวัง', 'Caution', 'သတိထားပါ') : ((k.cashStatus === '정상') ? L('정상', 'ปกติ', 'OK', 'ပုံမှန်') : ((k.cashStatus === '미확인') ? L('미확인', 'ยังไม่ตรวจ', 'Unchecked', 'မစစ်ဆေးရသေး') : rawFree(k.cashStatus || '—')));
+  $('miniCashSub').textContent = t('subCash', { date: (s.asOf || '').slice(5).replace('-', '/'), status: cashStatusText });
+  $('miniWarn').textContent = (state.lang === 'ko' ? (k.warnCount + '명') : (state.lang === 'en' ? (k.warnCount + ' staff') : (state.lang === 'my' ? (k.warnCount + ' ဦး') : (k.warnCount + ' คน'))));
+
+  var mix = s.paymentMix || [];
+  var maxShare = 0.0001;
+  mix.forEach(function (m) { if (m.share &gt; maxShare) maxShare = m.share; });
+  $('mixList').innerHTML = mix.map(function (m) {
+    var label = mixLabel(m.label);
+    var w = Math.max(4, Math.round(m.share / maxShare * 100));
+    return '&lt;div class="mix-row"&gt;&lt;span class="mix-label"&gt;' + esc(label) + '&lt;/span&gt;' +
+      '&lt;div class="mix-bar"&gt;&lt;div class="mix-fill" style="width:' + w + '%"&gt;&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;span class="mix-val"&gt;&lt;b&gt;' + pct(m.share) + '&lt;/b&gt; · ' + fmt0(m.amount) + '&lt;/span&gt;&lt;/div&gt;';
+  }).join('');
+
+  var daily = s.daily || [];
+  var maxAct = 1;
+  daily.forEach(function (d) { if (d.actual &gt; maxAct) maxAct = d.actual; });
+  $('dailyBars').innerHTML = daily.map(function (d) {
+    var h = Math.max(6, Math.round(d.actual / maxAct * 56));
+    return '&lt;div class="day-bar' + (d.actual &gt;= d.target ? ' over' : '') + '" style="height:' + h + 'px" title="' + esc(d.date + ' · ' + fmt0(d.actual)) + '"&gt;&lt;/div&gt;';
+  }).join('');
+
+  var warns = s.warnings || [];
+  if (!warns.length) {
+    $('warnList').innerHTML = '&lt;div class="log-empty"&gt;' + esc(t('repNoWarn')) + '&lt;/div&gt;';
+  } else {
+    $('warnList').innerHTML = warns.map(function (w) {
+      var cd = Number(w.contract_dday), vd = Number(w.visa_dday);
+      var cdOk = isFinite(cd) &amp;&amp; cd !== '' &amp;&amp; cd !== null;
+      var pick = (cdOk &amp;&amp; cd &lt;= vd) ? { kind: 'c', d: cd } : { kind: 'v', d: vd };
+      var ddText = (pick.d &lt;= 0) ? t('expired') : (pick.d === 0 ? t('dDayToday') : (pick.kind === 'c' ? t('contractD', { d: pick.d }) : t('visaD', { d: pick.d })));
+      var initial = personName(w.name, w.id || '?').trim().charAt(0).toUpperCase();
+      return '&lt;div class="warn-item"&gt;&lt;div class="warn-avatar"&gt;' + esc(initial) + '&lt;/div&gt;' +
+        '&lt;div class="warn-body"&gt;&lt;div class="warn-name"&gt;' + esc(personName(w.name, w.id)) + '&lt;/div&gt;&lt;div class="warn-role"&gt;' + esc(jobLabel(w.role || '')) + '&lt;/div&gt;&lt;/div&gt;' +
+        '&lt;span class="warn-dday"&gt;' + esc(ddText) + '&lt;/span&gt;&lt;/div&gt;';
+    }).join('');
+  }
+
+  $('repPayrollSub').textContent = thb(k.payrollNet);
+  $('repPayrollLine').textContent = t('payrollLine', { basic: fmt0(k.payrollBasic), sc: fmt0(k.scTotal), sso: fmt0(k.ssoTotal), net: fmt0(k.payrollNet), n: k.payrollUnpaidCount != null ? k.payrollUnpaidCount : 2 });
+  $('repFoot').textContent = t('footAfterPayroll', { v: fmt2(k.afterPayrollProfit) }) + ' (' + t('footAfterPayrollK', { v: fmt0(k.afterPayrollProfit * (s.fx || 39.2)) }) + ')';
+  renderExpenseDetail();
+}
+function mixLabel(label) {
+  var l = String(label || '').replace(/[\u2600-\u27BF\u2300-\u23FF\u2B00-\u2BFF\uFE0F\u200D]|[\uD800-\uDBFF][\uDC00-\uDFFF]/g, '').trim();
+  if (l.indexOf('카드') &gt;= 0) return l.replace('카드', t('cardPay'));
+  if (l.indexOf('현금') &gt;= 0) return l.replace('현금', t('cashPay'));
+  return l;
+}
+
+/* ---------------- v7.8: 수지출 → 지출 내역 대분류별 금액 분리 보기 ---------------- */
+function invoiceExpenseRows() {
+  var list = state.invoice.list || [];
+  return list.filter(function (x) { return x &amp;&amp; !x.amountsHidden &amp;&amp; x.total !== null &amp;&amp; x.total !== undefined &amp;&amp; x.total !== '' &amp;&amp; isFinite(Number(x.total)); });
+}
+/** 지출 통합 시트 카테고리 컬럼값 → 대분류(식자재·포장재/소모품·급여/인건비·임대료·주거비/관리비·공과금/통신·광고/마케팅·장비/수리·법무/회계·배달수수료·음료/주류·기타) 집계 */
+function buildExpenseGroups() {
+  var invs = invoiceExpenseRows();
+  var map = {}, order = [];
+  function add(rawCat, amt, inv) {
+    var g = expGroupOf(rawCat);
+    if (!map[g]) { map[g] = { key: g, amount: 0, count: 0, rawCats: {}, items: [] }; order.push(g); }
+    map[g].amount += amt; map[g].rawCats[rawCat] = true;
+    if (inv) { map[g].count += 1; map[g].items.push(inv); }
+  }
+  if (invs.length) {
+    invs.forEach(function (x) { add(String(x.category || '').trim() || '기타', Number(x.total) || 0, x); });
+  } else {
+    // 인보이스 목록을 아직 불러오지 못한 경우: 요약 categories(금액만)로 대분류 합계만 계산
+    var cats = (state.summary &amp;&amp; state.summary.categories) || [];
+    cats.forEach(function (c) {
+      var amt = Number(c.amount) || 0;
+      if (amt &gt; 0) add(String(c.name || '').trim() || '기타', amt, null);
+    });
+  }
+  var total = 0;
+  order.forEach(function (k) { total += map[k].amount; });
+  var groups = order.map(function (k) {
+    var g = map[k];
+    g.share = total &gt; 0 ? g.amount / total : 0;
+    g.rawList = Object.keys(g.rawCats);
+    return g;
+  });
+  groups.sort(function (a, b) { return b.amount - a.amount; });
+  return { total: total, count: invs.length, groups: groups, hasItems: invs.length &gt; 0 };
+}
+function renderExpenseDetail() {
+  var card = $('expenseDetailCard'); if (!card) return;
+  var ex = state.report.exp || (state.report.exp = { open: false, group: '' });
+  var s = state.summary;
+  if (!s || !s.kpi) { $('expDetailBody').hidden = true; return; }
+  card.classList.toggle('open', !!ex.open);
+  $('expDetailToggle').setAttribute('aria-expanded', ex.open ? 'true' : 'false');
+  $('expDetailBody').hidden = !ex.open;
+  var built = buildExpenseGroups();
+  $('expDetailSub').textContent = built.groups.length
+    ? t('expDetailSubFmt', { n: built.groups.length, cnt: built.hasItems ? built.count : '—', amt: fmt2(built.total) })
+    : t('expDetailTitle');
+  if (!ex.open) return;
+  if (!built.groups.length) {
+    $('expGroupList').innerHTML = '&lt;div class="ord-empty"&gt;' + esc(t('expDetailEmpty')) + '&lt;/div&gt;';
+    $('expGroupItems').innerHTML = '';
+    return;
+  }
+  if (ex.group &amp;&amp; !built.groups.some(function (g) { return g.key === ex.group; })) ex.group = '';
+  var maxAmt = built.groups[0].amount || 1;
+  $('expGroupList').innerHTML = built.groups.map(function (g) {
+    var w = Math.max(3, Math.round(g.amount / maxAmt * 100));
+    var sel = ex.group === g.key;
+    return '&lt;button type="button" class="exp-group-row' + (sel ? ' selected' : '') + '" data-group="' + esc(g.key) + '"&gt;' +
+      '&lt;span class="exp-group-name"&gt;' + esc(expGroupLabel(g.key)) + (g.rawList.length &gt; 1 ? ' &lt;span class="exp-group-sub"&gt;' + esc(t('expGroupItemsFmt', { d: g.rawList.length })) + '&lt;/span&gt;' : '') + '&lt;/span&gt;' +
+      '&lt;span class="exp-group-amt"&gt;' + esc(thb(g.amount)) + '&lt;/span&gt;' +
+      '&lt;span class="exp-group-meta"&gt;' + esc(t('expGroupCntFmt', { n: g.count })) + '&lt;/span&gt;' +
+      '&lt;span class="exp-group-share"&gt;' + esc(t('expGroupShareFmt', { p: pct(g.share) })) + '&lt;/span&gt;' +
+      '&lt;span class="exp-group-bar"&gt;&lt;i style="width:' + w + '%"&gt;&lt;/i&gt;&lt;/span&gt;&lt;/button&gt;';
+  }).join('');
+  var selG = ex.group ? built.groups.filter(function (g) { return g.key === ex.group; })[0] : null;
+  if (!selG) {
+    $('expGroupItems').innerHTML = '&lt;div class="ord-hint" style="margin-top:8px"&gt;' + esc(t('expDetailHint')) + '&lt;/div&gt;';
+    return;
+  }
+  var items = selG.items.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || (b.row - a.row); });
+  var dh = '&lt;div class="exp-detail-sep"&gt;&lt;span class="exp-detail-cap"&gt;' + esc(t('expGroupDetailTitle', { name: expGroupLabel(selG.key) }) + ' · ' + t('expGroupDetailFmt', { n: selG.count, amt: fmt2(selG.amount) })) + '&lt;/span&gt;' +
+    '&lt;button type="button" class="exp-back-btn" id="expBackAllBtn"&gt;' + esc(t('expBackAll')) + '&lt;/button&gt;&lt;/div&gt;';
+  if (!items.length) {
+    dh += '&lt;div class="ord-empty"&gt;' + esc(t('expDetailEmpty')) + '&lt;/div&gt;';
+  } else {
+    dh += items.map(function (x) {
+      var paid = isPaidStatus(x.payStatus);
+      var subBits = [x.date, categoryLabel(String(x.category || '기타'))];
+      if (x.invoiceNumber) subBits.push(rawFree(x.invoiceNumber));
+      if (x.review === '확인필요') subBits.push(t('expItemReview'));
+      return '&lt;div class="exp-item-row"&gt;&lt;div style="min-width:0"&gt;&lt;div class="exp-item-main"&gt;' + esc(vendorLabel(x.vendorNormalized || x.vendorOriginal || x.invoiceNumber || '—')) + '&lt;/div&gt;' +
+        '&lt;div class="exp-item-sub"&gt;' + esc(subBits.filter(Boolean).join(' · ')) + '&lt;/div&gt;&lt;/div&gt;' +
+        '&lt;div&gt;&lt;div class="exp-item-amt"&gt;' + esc(thb(x.total)) + '&lt;/div&gt;&lt;div class="exp-item-status' + (paid ? '' : ' unpaid') + '"&gt;' + esc(paid ? t('expItemPaid') : t('expItemUnpaid')) + '&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;';
+    }).join('');
+  }
+  $('expGroupItems').innerHTML = dh;
+}
+
+/* ---------------- v7.4: 월간 마감 경영 보고서 (Executive Monthly P&amp;L, A4 1페이지) ---------------- */
+var EXEC_TXT = {
+  ko: {
+    langMix: '혼용(한·태)', printBtn: '인쇄 / PDF 저장', closeBtn: '닫기',
+    dash: '— (미입력)',
+    docTitle: '월간 마감 경영 보고서 (Executive Monthly P&amp;L)',
+    period: '{month} · 매출 집계 기준일 {asOf}',
+    gen: '생성일 {date}',
+    fx: '기준 환율 1 THB = {fx} KRW',
+    salesK: '총 매출 (수입)',
+    salesSub: '목표 ฿{target} 대비 달성률 {ach}',
+    salesSubNoTarget: '목표 — (미입력) · 달성률 {ach}',
+    expK: '총 지출 (집계분)',
+    expSub: '결제완료 ฿{paid} · 미결제 ฿{unpaid} ({unpaidN}건)',
+    profitK: '영업 손익 (매출 − 지출)',
+    profitPos: '+฿{v} ({label})',
+    profitNeg: '-฿{v} ({label})',
+    profitSurplus: '흑자', profitDeficit: '적자',
+    profitKrw: '≈ ₩{v}',
+    profitSub: '매출 ฿{sales} − 지출 ฿{exp}',
+    pendK: '미결제 / 확인필요',
+    pendUnpaid: '미결제 {n}건 · ฿{amt}',
+    pendReview: '확인필요 {n}건 · ฿{amt}',
+    pendDup: '중복 의심 {n}건 · ฿{amt}',
+    catTitle: '카테고리별 지출 비중',
+    catSub: '인보이스 {n}건 · 지출 합계 ฿{amt}',
+    colCat: '카테고리', colCnt: '건수', colThb: '금액 (THB)', colKrw: '금액 (KRW)', colShare: '지출 비중', colSales: '매출 대비',
+    total: '합계',
+    barsTitle: '상위 카테고리 지출 비중',
+    checkTitle: '절감 가능 포인트 · 핵심 점검',
+    chkTop: '최대 지출 카테고리: {n1} ฿{a1} (지출의 {s1}, 매출의 {m1}){second}',
+    chkTopSecond: ' · 2위 {n2} ฿{a2} (지출의 {s2}, 매출의 {m2})',
+    chkIng: '식자재 비중 점검: 식자재 ฿{amt} — 지출의 {es} · 매출의 {ss} (35% 이상). 과거 월 이월·외상 후결제 혼입 가능성이 있으니 기간 귀속을 확인하세요.',
+    chkAd: '광고/마케팅·기타 비용: ฿{amt} (지출의 {share})',
+    chkAdNone: '광고/마케팅·기타 비용: 집계 없음',
+    chkReview: '확인필요 {rc}건 ฿{ra} · 중복 의심 {dc}건 ฿{da} — 승인 전 금액·중복 여부를 점검하세요.',
+    chkReviewNone: '확인필요·중복 의심 항목 없음',
+    chkUnpaid: '미결제 {uc}건 ฿{ua} — 지급 일정·증빙을 확인하세요.',
+    chkUnpaidNone: '미결제 없음',
+    chkNoInv: '인보이스 목록이 없어 절감 포인트를 산출하지 못했습니다 — 확인 전.',
+    noInvTable: '인보이스 목록 없음 — 확인 전',
+    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다.'
+  },
+  th: {
+    langMix: 'ไทย+เกาหลี', printBtn: 'พิมพ์ / บันทึก PDF', closeBtn: 'ปิด',
+    dash: '— (ยังไม่กรอก)',
+    docTitle: 'รายงานสรุปผลประกอบการประจำเดือน (Executive Monthly P&amp;L)',
+    period: '{month} · ข้อมูลยอดขาย ณ วันที่ {asOf}',
+    gen: 'สร้างวันที่ {date}',
+    fx: 'อัตราแลกเปลี่ยนอ้างอิง 1 THB = {fx} KRW',
+    salesK: 'รายได้รวม (ยอดขาย)',
+    salesSub: 'เป้าหมาย ฿{target} · บรรลุเป้า {ach}',
+    salesSubNoTarget: 'เป้าหมาย — (ยังไม่กรอก) · บรรลุเป้า {ach}',
+    expK: 'รายจ่ายรวม (ตามบัญชี)',
+    expSub: 'ชำระแล้ว ฿{paid} · ค้างชำระ ฿{unpaid} ({unpaidN} รายการ)',
+    profitK: 'กำไร/ขาดทุนดำเนินงาน (รายได้ − รายจ่าย)',
+    profitPos: '+฿{v} ({label})',
+    profitNeg: '-฿{v} ({label})',
+    profitSurplus: 'กำไร', profitDeficit: 'ขาดทุน',
+    profitKrw: '≈ ₩{v}',
+    profitSub: 'รายได้ ฿{sales} − รายจ่าย ฿{exp}',
+    pendK: 'ค้างชำระ / ต้องตรวจสอบ',
+    pendUnpaid: 'ค้างชำระ {n} รายการ · ฿{amt}',
+    pendReview: 'ต้องตรวจสอบ {n} รายการ · ฿{amt}',
+    pendDup: 'อาจซ้ำ {n} รายการ · ฿{amt}',
+    catTitle: 'สัดส่วนรายจ่ายตามหมวดหมู่',
+    catSub: 'ใบเสร็จ {n} รายการ · รายจ่ายรวม ฿{amt}',
+    colCat: 'หมวดหมู่', colCnt: 'จำนวน', colThb: 'จำนวนเงิน (THB)', colKrw: 'จำนวนเงิน (KRW)', colShare: 'สัดส่วนรายจ่าย', colSales: 'เทียบยอดขาย',
+    total: 'รวม',
+    barsTitle: 'สัดส่วนรายจ่ายหมวดหลัก',
+    checkTitle: 'จุดที่ประหยัดได้ · สิ่งที่ควรตรวจสอบ',
+    chkTop: 'หมวดรายจ่ายสูงสุด: {n1} ฿{a1} (สัดส่วนรายจ่าย {s1} · เทียบยอดขาย {m1}){second}',
+    chkTopSecond: ' · อันดับ 2 {n2} ฿{a2} (สัดส่วนรายจ่าย {s2} · เทียบยอดขาย {m2})',
+    chkIng: 'ตรวจสอบสัดส่วนวัตถุดิบ: วัตถุดิบ ฿{amt} — คิดเป็น {es} ของรายจ่าย · {ss} ของยอดขาย (เกิน 35%) อาจมียอดยกมาจากเดือนก่อนหรือซื้อเชื่อมที่จ่ายภายหลัง ควรตรวจสอบช่วงวันที่ของรายการ',
+    chkAd: 'ค่าโฆษณา/การตลาดและอื่นๆ: ฿{amt} (สัดส่วนรายจ่าย {share})',
+    chkAdNone: 'ค่าโฆษณา/การตลาดและอื่นๆ: ไม่มีรายการ',
+    chkReview: 'ต้องตรวจสอบ {rc} รายการ ฿{ra} · อาจซ้ำ {dc} รายการ ฿{da} — ควรตรวจสอบยอดเงินและรายการซ้ำก่อนอนุมัติ',
+    chkReviewNone: 'ไม่มีรายการต้องตรวจสอบหรืออาจซ้ำ',
+    chkUnpaid: 'ค้างชำระ {uc} รายการ ฿{ua} — ควรตรวจสอบกำหนดการจ่ายและหลักฐาน',
+    chkUnpaidNone: 'ไม่มียอดค้างชำระ',
+    chkNoInv: 'ยังไม่มีรายการใบเสร็จ จึงยังคำนวณจุดประหยัดไม่ได้ — รอตรวจสอบ',
+    noInvTable: 'ยังไม่มีรายการใบเสร็จ — รอตรวจสอบ',
+    foot: 'รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด'
+  },
+  mix: {
+    langMix: '혼용(한·태) / ไทย+เกาหลี', printBtn: '인쇄 / PDF 저장 · พิมพ์ / บันทึก PDF', closeBtn: '닫기 / ปิด',
+    dash: '— (미입력) / — (ยังไม่กรอก)',
+    docTitle: '월간 마감 경영 보고서 (Executive Monthly P&amp;L) / รายงานสรุปผลประกอบการประจำเดือน',
+    period: '{month} · 매출 집계 기준일 / ข้อมูลยอดขาย ณ วันที่ {asOf}',
+    gen: '생성일 / สร้างวันที่ {date}',
+    fx: '기준 환율 / อัตราแลกเปลี่ยนอ้างอิง 1 THB = {fx} KRW',
+    salesK: '총 매출 (수입) / รายได้รวม (ยอดขาย)',
+    salesSub: '목표 ฿{target} 대비 달성률 / บรรลุเป้า {ach}',
+    salesSubNoTarget: '목표 — (미입력) / เป้าหมาย — (ยังไม่กรอก) · 달성률 / บรรลุเป้า {ach}',
+    expK: '총 지출 (집계분) / รายจ่ายรวม (ตามบัญชี)',
+    expSub: '결제완료 ฿{paid} / ชำระแล้ว · 미결제 ฿{unpaid} ({unpaidN}건 / รายการ)',
+    profitK: '영업 손익 / กำไร/ขาดทุนดำเนินงาน (매출 − 지출 / รายได้ − รายจ่าย)',
+    profitPos: '+฿{v} ({label})',
+    profitNeg: '-฿{v} ({label})',
+    profitSurplus: '흑자 / กำไร', profitDeficit: '적자 / ขาดทุน',
+    profitKrw: '≈ ₩{v}',
+    profitSub: '매출 ฿{sales} / รายได้ − 지출 ฿{exp} / รายจ่าย',
+    pendK: '미결제 / 확인필요 / ค้างชำระ / ต้องตรวจสอบ',
+    pendUnpaid: '미결제 {n}건 · ฿{amt} / ค้างชำระ {n} รายการ',
+    pendReview: '확인필요 {n}건 · ฿{amt} / ต้องตรวจสอบ {n} รายการ',
+    pendDup: '중복 의심 {n}건 · ฿{amt} / อาจซ้ำ {n} รายการ',
+    catTitle: '카테고리별 지출 비중 / สัดส่วนรายจ่ายตามหมวดหมู่',
+    catSub: '인보이스 {n}건 / ใบเสร็จ · 지출 합계 / รายจ่ายรวม ฿{amt}',
+    colCat: '카테고리 / หมวดหมู่', colCnt: '건수 / จำนวน', colThb: '금액 (THB) / จำนวนเงิน', colKrw: '금액 (KRW) / จำนวนเงิน', colShare: '지출 비중 / สัดส่วนรายจ่าย', colSales: '매출 대비 / เทียบยอดขาย',
+    total: '합계 / รวม',
+    barsTitle: '상위 카테고리 지출 비중 / สัดส่วนรายจ่ายหมวดหลัก',
+    checkTitle: '절감 가능 포인트 · 핵심 점검 / จุดที่ประหยัดได้ · สิ่งที่ควรตรวจสอบ',
+    chkTop: '최대 지출 카테고리 / หมวดรายจ่ายสูงสุด: {n1} ฿{a1} (지출의 {s1} / สัดส่วนรายจ่าย · 매출의 {m1} / เทียบยอดขาย){second}',
+    chkTopSecond: ' · 2위 / อันดับ 2 {n2} ฿{a2} (지출의 {s2} / สัดส่วนรายจ่าย · 매출의 {m2} / เทียบยอดขาย)',
+    chkIng: '식자재 비중 점검 / ตรวจสอบสัดส่วนวัตถุดิบ: ฿{amt} — 지출의 {es} / ของรายจ่าย · 매출의 {ss} / ของยอดขาย (35% 이상 / เกิน 35%). 과거 월 이월·외상 후결제 혼입 가능성 / อาจมียอดยกมาจากเดือนก่อนหรือซื้อเชื่อมที่จ่ายภายหลัง',
+    chkAd: '광고/마케팅·기타 비용 / ค่าโฆษณา/การตลาดและอื่นๆ: ฿{amt} (지출의 {share} / สัดส่วนรายจ่าย)',
+    chkAdNone: '광고/마케팅·기타 비용 / ค่าโฆษณา/การตลาดและอื่นๆ: 집계 없음 / ไม่มีรายการ',
+    chkReview: '확인필요 {rc}건 ฿{ra} · 중복 의심 {dc}건 ฿{da} / ต้องตรวจสอบ {rc} รายการ · อาจซ้ำ {dc} รายการ — 승인 전 금액·중복 여부 점검 / ตรวจสอบยอดเงินและรายการซ้ำก่อนอนุมัติ',
+    chkReviewNone: '확인필요·중복 의심 항목 없음 / ไม่มีรายการต้องตรวจสอบหรืออาจซ้ำ',
+    chkUnpaid: '미결제 {uc}건 ฿{ua} / ค้างชำระ {uc} รายการ — 지급 일정·증빙 확인 / ตรวจสอบกำหนดการจ่ายและหลักฐาน',
+    chkUnpaidNone: '미결제 없음 / ไม่มียอดค้างชำระ',
+    chkNoInv: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
+    noInvTable: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
+    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. / รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด'
+  },
+  en: {
+    langMix: 'Korean+Thai', printBtn: 'Print / Save PDF', closeBtn: 'Close',
+    dash: '— (not entered)',
+    docTitle: 'Monthly Closing Report (Executive Monthly P&amp;L)',
+    period: '{month} · sales as of {asOf}',
+    gen: 'Generated {date}',
+    fx: 'Reference rate 1 THB = {fx} KRW',
+    salesK: 'Total sales (revenue)',
+    salesSub: 'Achievement {ach} vs target ฿{target}',
+    salesSubNoTarget: 'Target — (not entered) · achievement {ach}',
+    expK: 'Total expenses (recorded)',
+    expSub: 'Paid ฿{paid} · unpaid ฿{unpaid} ({unpaidN} items)',
+    profitK: 'Operating profit (sales − expenses)',
+    profitPos: '+฿{v} ({label})',
+    profitNeg: '-฿{v} ({label})',
+    profitSurplus: 'Surplus', profitDeficit: 'Deficit',
+    profitKrw: '≈ ₩{v}',
+    profitSub: 'Sales ฿{sales} − expenses ฿{exp}',
+    pendK: 'Unpaid / needs review',
+    pendUnpaid: '{n} unpaid · ฿{amt}',
+    pendReview: '{n} need review · ฿{amt}',
+    pendDup: '{n} possible duplicate · ฿{amt}',
+    catTitle: 'Expense share by category',
+    catSub: '{n} invoices · total expenses ฿{amt}',
+    colCat: 'Category', colCnt: 'Items', colThb: 'Amount (THB)', colKrw: 'Amount (KRW)', colShare: 'Share of expenses', colSales: 'vs sales',
+    total: 'Total',
+    barsTitle: 'Top expense categories',
+    checkTitle: 'Savings points · key checks',
+    chkTop: 'Largest expense category: {n1} ฿{a1} ({s1} of expenses, {m1} of sales){second}',
+    chkTopSecond: ' · 2nd {n2} ฿{a2} ({s2} of expenses, {m2} of sales)',
+    chkIng: 'Check ingredients share: ingredients ฿{amt} — {es} of expenses · {ss} of sales (35% or more). Carried-over items or credit purchases paid later may be mixed in; please check period attribution.',
+    chkAd: 'Ads/marketing &amp; other: ฿{amt} ({share} of expenses)',
+    chkAdNone: 'Ads/marketing &amp; other: none recorded',
+    chkReview: '{rc} need review ฿{ra} · {dc} possible duplicate ฿{da} — check amounts and duplicates before approval.',
+    chkReviewNone: 'No items needing review or possible duplicates',
+    chkUnpaid: '{uc} unpaid ฿{ua} — check payment schedule and documents.',
+    chkUnpaidNone: 'No unpaid items',
+    chkNoInv: 'No invoice list — cannot compute savings points yet (pending check).',
+    noInvTable: 'No invoice list — pending check',
+    foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded.'
+  },
+  my: {
+    langMix: 'ကိုရီးယား+ထိုင်း', printBtn: 'ပရင့်ထုတ် / PDF သိမ်း', closeBtn: 'ပိတ်ရန်',
+    dash: '— (မထည့်ရသေး)',
+    docTitle: 'လစဉ်ပိတ်သိမ်း စီမံခန့်ခွဲမှု အစီရင်ခံစာ (Executive Monthly P&amp;L)',
+    period: '{month} · ရောင်းရငွေ အခြေခံရက် {asOf}',
+    gen: 'ဖန်တီးသည့်ရက် {date}',
+    fx: 'ကိုးကားငွေလဲနှုန်း 1 THB = {fx} KRW',
+    salesK: 'စုစုပေါင်း ရောင်းရငွေ (ဝင်ငွေ)',
+    salesSub: 'ပစ်မှတ် ฿{target} နှင့် နှိုင်းယှဉ် ပြည့်မီမှုနှုန်း {ach}',
+    salesSubNoTarget: 'ပစ်မှတ် — (မထည့်ရသေး) · ပြည့်မီမှုနှုန်း {ach}',
+    expK: 'စုစုပေါင်း အသုံးစရိတ် (စာရင်းတင်ပြီး)',
+    expSub: 'ပေးချေပြီး ฿{paid} · မပေးရသေး ฿{unpaid} ({unpaidN} ခု)',
+    profitK: 'လုပ်ငန်းအမြတ်အစွန်း (ရောင်းရငွေ − အသုံးစရိတ်)',
+    profitPos: '+฿{v} ({label})',
+    profitNeg: '-฿{v} ({label})',
+    profitSurplus: 'အမြတ်', profitDeficit: 'အရှုံး',
+    profitKrw: '≈ ₩{v}',
+    profitSub: 'ရောင်းရငွေ ฿{sales} − အသုံးစရိတ် ฿{exp}',
+    pendK: 'မပေးရသေး / စစ်ဆေးရန်လို',
+    pendUnpaid: 'မပေးရသေး {n} ခု · ฿{amt}',
+    pendReview: 'စစ်ဆေးရန်လို {n} ခု · ฿{amt}',
+    pendDup: 'ထပ်နေနိုင်သည် {n} ခု · ฿{amt}',
+    catTitle: 'အမျိုးအစားအလိုက် အသုံးစရိတ် အချိုး',
+    catSub: 'ဘေလ် {n} ခု · အသုံးစရိတ် စုစုပေါင်း ฿{amt}',
+    colCat: 'အမျိုးအစား', colCnt: 'အရေအတွက်', colThb: 'ငွေပမာဏ (THB)', colKrw: 'ငွေပမာဏ (KRW)', colShare: 'အသုံးစရိတ်အချိုး', colSales: 'ရောင်းရငွေနှင့်',
+    total: 'စုစုပေါင်း',
+    barsTitle: 'အဓိက အသုံးစရိတ်အမျိုးအစားများ အချိုး',
+    checkTitle: 'ချွေတာနိုင်သည့်အချက် · အဓိကစစ်ဆေးရန်',
+    chkTop: 'အများဆုံး အသုံးစရိတ်အမျိုးအစား: {n1} ฿{a1} (အသုံးစရိတ်၏ {s1} · ရောင်းရငွေ၏ {m1}){second}',
+    chkTopSecond: ' · ဒုတိယ {n2} ฿{a2} (အသုံးစရိတ်၏ {s2} · ရောင်းရငွေ၏ {m2})',
+    chkIng: 'ကုန်ကြမ်းအချိုးကို စစ်ဆေးပါ: ကုန်ကြမ်း ฿{amt} — အသုံးစရိတ်၏ {es} · ရောင်းရငွေ၏ {ss} (35% နှင့်အထက်)။ ယခင်လမှ ကျန်ခဲ့သော သို့မဟုတ် အကြွေးဖြင့်ဝယ်၍ နောက်မှပေးချေသည့် ပစ္စည်းများ ရောနှောနိုင်သဖြင့် ကာလသတ်မှတ်မှုကို စစ်ဆေးပါ။',
+    chkAd: 'ကြော်ငြာ/မားကတ်တင်းနှင့် အခြား: ฿{amt} (အသုံးစရိတ်၏ {share})',
+    chkAdNone: 'ကြော်ငြာ/မားကတ်တင်းနှင့် အခြား: စာရင်းမရှိ',
+    chkReview: 'စစ်ဆေးရန်လို {rc} ခု ฿{ra} · ထပ်နေနိုင်သည် {dc} ခု ฿{da} — အတည်ပြုမီ ငွေပမာဏ·ထပ်နေမှုကို စစ်ဆေးပါ။',
+    chkReviewNone: 'စစ်ဆေးရန်လို·ထပ်နေနိုင်သည့် အချက် မရှိ',
+    chkUnpaid: 'မပေးရသေး {uc} ခု ฿{ua} — ပေးချေမည့်အစီအစဉ်နှင့် စာရွက်စာတမ်း စစ်ဆေးပါ။',
+    chkUnpaidNone: 'မပေးရသေး မရှိ',
+    chkNoInv: 'ဘေလ်စာရင်း မရှိသဖြင့် ချွေတာနိုင်သည့်အချက်များကို တွက်၍မရပါ — စစ်ဆေးရန်ကျန်သေး။',
+    noInvTable: 'ဘေလ်စာရင်း မရှိ — စစ်ဆေးရန်ကျန်သေး',
+    foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။'
+  }
+};
+function execFill(tpl, map) { return apFill(tpl, map); }
+function execNumOrNull(v) {
+  if (v === null || v === undefined || v === '' || isNaN(Number(v))) return null;
+  return Number(v);
+}
+function execIsDup(x) { return !!x &amp;&amp; (x.duplicate === true || x.duplicate === 'true' || x.duplicate === '중복 의심'); }
+function execCatLabel(lang, name) {
+  var ko = String(name == null ? '' : name).trim() || '기타';
+  if (lang === 'th') return TH_CAT_MAP[ko] !== undefined ? TH_CAT_MAP[ko] : thClean(ko);
+  if (lang === 'en') return EN_CAT_MAP[ko] !== undefined ? EN_CAT_MAP[ko] : enFree(ko);
+  if (lang === 'my') return MY_CAT_MAP[ko] !== undefined ? MY_CAT_MAP[ko] : myFree(ko);
+  var th = TH_CAT_MAP[ko];
+  if (lang === 'mix' &amp;&amp; th) return ko + ' / ' + th;
+  return ko;
+}
+function execExpenseNote(s) {
+  var k = (s &amp;&amp; s.kpi) || {};
+  var cands = [s &amp;&amp; s.expenseNote, s &amp;&amp; s.summaryNote, s &amp;&amp; s.note, k.expenseNote, k.summaryNote, k.note];
+  for (var i = 0; i &lt; cands.length; i++) {
+    if (typeof cands[i] === 'string' &amp;&amp; cands[i].trim()) return cands[i].trim();
+  }
+  return '';
+}
+function buildExecModel() {
+  var s = state.summary || {};
+  var k = s.kpi || null;
+  var fx0 = execNumOrNull(s.fx);
+  var fx = (fx0 != null &amp;&amp; fx0 &gt; 0) ? fx0 : APPROVAL_FX;
+  var rawList = state.invoice.list || [];
+  var invs = rawList.filter(function (x) { return x &amp;&amp; !x.amountsHidden &amp;&amp; execNumOrNull(x.total) != null; });
+  var hasInv = invs.length &gt; 0;
+  var totalSales = k ? execNumOrNull(k.totalSales) : null;
+  var totalExpense = k ? execNumOrNull(k.totalExpense) : null;
+  var netProfit = k ? execNumOrNull(k.netProfit) : null;
+  if (netProfit == null &amp;&amp; totalSales != null &amp;&amp; totalExpense != null) netProfit = totalSales - totalExpense;
+  var target = k ? execNumOrNull(k.cumTarget) : null;
+  var ach = k ? execNumOrNull(k.achievement) : null;
+  if (ach == null &amp;&amp; totalSales != null &amp;&amp; target != null &amp;&amp; target &gt; 0) ach = totalSales / target;
+  var catMap = {}, cats = [], invTotal = 0, reviewAmt = 0, reviewCount = 0, dupAmt = 0, dupCount = 0, unpaidAmt = 0, unpaidCount = 0;
+  for (var i = 0; i &lt; invs.length; i++) {
+    var x = invs[i];
+    var amt = execNumOrNull(x.total) || 0;
+    invTotal += amt;
+    var cName = String(x.category || '').trim() || '기타';
+    if (!catMap[cName]) { catMap[cName] = { name: cName, count: 0, amount: 0 }; cats.push(catMap[cName]); }
+    catMap[cName].count += 1;
+    catMap[cName].amount += amt;
+    if (String(x.review || '').trim() === '확인필요') { reviewCount += 1; reviewAmt += amt; }
+    if (execIsDup(x)) { dupCount += 1; dupAmt += amt; }
+    if (!isPaidStatus(x.payStatus)) { unpaidCount += 1; unpaidAmt += amt; }
+  }
+  cats = cats.filter(function (c) { return c.amount &gt; 0; }).sort(function (a, b) { return b.amount - a.amount; });
+  var baseExp = invTotal &gt; 0 ? invTotal : totalExpense;
+  cats.forEach(function (c) {
+    c.shareExp = (baseExp &amp;&amp; baseExp &gt; 0) ? (c.amount / baseExp) : null;
+    c.shareSales = (totalSales != null &amp;&amp; totalSales &gt; 0) ? (c.amount / totalSales) : null;
+  });
+  var uAmt, uCount, rAmt, rCount, dAmt, dCount;
+  if (hasInv) {
+    uAmt = unpaidAmt; uCount = unpaidCount; rAmt = reviewAmt; rCount = reviewCount; dAmt = dupAmt; dCount = dupCount;
+  } else {
+    uAmt = (k &amp;&amp; k.unpaid != null) ? execNumOrNull(k.unpaid) : null;
+    uCount = (k &amp;&amp; k.unpaidCount != null) ? execNumOrNull(k.unpaidCount) : null;
+    rCount = (k &amp;&amp; k.reviewCount != null) ? execNumOrNull(k.reviewCount) : null; rAmt = null;
+    dCount = (k &amp;&amp; k.duplicateCount != null) ? execNumOrNull(k.duplicateCount) : null; dAmt = null;
+  }
+  var paidAmt = (totalExpense != null &amp;&amp; uAmt != null) ? Math.round((totalExpense - uAmt) * 100) / 100 : null;
+  if (paidAmt != null &amp;&amp; paidAmt &lt; 0) paidAmt = null;
+  return {
+    s: s, k: k, fx: fx, month: s.month || '', asOf: s.asOf || '', store: s.store || '', hasInv: hasInv, invoiceCount: invs.length,
+    totalSales: totalSales, totalExpense: totalExpense, netProfit: netProfit, target: target, achievement: ach,
+    paidAmt: paidAmt, unpaidAmt: uAmt, unpaidCount: uCount, reviewAmt: rAmt, reviewCount: rCount, dupAmt: dAmt, dupCount: dCount,
+    invTotal: invTotal, categories: cats, expenseNote: execExpenseNote(s)
+  };
+}
+function execChecklist(lang, D, m) {
+  var out = [];
+  if (!m.hasInv) { out.push(D.chkNoInv); return out; }
+  var cats = m.categories;
+  if (cats.length) {
+    var c1 = cats[0], c2 = cats.length &gt; 1 ? cats[1] : null;
+    var second = c2 ? execFill(D.chkTopSecond, {
+      n2: execCatLabel(lang, c2.name), a2: fmt2(c2.amount),
+      s2: c2.shareExp == null ? D.dash : pct(c2.shareExp),
+      m2: c2.shareSales == null ? D.dash : pct(c2.shareSales)
+    }) : '';
+    out.push(execFill(D.chkTop, {
+      n1: execCatLabel(lang, c1.name), a1: fmt2(c1.amount),
+      s1: c1.shareExp == null ? D.dash : pct(c1.shareExp),
+      m1: c1.shareSales == null ? D.dash : pct(c1.shareSales),
+      second: second
+    }));
+    var ingAmt = 0;
+    cats.forEach(function (c) { if (String(c.name).indexOf('식재료') === 0) ingAmt += c.amount; });
+    var ingExp = m.invTotal &gt; 0 ? ingAmt / m.invTotal : null;
+    var ingSales = (m.totalSales != null &amp;&amp; m.totalSales &gt; 0) ? ingAmt / m.totalSales : null;
+    if ((ingExp != null &amp;&amp; ingExp &gt;= 0.35) || (ingSales != null &amp;&amp; ingSales &gt;= 0.35)) {
+      out.push(execFill(D.chkIng, {
+        amt: fmt2(ingAmt),
+        es: ingExp == null ? D.dash : pct(ingExp),
+        ss: ingSales == null ? D.dash : pct(ingSales)
+      }));
+    }
+    var adAmt = 0;
+    cats.forEach(function (c) {
+      var nm = String(c.name);
+      if (nm.indexOf('광고') &gt;= 0 || nm.indexOf('마케팅') &gt;= 0 || nm === '기타') adAmt += c.amount;
+    });
+    if (adAmt &gt; 0) out.push(execFill(D.chkAd, { amt: fmt2(adAmt), share: pct(m.invTotal &gt; 0 ? adAmt / m.invTotal : 0) }));
+    else out.push(D.chkAdNone);
+  }
+  if ((m.reviewCount || 0) &gt; 0 || (m.dupCount || 0) &gt; 0) {
+    out.push(execFill(D.chkReview, {
+      rc: m.reviewCount != null ? m.reviewCount : 0, ra: m.reviewAmt != null ? fmt2(m.reviewAmt) : D.dash,
+      dc: m.dupCount != null ? m.dupCount : 0, da: m.dupAmt != null ? fmt2(m.dupAmt) : D.dash
+    }));
+  } else out.push(D.chkReviewNone);
+  if ((m.unpaidCount || 0) &gt; 0) {
+    out.push(execFill(D.chkUnpaid, { uc: m.unpaidCount, ua: m.unpaidAmt != null ? fmt2(m.unpaidAmt) : D.dash }));
+  } else out.push(D.chkUnpaidNone);
+  return out.slice(0, 5);
+}
+function buildExecReportHtml(lang, D, m) {
+  var fx = m.fx;
+  var dash = D.dash;
+  function amt(v) { return v == null ? dash : thb(v); }
+  function krwOf(v) { return v == null ? dash : krw(Math.round(v * fx)); }
+  function krwNum(v) { return v == null ? dash : fmt0(Math.round(v * fx)); }
+  var h = '';
+  var metaLines = [
+    execFill(D.period, { month: m.month || dash, asOf: m.asOf || dash }),
+    execFill(D.gen, { date: todayBangkok() }),
+    execFill(D.fx, { fx: String(fx) })
+  ];
+  h += '&lt;div class="ex-head"&gt;&lt;div&gt;&lt;div class="ex-company"&gt;' + esc(m.store || 'Elder Burger Thonglor') + '&lt;/div&gt;' +
+    '&lt;div class="ex-title" id="execDocTitle"&gt;' + esc(D.docTitle) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ex-meta"&gt;' + metaLines.map(function (x) { return '&lt;div&gt;' + esc(x) + '&lt;/div&gt;'; }).join('') + '&lt;/div&gt;&lt;/div&gt;';
+
+  var salesSub;
+  if (m.totalSales == null) salesSub = dash;
+  else if (m.target != null) salesSub = execFill(D.salesSub, { target: fmt0(m.target), ach: m.achievement != null ? pct(m.achievement) : dash });
+  else salesSub = execFill(D.salesSubNoTarget, { ach: m.achievement != null ? pct(m.achievement) : dash });
+  var expSub = (m.totalExpense != null &amp;&amp; m.paidAmt != null &amp;&amp; m.unpaidAmt != null)
+    ? execFill(D.expSub, { paid: fmt2(m.paidAmt), unpaid: fmt2(m.unpaidAmt), unpaidN: (m.unpaidCount != null ? m.unpaidCount : 0) })
+    : dash;
+  var profitCls = 'ex-kpi', profitVal = dash, profitKrw = dash, profitSub = dash;
+  if (m.netProfit != null) {
+    var isPos = m.netProfit &gt;= 0;
+    profitCls = 'ex-kpi ' + (isPos ? 'surplus' : 'deficit');
+    profitVal = execFill(isPos ? D.profitPos : D.profitNeg, { v: fmt2(Math.abs(m.netProfit)), label: isPos ? D.profitSurplus : D.profitDeficit });
+    profitKrw = execFill(D.profitKrw, { v: fmt0(Math.round(Math.abs(m.netProfit) * fx)) });
+    if (m.totalSales != null &amp;&amp; m.totalExpense != null) profitSub = execFill(D.profitSub, { sales: fmt2(m.totalSales), exp: fmt2(m.totalExpense) });
+  }
+  var pendUnpaid = (m.unpaidCount != null &amp;&amp; m.unpaidAmt != null) ? execFill(D.pendUnpaid, { n: m.unpaidCount, amt: fmt2(m.unpaidAmt) }) : dash;
+  var pendReview = (m.reviewCount != null) ? execFill(D.pendReview, { n: m.reviewCount, amt: m.reviewAmt != null ? fmt2(m.reviewAmt) : dash }) : dash;
+  var pendDup = (m.dupCount != null) ? execFill(D.pendDup, { n: m.dupCount, amt: m.dupAmt != null ? fmt2(m.dupAmt) : dash }) : dash;
+
+  h += '&lt;div class="ex-kpi-grid"&gt;' +
+    '&lt;div class="ex-kpi" data-k="sales"&gt;&lt;div class="ex-kpi-k"&gt;' + esc(D.salesK) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-v"&gt;' + esc(amt(m.totalSales)) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub"&gt;≈ ' + esc(krwOf(m.totalSales)) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub2"&gt;' + esc(salesSub) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ex-kpi" data-k="expense"&gt;&lt;div class="ex-kpi-k"&gt;' + esc(D.expK) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-v"&gt;' + esc(amt(m.totalExpense)) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub"&gt;' + esc(krwOf(m.totalExpense)) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub2"&gt;' + esc(expSub) + '&lt;/div&gt;' +
+      (m.expenseNote ? '&lt;div class="ex-note-line"&gt;' + esc(m.expenseNote) + '&lt;/div&gt;' : '') + '&lt;/div&gt;' +
+    '&lt;div class="' + profitCls + '" data-k="profit"&gt;&lt;div class="ex-kpi-k"&gt;' + esc(D.profitK) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-v"&gt;' + esc(profitVal) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub"&gt;' + esc(profitKrw) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub2"&gt;' + esc(profitSub) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ex-kpi" data-k="pending"&gt;&lt;div class="ex-kpi-k"&gt;' + esc(D.pendK) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-v" style="font-size:12px"&gt;' + esc(pendUnpaid) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub"&gt;' + esc(pendReview) + '&lt;/div&gt;' +
+      '&lt;div class="ex-kpi-sub2"&gt;' + esc(pendDup) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;/div&gt;';
+
+  var catSubTxt = m.hasInv ? execFill(D.catSub, { n: m.invoiceCount, amt: fmt2(m.invTotal) }) : D.noInvTable;
+  h += '&lt;div class="ex-sec-title"&gt;&lt;span&gt;' + esc(D.catTitle) + '&lt;/span&gt;&lt;span class="ex-sec-sub" id="execCatSub"&gt;' + esc(catSubTxt) + '&lt;/span&gt;&lt;/div&gt;';
+  if (!m.hasInv) {
+    h += '&lt;div class="ex-empty" id="execCatEmpty"&gt;' + esc(D.noInvTable) + '&lt;/div&gt;';
+  } else {
+    h += '&lt;table class="ex-tbl" id="execCatTable"&gt;&lt;colgroup&gt;&lt;col style="width:27%"&gt;&lt;col style="width:8%"&gt;&lt;col style="width:17%"&gt;&lt;col style="width:17%"&gt;&lt;col style="width:14%"&gt;&lt;col style="width:17%"&gt;&lt;/colgroup&gt;' +
+      '&lt;thead&gt;&lt;tr&gt;&lt;th&gt;' + esc(D.colCat) + '&lt;/th&gt;&lt;th&gt;' + esc(D.colCnt) + '&lt;/th&gt;&lt;th&gt;' + esc(D.colThb) + '&lt;/th&gt;&lt;th&gt;' + esc(D.colKrw) + '&lt;/th&gt;&lt;th&gt;' + esc(D.colShare) + '&lt;/th&gt;&lt;th&gt;' + esc(D.colSales) + '&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;';
+    m.categories.forEach(function (c) {
+      h += '&lt;tr&gt;&lt;td class="cat"&gt;' + esc(execCatLabel(lang, c.name)) + '&lt;/td&gt;&lt;td class="ctr"&gt;' + esc(String(c.count)) + '&lt;/td&gt;' +
+        '&lt;td class="num"&gt;' + esc(fmt2(c.amount)) + '&lt;/td&gt;&lt;td class="num"&gt;' + esc(krwNum(c.amount)) + '&lt;/td&gt;' +
+        '&lt;td class="num"&gt;' + esc(c.shareExp == null ? dash : pct(c.shareExp)) + '&lt;/td&gt;' +
+        '&lt;td class="num"&gt;' + esc(c.shareSales == null ? dash : pct(c.shareSales)) + '&lt;/td&gt;&lt;/tr&gt;';
+    });
+    var totCount = m.categories.reduce(function (a, c) { return a + c.count; }, 0);
+    var totSalesShare = (m.totalSales != null &amp;&amp; m.totalSales &gt; 0) ? pct(m.invTotal / m.totalSales) : dash;
+    h += '&lt;tr class="total"&gt;&lt;td class="cat"&gt;' + esc(D.total) + '&lt;/td&gt;&lt;td class="ctr"&gt;' + esc(String(totCount)) + '&lt;/td&gt;' +
+      '&lt;td class="num"&gt;' + esc(fmt2(m.invTotal)) + '&lt;/td&gt;&lt;td class="num"&gt;' + esc(krwNum(m.invTotal)) + '&lt;/td&gt;' +
+      '&lt;td class="num"&gt;' + esc(pct(1)) + '&lt;/td&gt;&lt;td class="num"&gt;' + esc(totSalesShare) + '&lt;/td&gt;&lt;/tr&gt;' +
+      '&lt;/tbody&gt;&lt;/table&gt;';
+    var top = m.categories.slice(0, 5);
+    if (top.length) {
+      var maxShare = top[0].shareExp || 1;
+      h += '&lt;div class="ex-bars" id="execBars"&gt;&lt;div class="ex-sec-sub" style="margin-bottom:2px"&gt;' + esc(D.barsTitle) + '&lt;/div&gt;';
+      top.forEach(function (c) {
+        var w = Math.max(2, Math.round(((c.shareExp || 0) / maxShare) * 100));
+        h += '&lt;div class="ex-bar-row"&gt;&lt;span class="ex-bar-label"&gt;' + esc(execCatLabel(lang, c.name)) + '&lt;/span&gt;' +
+          '&lt;span class="ex-bar-track"&gt;&lt;span class="ex-bar-fill" style="width:' + w + '%"&gt;&lt;/span&gt;&lt;/span&gt;' +
+          '&lt;span class="ex-bar-val"&gt;' + esc(c.shareExp == null ? dash : pct(c.shareExp)) + '&lt;/span&gt;&lt;/div&gt;';
+      });
+      h += '&lt;/div&gt;';
+    }
+  }
+
+  var items = execChecklist(lang, D, m);
+  h += '&lt;div class="ex-sec-title"&gt;&lt;span&gt;' + esc(D.checkTitle) + '&lt;/span&gt;&lt;/div&gt;' +
+    '&lt;ol class="ex-check" id="execCheckList"&gt;' + items.map(function (x) { return '&lt;li&gt;' + esc(x) + '&lt;/li&gt;'; }).join('') + '&lt;/ol&gt;';
+  h += '&lt;div class="ex-foot" id="execFoot"&gt;' + esc(D.foot) + '&lt;/div&gt;';
+  return h;
+}
+function renderExecReport() {
+  var ex = state.report.exec || (state.report.exec = { open: false, lang: '' });
+  var ov = $('execReportSheet');
+  if (!ov) return;
+  if (!ex.open) {
+    ov.hidden = true;
+    document.body.classList.remove('exec-report-open');
+    return;
+  }
+  var lang = ex.lang;
+  if (lang !== 'ko' &amp;&amp; lang !== 'th' &amp;&amp; lang !== 'en' &amp;&amp; lang !== 'my' &amp;&amp; lang !== 'mix') lang = docLang();
+  ex.lang = lang;
+  var D = EXEC_TXT[lang] || EXEC_TXT.ko;
+  var segs = document.querySelectorAll('#execLangSeg button');
+  for (var i = 0; i &lt; segs.length; i++) {
+    var b = segs[i];
+    b.classList.toggle('active', b.getAttribute('data-exlang') === lang);
+    if (b.getAttribute('data-exlang') === 'mix') b.textContent = D.langMix;
+  }
+  $('execPrintBtn').textContent = D.printBtn;
+  $('execCloseBtn').textContent = D.closeBtn;
+  $('execDoc').innerHTML = buildExecReportHtml(lang, D, buildExecModel());
+  ov.hidden = false;
+  document.body.classList.add('exec-report-open');
+}
+function openExecReport() {
+  var staff = state.auth.staff;
+  if (!staff || !(isOwner() || can('report'))) return;
+  state.report.exec = { open: true, lang: docLang() };
+  if (!(state.invoice.list || []).length &amp;&amp; state.auth.token) loadInvoices();
+  renderExecReport();
+  var ov = $('execReportSheet');
+  if (ov) ov.scrollTop = 0;
+}
+function closeExecReport() {
+  state.report.exec = { open: false, lang: '' };
+  var ov = $('execReportSheet');
+  if (ov) ov.hidden = true;
+  document.body.classList.remove('exec-report-open');
+}
+function setExecReportLang(lang) {
+  if (!state.report.exec || !state.report.exec.open) return;
+  state.report.exec.lang = (lang === 'th' || lang === 'en' || lang === 'my' || lang === 'mix') ? lang : 'ko';
+  renderExecReport();
+}
+
+/* ---------------- price trends (report tab) ---------------- */
+function loadPriceTrends() {
+  if (!state.auth.token || !roleCanReport()) return;
+  state.report.priceLoading = true;
+  if (IS_DEMO) {
+    state.report.priceTrends = (window.DEMO_PRICE_TRENDS || []).slice();
+    state.report.priceLoaded = true;
+    state.report.priceLoading = false;
+    renderPriceTrends();
+    return;
+  }
+  Bridge.getPriceTrends(state.auth.token).then(function (res) {
+    state.report.priceLoading = false;
+    if (res &amp;&amp; res.ok) {
+      state.report.priceTrends = res.items || [];
+      state.report.priceLoaded = true;
+      state.report.threshold = res.threshold != null ? res.threshold : 0.10;
+      renderPriceTrends();
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+  }, function () { state.report.priceLoading = false; });
+}
+function renderPriceTrends() {
+  var items = state.report.priceTrends || [];
+  var period = state.report.pricePeriod || '1m';
+  var avgKey = { '1m': 'avg1m', '3m': 'avg3m', '6m': 'avg6m', '1y': 'avg1y' }[period];
+  var avgLabelKey = { '1m': 'avgLabel1m', '3m': 'avgLabel3m', '6m': 'avgLabel6m', '1y': 'avgLabel1y' }[period];
+  var segs = document.querySelectorAll('#pricePeriodSeg button');
+  for (var i = 0; i &lt; segs.length; i++) segs[i].classList.toggle('active', segs[i].getAttribute('data-period') === period);
+  var thresholdPct = Math.round((state.report.threshold != null ? state.report.threshold : (DEMO_SUMMARY &amp;&amp; DEMO_SUMMARY.priceAlertPct ? DEMO_SUMMARY.priceAlertPct / 100 : 0.10)) * 100);
+  $('priceFoot').textContent = t('ptFoot', { p: thresholdPct });
+  var listEl = $('priceTrendList');
+  if (!items.length) {
+    $('priceAlertCount').textContent = '';
+    listEl.innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('priceEmpty')) + '&lt;/div&gt;';
+    return;
+  }
+  var alerts = items.filter(function (x) { return x.status === 'SURGE' || x.status === 'DROP'; });
+  $('priceAlertCount').textContent = alerts.length ? t('priceAlertsN', { n: alerts.length }) : t('priceNoAlert');
+  var sorted = items.slice().sort(function (a, b) {
+    var ra = (a.status === 'SURGE' || a.status === 'DROP') ? 0 : 1;
+    var rb = (b.status === 'SURGE' || b.status === 'DROP') ? 0 : 1;
+    if (ra !== rb) return ra - rb;
+    return Math.abs(b.deltaPct || 0) - Math.abs(a.deltaPct || 0);
+  });
+  listEl.innerHTML = sorted.map(function (it) {
+    var cls = it.status === 'SURGE' ? 'surge' : it.status === 'DROP' ? 'drop' : (it.status === 'UP' ? 'up' : (it.status === 'DOWN' ? 'down' : 'flat'));
+    var badge = t('sev_' + it.status);
+    var avg = it[avgKey];
+    var deltaCls = (it.deltaPct || 0) &gt; 0 ? 'up' : ((it.deltaPct || 0) &lt; 0 ? 'down' : '');
+    return '&lt;div class="pt-row" data-status="' + esc(it.status) + '"&gt;' +
+      '&lt;div class="pt-top"&gt;&lt;span class="pt-name"&gt;' + esc(state.lang === 'th' ? thClean(it.name) : (state.lang === 'en' ? enFree(it.name) : (state.lang === 'my' ? myFree(it.name) : it.name))) + '&lt;/span&gt;' +
+      '&lt;span class="pt-badge ' + cls + '"&gt;' + esc(badge) + (it.deltaPct ? ' ' + signedPct(it.deltaPct) : '') + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="pt-prices"&gt;&lt;span&gt;' + esc(t('ptLatest')) + ' ' + thb(it.latestPrice) + '&lt;/span&gt;' +
+      '&lt;span&gt;' + esc(t('ptPrev')) + ' ' + (it.prevPrice != null ? thb(it.prevPrice) : '—') + '&lt;/span&gt;' +
+      '&lt;span class="pt-delta ' + deltaCls + '"&gt;' + (it.deltaPct ? signedPct(it.deltaPct) : '0.0%') + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="pt-avg"&gt;&lt;span class="pt-avg-label"&gt;' + esc(t(avgLabelKey)) + '&lt;/span&gt;' +
+      '&lt;b&gt;' + (avg != null ? thb(avg) : '—') + '&lt;/b&gt;' +
+      '&lt;span class="pt-avg-count"&gt;' + esc(t('ptCount', { n: it.count != null ? it.count : 0 })) + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;/div&gt;';
+  }).join('');
+}
+
+/* ---------------- v7: 공지·매뉴얼 (전 직원 · 출퇴근 탭) ---------------- */
+function loadNotices(force) {
+  if (!state.auth.token) return;
+  if (state.notices.loading) return;
+  if (state.notices.loaded &amp;&amp; !force) { renderNotices(); return; }
+  state.notices.loading = true;
+  Bridge.getNotices(state.auth.token).then(function (res) {
+    state.notices.loading = false;
+    if (res &amp;&amp; res.ok) { state.notices.list = res.notices || []; state.notices.loaded = true; renderNotices(); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+  }, function () { state.notices.loading = false; });
+}
+function noticeTitle(n) {
+  if (!n) return '';
+  if (state.lang === 'th') return String(n.titleTh || n.titleEn || '').trim();
+  if (state.lang === 'en' || state.lang === 'my') return String(n.titleEn || n.titleTh || '').trim();
+  return String(n.titleKo || n.titleTh || '').trim();
+}
+function noticeBody(n) {
+  if (!n) return '';
+  if (state.lang === 'th') return String(n.bodyTh || '');
+  if (state.lang === 'en' || state.lang === 'my') return String(n.bodyEn || n.bodyTh || '');
+  return String(n.bodyKo || n.bodyTh || '');
+}
+function renderNotices() {
+  var card = $('noticeCard'); if (!card) return;
+  var list = state.notices.list || [];
+  var nn = 0, nm = 0;
+  list.forEach(function (n) { if (n.type === 'MANUAL') nm++; else nn++; });
+  $('noticeCount').textContent = state.notices.loaded ? t('noticeCardCount', { n: nn, m: nm }) : t('staffNoData');
+  $('noticeToggleChip').textContent = state.notices.open ? t('noticeToggleClose') : t('noticeToggleOpen');
+  $('noticeToggle').setAttribute('aria-expanded', state.notices.open ? 'true' : 'false');
+  $('noticeBodyWrap').hidden = !state.notices.open;
+  if (!state.notices.open) return;
+  var cats = [];
+  list.forEach(function (n) { var c = String(n.category || '').trim(); if (c &amp;&amp; cats.indexOf(c) &lt; 0) cats.push(c); });
+  var flt = state.notices.filter || 'ALL';
+  if (flt !== 'ALL' &amp;&amp; cats.indexOf(flt) &lt; 0) { flt = 'ALL'; state.notices.filter = 'ALL'; }
+  var fh = '&lt;button type="button" class="filter-chip' + (flt === 'ALL' ? ' active' : '') + '" data-filter="ALL"&gt;' + esc(t('noticeFilterAll')) + '&lt;/button&gt;';
+  cats.forEach(function (c) { fh += '&lt;button type="button" class="filter-chip' + (flt === c ? ' active' : '') + '" data-filter="' + esc(c) + '"&gt;' + esc(noticeCatLabel(c)) + '&lt;/button&gt;'; });
+  $('noticeFilter').innerHTML = fh;
+  var items = list.filter(function (n) { return flt === 'ALL' || String(n.category || '').trim() === flt; });
+  if (!items.length) { $('noticeList').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('noticeEmpty')) + '&lt;/div&gt;'; return; }
+  $('noticeList').innerHTML = items.map(function (n) {
+    var title = noticeTitle(n) || '—';
+    var body = noticeBody(n) || '';
+    var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+    var link = (n.link &amp;&amp; /^https?:\/\//i.test(n.link)) ? '&lt;a class="notice-link" href="' + esc(n.link) + '" target="_blank" rel="noopener"&gt;' + esc(t('noticeOpenLink')) + '&lt;/a&gt;' : '';
+    return '&lt;div class="notice-item" data-id="' + esc(n.id) + '"&gt;' +
+      '&lt;div class="notice-item-top"&gt;' +
+        '&lt;span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '"&gt;' + esc(typeLbl) + '&lt;/span&gt;' +
+        (n.category ? '&lt;span class="chip"&gt;' + esc(noticeCatLabel(n.category)) + '&lt;/span&gt;' : '') +
+        (n.pinned ? '&lt;span class="chip ok" style="margin-left:auto"&gt;' + esc(t('noticePinnedTag')) + '&lt;/span&gt;' : '') +
+      '&lt;/div&gt;' +
+      '&lt;div class="notice-item-title" style="margin-top:6px"&gt;' + esc(title) + '&lt;/div&gt;' +
+      '&lt;div class="notice-item-meta"&gt;' + esc([n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '&lt;/div&gt;' +
+      (body ? '&lt;div class="notice-item-text"&gt;' + esc(body) + '&lt;/div&gt;' : '') +
+      link +
+    '&lt;/div&gt;';
+  }).join('');
+}
+
+/* ---------------- v7: 직원관리 (owner) ---------------- */
+function loadStaffAdmin(force) {
+  if (!isOwner() || !state.auth.token) return;
+  if (state.staff.loading) return;
+  if (state.staff.loaded &amp;&amp; !force) { renderStaffTab(); return; }
+  state.staff.loading = true;
+  Bridge.getStaffAdminData(state.auth.token).then(function (res) {
+    state.staff.loading = false;
+    if (res &amp;&amp; res.ok) {
+      state.staff.data = res; state.staff.loaded = true;
+      if (res.notices) { state.notices.list = res.notices; state.notices.loaded = true; }
+      renderStaffTab(); renderNotices();
+      loadAttendanceOverview(false);
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+  }, function () { state.staff.loading = false; });
+}
+function staffRoleLabel(r) {
+  return String(r || '').toLowerCase() === 'owner' ? t('role_owner') : t('role_staff');
+}
+function holidayName(h) {
+  if (!h) return '';
+  if (state.lang === 'th') return String(h.nameTh || h.nameEn || '').trim();
+  if (state.lang === 'en' || state.lang === 'my') return String(h.nameEn || h.nameTh || '').trim();
+  return String(h.nameKo || h.nameTh || h.nameEn || '').trim();
+}
+function renderStaffTab() {
+  var sec = $('tab-staff'); if (!sec || !isOwner()) return;
+  var d = state.staff.data;
+  if (!d) {
+    $('staffCount').textContent = t('staffNoData');
+    $('staffList').innerHTML = '&lt;div class="card"&gt;&lt;div class="inv-empty"&gt;' + esc(state.staff.loading ? t('staffNoData') : t('staffNone')) + '&lt;/div&gt;&lt;/div&gt;';
+    $('adminNoticeList').innerHTML = ''; $('adminHolidayList').innerHTML = '';
+    renderSickSection();
+    return;
+  }
+  var staff = d.staff || [];
+  $('staffCount').textContent = t('staffCountFmt', { n: staff.length });
+  var ps = $('payslipStaff'), pm = $('payslipMonth');
+  var curStaff = ps.value || (staff[0] ? staff[0].id : '');
+  ps.innerHTML = staff.map(function (s) { return '&lt;option value="' + esc(s.id) + '"&gt;' + esc(personName(s.name, s.id) + ' · ' + s.id) + '&lt;/option&gt;'; }).join('');
+  if (curStaff) ps.value = curStaff;
+  var months = (d.months &amp;&amp; d.months.length) ? d.months.slice() : [d.currentMonth];
+  if (months.indexOf(d.currentMonth) &lt; 0) months.unshift(d.currentMonth);
+  var curMonth = pm.value || d.currentMonth || months[0];
+  pm.innerHTML = months.map(function (m) { return '&lt;option value="' + esc(m) + '"&gt;' + esc(m) + '&lt;/option&gt;'; }).join('');
+  if (months.indexOf(curMonth) &gt;= 0) pm.value = curMonth;
+  $('staffList').innerHTML = staff.map(function (s) {
+    var dn = personName(s.name, s.id);
+    var init = (String(dn).trim().charAt(0) || '?').toUpperCase();
+    var p = s.permissions || {};
+    var chips = '';
+    chips += '&lt;span class="chip ' + (p.attendance ? 'on' : 'off') + '"&gt;' + esc(t('perm_attendance')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (p.invoiceUpload ? 'on' : 'off') + '"&gt;' + esc(t('perm_invoiceUpload')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (p.invoicePay ? 'on' : 'off') + '"&gt;' + esc(t('perm_invoicePay')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (p.report ? 'on' : 'off') + '"&gt;' + esc(t('perm_report')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (s.pinIsDefault ? 'warn' : 'ok') + '"&gt;' + esc(s.pinIsDefault ? t('staffPinDefaultChip') : t('staffPinChangedChip')) + '&lt;/span&gt;';
+    if (!s.scEligible) chips += '&lt;span class="chip off"&gt;SC N&lt;/span&gt;';
+    var meta = [];
+    meta.push(t('fieldBase').replace(' (THB)', '') + ' ' + (Number(s.baseSalary) &gt; 0 ? thb(s.baseSalary) : '—'));
+    if (s.joinDate) meta.push(t('fieldJoin') + ' ' + s.joinDate);
+    if (s.contractEnd) meta.push(t('fieldContract') + ' ' + s.contractEnd);
+    if (s.visaEnd) meta.push(t('fieldVisa') + ' ' + s.visaEnd);
+    if (s.memo) meta.push(t('fieldMemo') + ' ' + rawFree(s.memo));
+    return '&lt;div class="card staff-card" data-staff="' + esc(s.id) + '" data-row="' + esc(s.row) + '"&gt;' +
+      '&lt;div class="staff-top"&gt;&lt;span class="staff-avatar"&gt;' + esc(init) + '&lt;/span&gt;' +
+        '&lt;div style="min-width:0"&gt;&lt;div class="staff-name"&gt;' + esc(dn) + '&lt;/div&gt;' +
+        '&lt;div class="staff-sub"&gt;' + esc(jobLabel(s.job) + ' · ' + rawFree(s.loginId) + ' · ' + s.id) + '&lt;/div&gt;&lt;/div&gt;' +
+        '&lt;span class="staff-role ' + (String(s.role).toLowerCase() === 'owner' ? 'owner' : '') + '"&gt;' + esc(staffRoleLabel(s.role)) + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="staff-chips"&gt;' + chips + '&lt;/div&gt;' +
+      '&lt;div class="staff-meta-row"&gt;' + meta.map(function (x) { return '&lt;span&gt;' + esc(x) + '&lt;/span&gt;'; }).join('') + '&lt;/div&gt;' +
+      '&lt;div class="staff-meta-row"&gt;&lt;span&gt;' + esc(t('staffCompFmt', { e: s.compEarned, u: s.compUsed, r: s.compRemaining })) + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="staff-actions"&gt;' +
+        '&lt;button type="button" class="mini-btn primary" data-act="edit"&gt;' + esc(t('edit')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="mini-btn" data-act="payslip"&gt;' + esc(t('payCardTitle')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="mini-btn danger" data-act="pin"&gt;' + esc(t('staffPinResetBtn')) + '&lt;/button&gt;' +
+      '&lt;/div&gt;&lt;/div&gt;';
+  }).join('') || '&lt;div class="card"&gt;&lt;div class="inv-empty"&gt;' + esc(t('staffNone')) + '&lt;/div&gt;&lt;/div&gt;';
+  renderAdminNotices(); renderAdminHolidays(); renderSickSection(); renderAttendanceOverview();
+}
+
+/* ---------------- v7.10: 병가 기록 (점주 전용) — 입사일 기준 1년 내 N / 30일 · 연속 3일 이상 진단서 ---------------- */
+function findSickRecord(id) {
+  var sk = state.staff.data &amp;&amp; state.staff.data.sick;
+  var list = (sk &amp;&amp; sk.records) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].id) === String(id)) return list[i]; }
+  return null;
+}
+function sickReasonText(rec) {
+  if (!rec) return '';
+  if (state.lang === 'th') {
+    var th = String(rec.reasonTh || '').trim();
+    if (th) return th;
+    return rawFree(rec.reason || '');
+  }
+  if (state.lang === 'en' || state.lang === 'my') {
+    var r = String(rec.reason || '').trim();
+    if (r &amp;&amp; !hasHangul(r)) return r;
+    var t2 = String(rec.reasonTh || '').trim();
+    if (t2) return t2;
+    return (state.lang === 'my' ? myFree(r) : enFree(r)) || '';
+  }
+  return String(rec.reason || '').trim() || String(rec.reasonTh || '').trim();
+}
+function sickDateLabel(rec) {
+  var s = String(rec.start || '').slice(5);
+  var e = String(rec.end || rec.start || '').slice(5);
+  return (s === e) ? s : (s + ' ~ ' + e);
+}
+function sickRecordHtml(rec) {
+  var reason = sickReasonText(rec);
+  var memo = rawFree(rec.memo || '');
+  if (memo === '—') memo = '';
+  if (state.lang === 'th' &amp;&amp; !/[\u0E00-\u0E7F]/.test(memo)) memo = '';
+  var confirmDel = state.staff.sick &amp;&amp; state.staff.sick.confirmDel === rec.id;
+  var side = '';
+  if (rec.certRequired) {
+    side += '&lt;button type="button" class="sick-cert-btn ' + (rec.cert ? 'on' : 'req') + '" data-act="cert" data-id="' + esc(rec.id) + '"&gt;' + esc(rec.cert ? t('sickCertAttached') : t('sickCertMissing')) + '&lt;/button&gt;';
+  } else {
+    side += '&lt;span class="sick-nocert"&gt;' + esc(t('sickCertNotRequired')) + '&lt;/span&gt;';
+  }
+  side += '&lt;button type="button" class="sick-del-btn' + (confirmDel ? ' confirm' : '') + '" data-act="del" data-id="' + esc(rec.id) + '"&gt;' + esc(confirmDel ? t('sickDelConfirmBtn') : t('sickDelBtn')) + '&lt;/button&gt;';
+  return '&lt;div class="sick-rec" data-id="' + esc(rec.id) + '"&gt;' +
+    '&lt;div class="sick-rec-main"&gt;' +
+      '&lt;div class="sick-rec-top"&gt;' + esc(sickDateLabel(rec)) + '&lt;span class="sick-rec-days"&gt;' + esc(t('sickDaysFmt', { n: rec.days })) + '&lt;/span&gt;' +
+      (rec.certRequired ? '&lt;span class="sick-cert-req"&gt;' + esc(t('sickCertRequiredHint', { n: rec.runDays || rec.days })) + '&lt;/span&gt;' : '') + '&lt;/div&gt;' +
+      (reason ? '&lt;div class="sick-rec-reason"&gt;' + esc(reason) + '&lt;/div&gt;' : '') +
+      (memo ? '&lt;div class="sick-rec-memo"&gt;' + esc(memo) + '&lt;/div&gt;' : '') +
+    '&lt;/div&gt;' +
+    '&lt;div class="sick-rec-side"&gt;' + side + '&lt;/div&gt;&lt;/div&gt;';
+}
+function renderSickSection() {
+  var el = $('sickStaffList'); if (!el) return;
+  var d = state.staff.data; var sk = d &amp;&amp; d.sick;
+  if (!d || !sk) {
+    $('sickTotal').textContent = '—'; el.innerHTML = '';
+    $('sickFormerWrap').hidden = true; $('sickFormerList').innerHTML = '';
+    return;
+  }
+  $('sickTotal').textContent = t('sickTotalFmt', { s: sk.staffTotalDays, f: sk.formerTotalDays, t: sk.totalDays });
+  var byStaff = {};
+  (sk.records || []).forEach(function (r) {
+    var k = String(r.staffId || '').toUpperCase();
+    if (!byStaff[k]) byStaff[k] = [];
+    byStaff[k].push(r);
+  });
+  var sortRecs = function (arr) { return arr.slice().sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); }); };
+  el.innerHTML = (sk.staff || []).map(function (s) {
+    var sid = String(s.staffId || '').toUpperCase();
+    var list = sortRecs(byStaff[sid] || []);
+    var countHtml, subHtml;
+    if (s.hasJoin) {
+      countHtml = '&lt;span class="sick-count' + ((s.usedDays || 0) &gt;= (sk.limit || 30) ? ' over' : '') + '"&gt;' + esc(t('sickCountFmt', { u: s.usedDays || 0 })) + '&lt;/span&gt;';
+      subHtml = t('sickCycleFmt', { a: s.cycleStart, b: s.cycleEnd });
+    } else {
+      countHtml = '&lt;span class="sick-count none"&gt;' + esc(t('sickCountMissing')) + '&lt;/span&gt;';
+      subHtml = t('sickAllTotalFmt', { n: s.totalDays || 0 });
+    }
+    var recHtml = list.length ? list.map(sickRecordHtml).join('') : '&lt;div class="sick-empty"&gt;' + esc(t('sickNoRecords')) + '&lt;/div&gt;';
+    return '&lt;div class="sick-staff" data-staff="' + esc(s.staffId) + '"&gt;' +
+      '&lt;div class="sick-staff-head"&gt;&lt;span class="sick-staff-name"&gt;' + esc(personName(s.name, s.staffId) + ' · ' + s.staffId) + '&lt;/span&gt;' + countHtml + '&lt;/div&gt;' +
+      '&lt;div class="sick-staff-sub"&gt;' + esc(subHtml) + '&lt;/div&gt;' + recHtml + '&lt;/div&gt;';
+  }).join('') || '&lt;div class="sick-empty"&gt;' + esc(t('staffNone')) + '&lt;/div&gt;';
+  var formers = sk.former || [];
+  var fw = $('sickFormerWrap'), fl = $('sickFormerList');
+  if (!formers.length) { fw.hidden = true; fl.innerHTML = ''; return; }
+  fw.hidden = false;
+  fl.innerHTML = formers.map(function (f) {
+    var sid = String(f.staffId || '').toUpperCase();
+    var list = sortRecs(byStaff[sid] || []);
+    var recHtml = list.length ? list.map(sickRecordHtml).join('') : '&lt;div class="sick-empty"&gt;' + esc(t('sickNoRecords')) + '&lt;/div&gt;';
+    return '&lt;div class="sick-staff" data-staff="' + esc(f.staffId) + '"&gt;' +
+      '&lt;div class="sick-staff-head"&gt;&lt;span class="sick-staff-name"&gt;' + esc(personName(f.name, f.staffId) + ' · ' + f.staffId) + ' &lt;span class="chip off"&gt;' + esc(t('sickFormerBadge')) + '&lt;/span&gt;&lt;/span&gt;' +
+      '&lt;span class="sick-count none"&gt;' + esc(t('sickAllTotalFmt', { n: f.totalDays || 0 })) + '&lt;/span&gt;&lt;/div&gt;' + recHtml + '&lt;/div&gt;';
+  }).join('');
+}
+function sickSpanDays(a, b) {
+  if (!a || !b || b &lt; a) return 0;
+  var ma = a.split('-'), mb = b.split('-');
+  var da = Date.UTC(Number(ma[0]), Number(ma[1]) - 1, Number(ma[2]));
+  var db = Date.UTC(Number(mb[0]), Number(mb[1]) - 1, Number(mb[2]));
+  return Math.round((db - da) / 86400000) + 1;
+}
+function renderSickFormPreview() {
+  var f = state.staff.sick; if (!f || !f.open) return;
+  var el = $('skDaysPreview'); if (!el) return;
+  var a = $('skStart').value || '', b = $('skEnd').value || a;
+  if (!a) { el.textContent = t('sickErrDate'); return; }
+  if (b &lt; a) { el.textContent = t('sickSpanInvalid'); return; }
+  var n = sickSpanDays(a, b);
+  el.textContent = t('sickSpanPreviewFmt', { a: a, b: b, n: n });
+  var need = n &gt;= 3;
+  var hint = $('skCertHint');
+  hint.textContent = need ? t('sickCertNeedFmt', { n: n }) : t('sickCertHint');
+  hint.className = 'sick-cert-hint' + (need ? ' req' : '');
+}
+function openSickSheet() {
+  var f = state.staff.sick;
+  var sk = state.staff.data &amp;&amp; state.staff.data.sick;
+  if (!sk) return;
+  f.open = true; f.busy = false; f.cert = false; f.confirmDel = '';
+  var opts = [];
+  (sk.staff || []).forEach(function (s) { opts.push({ id: s.staffId, label: personName(s.name, s.staffId) + ' · ' + s.staffId }); });
+  (sk.former || []).forEach(function (s) { opts.push({ id: s.staffId, label: personName(s.name, s.staffId) + ' · ' + s.staffId + ' (' + t('sickFormerBadge') + ')' }); });
+  $('skStaff').innerHTML = opts.map(function (o) { return '&lt;option value="' + esc(o.id) + '"&gt;' + esc(o.label) + '&lt;/option&gt;'; }).join('');
+  var today = todayBangkok();
+  $('skStart').value = today; $('skEnd').value = today;
+  $('skReason').value = ''; $('skReasonTh').value = ''; $('skMemo').value = '';
+  setToggle($('skCert'), false);
+  $('sickError').hidden = true;
+  renderSickFormPreview();
+  $('sickSheet').hidden = false; $('sickBackdrop').hidden = false;
+  $('sickSheet').scrollTop = 0;
+}
+function closeSickSheet() {
+  var sh = $('sickSheet'); if (!sh) return;
+  sh.hidden = true; $('sickBackdrop').hidden = true;
+  state.staff.sick.open = false; state.staff.sick.busy = false;
+}
+function saveSickForm() {
+  var f = state.staff.sick; if (f.busy || !f.open) return;
+  var staffId = $('skStaff').value || '';
+  var start = $('skStart').value || '';
+  var end = $('skEnd').value || start;
+  var reason = ($('skReason').value || '').trim();
+  var errEl = $('sickError');
+  var fail = function (msg) { errEl.textContent = msg; errEl.hidden = false; };
+  if (!staffId) { fail(t('sickErrStaff')); return; }
+  if (!start) { fail(t('sickErrDate')); return; }
+  if (end &lt; start) { fail(t('sickSpanInvalid')); return; }
+  if (!reason) { fail(t('sickErrReason')); return; }
+  var payload = { staffId: staffId, start: start, end: end, reason: reason,
+    reasonTh: ($('skReasonTh').value || '').trim(), memo: ($('skMemo').value || '').trim(),
+    cert: $('skCert').classList.contains('on') };
+  f.busy = true; $('sickSave').disabled = true; renderStaffFormTexts(); errEl.hidden = true;
+  Bridge.saveSickRecord(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('sickSave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      if (res.data &amp;&amp; res.data.ok) state.staff.data = res.data;
+      closeSickSheet(); showToast(t('sickSaved')); renderStaffTab();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { fail(t('staffNoPerm')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeSickSheet(); handleSessionExpired(); }
+    else { fail((res &amp;&amp; res.message) ? res.message : t('sickSaveFail')); }
+  }, function () {
+    f.busy = false; $('sickSave').disabled = false; renderStaffFormTexts();
+    fail(t('sickSaveFail'));
+  });
+}
+function onSickListClick(ev) {
+  var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+  if (!btn) return;
+  var act = btn.getAttribute('data-act');
+  var id = btn.getAttribute('data-id');
+  if (act === 'cert') {
+    var rec = findSickRecord(id); if (!rec) return;
+    Bridge.updateSickCert(state.auth.token, id, !rec.cert).then(function (res) {
+      if (res &amp;&amp; res.ok) { if (res.data &amp;&amp; res.data.ok) state.staff.data = res.data; showToast(t('sickCertSaved')); renderStaffTab(); }
+      else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+      else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+      else showToast(t('sickCertSaveFail'));
+    }, function () { showToast(t('sickCertSaveFail')); });
+  } else if (act === 'del') {
+    if (state.staff.sick.confirmDel !== id) { state.staff.sick.confirmDel = id; renderStaffTab(); return; }
+    state.staff.sick.confirmDel = '';
+    Bridge.deleteSickRecord(state.auth.token, id).then(function (res) {
+      if (res &amp;&amp; res.ok) { if (res.data &amp;&amp; res.data.ok) state.staff.data = res.data; showToast(t('sickDeleted')); renderStaffTab(); }
+      else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+      else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+      else showToast(t('sickDeleteFail'));
+    }, function () { showToast(t('sickDeleteFail')); });
+  }
+}
+
+function renderAdminNotices() {
+  var d = state.staff.data; if (!d) return;
+  var list = d.notices || [];
+  if (!list.length) { $('adminNoticeList').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('noticeEmptyAdmin')) + '&lt;/div&gt;'; return; }
+  $('adminNoticeList').innerHTML = list.map(function (n) {
+    var title = noticeTitle(n) || '—';
+    var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+    return '&lt;div class="admin-row notice-admin-row" data-row="' + esc(n.row) + '" data-id="' + esc(n.id) + '"&gt;' +
+      '&lt;div class="admin-row-main notice-row-main" role="button" tabindex="0" aria-haspopup="dialog"&gt;&lt;div class="notice-row-txt"&gt;' +
+        '&lt;div class="admin-row-title"&gt;' + (n.pinned ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '&lt;/div&gt;' +
+        '&lt;div class="admin-row-sub"&gt;' + esc([typeLbl, noticeCatLabel(n.category), n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '&lt;/div&gt;' +
+      '&lt;/div&gt;&lt;span class="notice-row-chev" aria-hidden="true"&gt;›&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="admin-row-actions"&gt;' +
+        '&lt;button type="button" class="icon-btn ' + (n.pinned ? 'on' : '') + '" data-act="pin"&gt;' + esc(t('noticePinnedTag')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="icon-btn" data-act="edit"&gt;' + esc(t('edit')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="icon-btn danger" data-act="del"&gt;' + esc(t('del')) + '&lt;/button&gt;' +
+      '&lt;/div&gt;&lt;/div&gt;';
+  }).join('');
+}
+/* ---------------- v7.5: 공지·매뉴얼 읽기 전용 상세 시트 (직원관리 목록에서 열기) ---------------- */
+function findNoticeAny(rowOrId) {
+  var n = findNotice(rowOrId);
+  if (n) return n;
+  var list = state.notices.list || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(rowOrId) || String(list[i].id) === String(rowOrId)) return list[i]; }
+  return null;
+}
+function openNoticeView(n) {
+  if (!n) return;
+  state.notices.view = { open: true, id: String(n.row || n.id || '') };
+  renderNoticeView();
+  $('noticeViewBackdrop').hidden = false; $('noticeViewSheet').hidden = false;
+  $('noticeViewSheet').scrollTop = 0;
+}
+function closeNoticeView() {
+  var sh = $('noticeViewSheet'); if (!sh) return;
+  sh.hidden = true; $('noticeViewBackdrop').hidden = true;
+  state.notices.view = { open: false, id: '' };
+}
+function renderNoticeView() {
+  var sh = $('noticeViewSheet'); if (!sh) return;
+  var v = state.notices.view;
+  if (!v || !v.open) return;
+  var n = findNoticeAny(v.id);
+  if (!n) { closeNoticeView(); return; }
+  var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+  var chips = '&lt;span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '"&gt;' + esc(typeLbl) + '&lt;/span&gt;';
+  if (n.category) chips += '&lt;span class="chip"&gt;' + esc(noticeCatLabel(n.category)) + '&lt;/span&gt;';
+  if (n.pinned) chips += '&lt;span class="chip ok"&gt;' + esc(t('noticePinnedTag')) + '&lt;/span&gt;';
+  $('noticeViewChips').innerHTML = chips;
+  $('noticeViewTitle').textContent = noticeTitle(n) || t('noticeViewNoTitle');
+  $('noticeViewMeta').textContent = [n.date, rawFree(n.author)].filter(Boolean).join(' · ');
+  $('noticeViewBody').textContent = noticeBody(n) || t('noticeViewEmpty');
+  var lk = $('noticeViewLink');
+  if (n.link &amp;&amp; /^https?:\/\//i.test(n.link)) {
+    lk.href = n.link; lk.textContent = t('noticeOpenLink'); lk.hidden = false;
+  } else {
+    lk.removeAttribute('href'); lk.textContent = ''; lk.hidden = true;
+  }
+}
+function renderAdminHolidays() {
+  var d = state.staff.data; if (!d) return;
+  var list = d.holidays || [];
+  if (!list.length) { $('adminHolidayList').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('noticeEmptyAdmin')) + '&lt;/div&gt;'; return; }
+  $('adminHolidayList').innerHTML = list.map(function (h) {
+    var sub = state.lang === 'th' ? (h.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? rawFree(h.note || '') : [h.nameEn, h.note].filter(Boolean).join(' · '));
+    return '&lt;div class="admin-row" data-row="' + esc(h.row) + '" data-date="' + esc(h.date) + '"&gt;' +
+      '&lt;div class="admin-row-main"&gt;&lt;div class="admin-row-title"&gt;' + esc(h.date + ' · ' + holidayName(h)) + '&lt;/div&gt;' +
+      '&lt;div class="admin-row-sub"&gt;' + esc(sub) + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div class="admin-row-actions"&gt;' +
+        '&lt;button type="button" class="icon-btn" data-act="edit"&gt;' + esc(t('edit')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="icon-btn danger" data-act="del"&gt;' + esc(t('del')) + '&lt;/button&gt;' +
+      '&lt;/div&gt;&lt;/div&gt;';
+  }).join('');
+}
+function renderStaffFormTexts() {
+  if ($('staffSaveText')) $('staffSaveText').textContent = state.staff.form.busy ? t('saving') : t('save');
+  if ($('sickSaveText')) $('sickSaveText').textContent = state.staff.sick.busy ? t('saving') : t('save');
+  if ($('staffSheetTitle') &amp;&amp; state.staff.form.open) $('staffSheetTitle').textContent = state.staff.form.row ? t('staffEditTitle') : t('staffNewTitle');
+  if ($('holidaySaveText')) $('holidaySaveText').textContent = state.staff.holiday.busy ? t('saving') : t('save');
+  if ($('noticeSaveText')) $('noticeSaveText').textContent = state.staff.notice.busy ? t('saving') : t('save');
+  if ($('noticeSheetTitle') &amp;&amp; state.staff.notice.open) $('noticeSheetTitle').textContent = state.staff.notice.row ? t('noticeEditTitle') : t('noticeNewTitle');
+  renderShiftDynamicLabels();
+  renderCompSummary();
+}
+/* 대체휴무 요약 — 발생(저장값) · 사용(입력값) · 잔여 = 발생 − 사용 실시간 */
+function dueHolidayCountNow() {
+  var hs = (state.staff.data &amp;&amp; state.staff.data.holidays) || [];
+  var today = todayBangkok();
+  var n = 0;
+  hs.forEach(function (h) { if (h &amp;&amp; h.date &amp;&amp; String(h.date) &lt;= today) n++; });
+  return n;
+}
+function renderCompSummary() {
+  var el = $('sfCompSummary'); if (!el) return;
+  var f = state.staff.form || {};
+  var earned = Math.max(0, Number(f.compEarned) || 0);
+  var used = Math.max(0, Number($('sfComp').value || 0) || 0);
+  el.textContent = t('staffCompSummaryFmt', { e: earned, u: used, r: earned - used });
+}
+/* 시프트 드롭다운 — 고정 선택지 외 저장된 레거시 문자열도 option으로 유지(데이터 손실 방지) */
+var SHIFT_FIXED_VALUES = ['', '오픈', '미들', '클로즈', '풀타임'];
+function renderShiftDynamicLabels() {
+  var dyn = document.querySelectorAll('#sfShift option[data-dynamic]');
+  for (var i = 0; i &lt; dyn.length; i++) dyn[i].textContent = state.lang !== 'ko' ? shiftLabel(dyn[i].value) : dyn[i].value;
+}
+function ensureShiftOption(val) {
+  var sel = $('sfShift'); if (!sel) return;
+  val = String(val == null ? '' : val);
+  var old = sel.querySelectorAll('option[data-dynamic]');
+  for (var i = 0; i &lt; old.length; i++) old[i].parentNode.removeChild(old[i]);
+  if (val &amp;&amp; SHIFT_FIXED_VALUES.indexOf(val) &lt; 0) {
+    var opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = state.lang !== 'ko' ? shiftLabel(val) : val;
+    opt.setAttribute('data-dynamic', '1');
+    sel.appendChild(opt);
+  }
+  sel.value = val;
+}
+function findStaff(id) {
+  var list = (state.staff.data &amp;&amp; state.staff.data.staff) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(id) || String(list[i].id) === String(id)) return list[i]; }
+  return null;
+}
+function findNotice(rowOrId) {
+  var list = (state.staff.data &amp;&amp; state.staff.data.notices) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(rowOrId) || String(list[i].id) === String(rowOrId)) return list[i]; }
+  return null;
+}
+function findHoliday(row) {
+  var list = (state.staff.data &amp;&amp; state.staff.data.holidays) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(row)) return list[i]; }
+  return null;
+}
+function setToggle(btn, on) { if (!btn) return; btn.classList.toggle('on', !!on); btn.textContent = on ? 'Y' : 'N'; }
+
+function openStaffSheet(s) {
+  var f = state.staff.form;
+  f.open = true; f.row = s ? s.row : 0; f.busy = false;
+  f.perms = (s &amp;&amp; s.permissions) ? { attendance: !!s.permissions.attendance, invoiceUpload: !!s.permissions.invoiceUpload, invoicePay: !!s.permissions.invoicePay, report: !!s.permissions.report } : { attendance: true, invoiceUpload: false, invoicePay: false, report: false };
+  f.sc = s ? !!s.scEligible : true;
+  f.compEarned = s ? (Number(s.compEarned) || 0) : dueHolidayCountNow();
+  $('sfId').value = s ? s.id : '';
+  $('sfLogin').value = s ? (s.loginId || '') : '';
+  $('sfName').value = s ? (s.name || '') : '';
+  $('sfJob').value = s ? (s.job || '') : '';
+  $('sfNat').value = s ? (s.nationality || '') : '';
+  ensureShiftOption(s ? (s.shift || '') : '');
+  $('sfRole').value = s &amp;&amp; String(s.role).toLowerCase() === 'owner' ? 'owner' : 'staff';
+  $('sfBase').value = s &amp;&amp; Number(s.baseSalary) &gt; 0 ? s.baseSalary : '';
+  $('sfComp').value = s ? (s.compUsed || 0) : 0;
+  renderCompSummary();
+  $('sfJoin').value = s ? (s.joinDate || '') : '';
+  $('sfContract').value = s ? (s.contractEnd || '') : '';
+  $('sfVisa').value = s ? (s.visaEnd || '') : '';
+  $('sfMemo').value = s ? (s.memo || '') : '';
+  var pbtns = document.querySelectorAll('#sfPerms .toggle-btn');
+  for (var i = 0; i &lt; pbtns.length; i++) { var k = pbtns[i].getAttribute('data-perm'); setToggle(pbtns[i], f.perms[k]); }
+  setToggle($('sfSc'), f.sc);
+  $('staffError').hidden = true;
+  $('staffSheetTitle').textContent = s ? t('staffEditTitle') : t('staffNewTitle');
+  $('staffSheet').hidden = false; $('staffBackdrop').hidden = false;
+  $('staffSheet').scrollTop = 0;
+}
+function closeStaffSheet() {
+  var sh = $('staffSheet'); if (!sh) return;
+  sh.hidden = true; $('staffBackdrop').hidden = true; state.staff.form.open = false; state.staff.form.busy = false;
+}
+function saveStaffForm() {
+  var f = state.staff.form; if (f.busy || !f.open) return;
+  var name = ($('sfName').value || '').trim();
+  if (!name) { $('staffError').textContent = t('staffErrName'); $('staffError').hidden = false; return; }
+  var idVal = ($('sfId').value || '').trim();
+  var payload = {
+    name: name, job: ($('sfJob').value || '').trim(), nationality: ($('sfNat').value || '').trim(),
+    shift: ($('sfShift').value || '').trim(), baseSalary: Number($('sfBase').value || 0) || 0,
+    joinDate: $('sfJoin').value || '', contractEnd: $('sfContract').value || '', visaEnd: $('sfVisa').value || '',
+    memo: ($('sfMemo').value || '').trim(), loginId: ($('sfLogin').value || '').trim() || (idVal || '').toLowerCase(),
+    role: $('sfRole').value === 'owner' ? 'owner' : 'staff',
+    permissions: { attendance: !!f.perms.attendance, invoiceUpload: !!f.perms.invoiceUpload, invoicePay: !!f.perms.invoicePay, report: !!f.perms.report },
+    scEligible: !!f.sc, compUsed: Number($('sfComp').value || 0) || 0
+  };
+  if (idVal) payload.id = idVal;
+  if (f.row) payload.row = f.row;
+  f.busy = true; $('staffSave').disabled = true; renderStaffFormTexts(); $('staffError').hidden = true;
+  Bridge.saveStaffMember(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('staffSave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      if (res.data &amp;&amp; res.data.ok) { state.staff.data = res.data; if (res.data.notices) { state.notices.list = res.data.notices; state.notices.loaded = true; } }
+      var created = !!res.created;
+      closeStaffSheet();
+      showToast(created ? t('staffAdded') : t('staffSaved'));
+      renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeStaffSheet(); handleSessionExpired(); }
+    else {
+      var msg = (res &amp;&amp; res.message) ? res.message : t('staffSaveFail');
+      if (res &amp;&amp; res.error === 'DUPLICATE_ID') msg = t('staffErrDupId');
+      else if (res &amp;&amp; res.error === 'INVALID_ID') msg = t('staffErrId');
+      else if (res &amp;&amp; res.error === 'FORBIDDEN') msg = t('staffNoPerm');
+      else if (res &amp;&amp; res.error === 'INVALID_INPUT') msg = t('staffErrName');
+      $('staffError').textContent = msg; $('staffError').hidden = false;
+    }
+  }, function () {
+    f.busy = false; $('staffSave').disabled = false; renderStaffFormTexts();
+    $('staffError').textContent = t('staffSaveFail'); $('staffError').hidden = false;
+  });
+}
+function resetPinFor(id) {
+  var s = findStaff(id); if (!s) return;
+  Bridge.resetStaffPin(state.auth.token, id).then(function (res) {
+    if (res &amp;&amp; res.ok) { showToast(t('staffPinResetDone', { name: personName(s.name, id) })); loadStaffAdmin(true); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('staffPinResetFail'));
+  }, function () { showToast(t('staffPinResetFail')); });
+}
+
+/* ---------------- v7: 지정 공휴일 관리 (owner) ---------------- */
+function openHolidaySheet(h) {
+  var f = state.staff.holiday;
+  f.open = true; f.row = h ? h.row : 0; f.busy = false;
+  $('hfDate').value = h ? h.date : '';
+  $('hfNameKo').value = h ? (h.nameKo || '') : '';
+  $('hfNameTh').value = h ? (h.nameTh || '') : '';
+  $('hfNameEn').value = h ? (h.nameEn || '') : '';
+  $('hfNote').value = h ? (h.note || '') : '';
+  $('holidayError').hidden = true;
+  $('holidaySheet').hidden = false; $('holidayBackdrop').hidden = false;
+}
+function closeHolidaySheet() {
+  var sh = $('holidaySheet'); if (!sh) return;
+  sh.hidden = true; $('holidayBackdrop').hidden = true; state.staff.holiday.open = false; state.staff.holiday.busy = false;
+}
+function saveHolidayForm() {
+  var f = state.staff.holiday; if (f.busy || !f.open) return;
+  var date = ($('hfDate').value || '').trim();
+  var nk = ($('hfNameKo').value || '').trim(), nt = ($('hfNameTh').value || '').trim(), ne = ($('hfNameEn').value || '').trim();
+  if (!date) { $('holidayError').textContent = t('holidayErrDate'); $('holidayError').hidden = false; return; }
+  if (!nk &amp;&amp; !nt) { $('holidayError').textContent = t('holidayErrName'); $('holidayError').hidden = false; return; }
+  var payload = { date: date, nameKo: nk, nameTh: nt, nameEn: ne, note: ($('hfNote').value || '').trim() };
+  if (f.row) payload.row = f.row;
+  f.busy = true; $('holidaySave').disabled = true; renderStaffFormTexts(); $('holidayError').hidden = true;
+  Bridge.saveHoliday(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('holidaySave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      if (state.staff.data) state.staff.data.holidays = res.holidays || [];
+      closeHolidaySheet(); showToast(t('holidaySaved')); renderStaffTab();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { $('holidayError').textContent = t('staffNoPerm'); $('holidayError').hidden = false; }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeHolidaySheet(); handleSessionExpired(); }
+    else { $('holidayError').textContent = (res &amp;&amp; res.message) ? res.message : t('holidaySaveFail'); $('holidayError').hidden = false; }
+  }, function () {
+    f.busy = false; $('holidaySave').disabled = false; renderStaffFormTexts();
+    $('holidayError').textContent = t('holidaySaveFail'); $('holidayError').hidden = false;
+  });
+}
+function deleteHolidayRow(row) {
+  Bridge.deleteHoliday(state.auth.token, row).then(function (res) {
+    if (res &amp;&amp; res.ok) { if (state.staff.data) state.staff.data.holidays = res.holidays || []; showToast(t('holidayDeleted')); renderStaffTab(); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('holidaySaveFail'));
+  }, function () { showToast(t('holidaySaveFail')); });
+}
+
+/* ---------------- v7: 공지·매뉴얼 관리 (owner) ---------------- */
+function openNoticeSheet(n) {
+  var f = state.staff.notice;
+  f.open = true; f.row = n ? n.row : 0; f.id = n ? (n.id || '') : ''; f.busy = false;
+  $('nfType').value = n &amp;&amp; n.type === 'MANUAL' ? 'MANUAL' : 'NOTICE';
+  $('nfCategory').value = n ? (n.category || '') : '';
+  setToggle($('nfPinned'), n ? !!n.pinned : false);
+  $('nfTitleKo').value = n ? (n.titleKo || '') : '';
+  $('nfTitleTh').value = n ? (n.titleTh || '') : '';
+  $('nfBodyKo').value = n ? (n.bodyKo || '') : '';
+  $('nfBodyTh').value = n ? (n.bodyTh || '') : '';
+  $('nfLink').value = n ? (n.link || '') : '';
+  $('noticeError').hidden = true;
+  $('noticeSheetTitle').textContent = n ? t('noticeEditTitle') : t('noticeNewTitle');
+  $('noticeSheet').hidden = false; $('noticeBackdrop').hidden = false;
+  $('noticeSheet').scrollTop = 0;
+}
+function closeNoticeSheet() {
+  var sh = $('noticeSheet'); if (!sh) return;
+  sh.hidden = true; $('noticeBackdrop').hidden = true; state.staff.notice.open = false; state.staff.notice.busy = false;
+}
+function saveNoticeForm() {
+  var f = state.staff.notice; if (f.busy || !f.open) return;
+  var tk = ($('nfTitleKo').value || '').trim(), tt = ($('nfTitleTh').value || '').trim();
+  if (!tk &amp;&amp; !tt) { $('noticeError').textContent = t('noticeErrTitle'); $('noticeError').hidden = false; return; }
+  var editing = f.row ? findNotice(f.row) : null;
+  var payload = {
+    type: $('nfType').value === 'MANUAL' ? 'MANUAL' : 'NOTICE', category: ($('nfCategory').value || '').trim(),
+    pinned: $('nfPinned').classList.contains('on'),
+    titleKo: tk, titleTh: tt, bodyKo: $('nfBodyKo').value || '', bodyTh: $('nfBodyTh').value || '',
+    link: ($('nfLink').value || '').trim()
+  };
+  if (f.row) { payload.row = f.row; payload.id = f.id; }
+  if (editing &amp;&amp; editing.date) payload.date = editing.date;
+  f.busy = true; $('noticeSave').disabled = true; renderStaffFormTexts(); $('noticeError').hidden = true;
+  Bridge.saveNotice(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('noticeSave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      closeNoticeSheet(); showToast(t('noticeSaved'));
+      renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { $('noticeError').textContent = t('staffNoPerm'); $('noticeError').hidden = false; }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeNoticeSheet(); handleSessionExpired(); }
+    else { $('noticeError').textContent = (res &amp;&amp; res.message) ? res.message : t('noticeSaveFail'); $('noticeError').hidden = false; }
+  }, function () {
+    f.busy = false; $('noticeSave').disabled = false; renderStaffFormTexts();
+    $('noticeError').textContent = t('noticeSaveFail'); $('noticeError').hidden = false;
+  });
+}
+function toggleNoticePin(rowOrId) {
+  var n = findNotice(rowOrId); if (!n) return;
+  var payload = { row: n.row, id: n.id, type: n.type, category: n.category, pinned: !n.pinned, titleKo: n.titleKo, titleTh: n.titleTh, bodyKo: n.bodyKo, bodyTh: n.bodyTh, link: n.link, date: n.date, author: n.author };
+  Bridge.saveNotice(state.auth.token, payload).then(function (res) {
+    if (res &amp;&amp; res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      showToast(t('noticeSaved')); renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('noticeSaveFail'));
+  }, function () { showToast(t('noticeSaveFail')); });
+}
+function deleteNoticeRow(rowOrId) {
+  Bridge.deleteNotice(state.auth.token, rowOrId).then(function (res) {
+    if (res &amp;&amp; res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      showToast(t('noticeDeleted')); renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('noticeSaveFail'));
+  }, function () { showToast(t('noticeSaveFail')); });
+}
+
+/* ---------------- v7: 급여명세서 (A4/모바일 인쇄) ---------------- */
+function closePayslip() {
+  state.payslip.open = false; state.payslip.data = null; state.payslip.error = '';
+  var ov = $('payslipOverlay'); if (ov) ov.hidden = true;
+}
+function openPayslip(staffId, month) {
+  if (!staffId) return;
+  state.payslip = { open: true, loading: true, data: null, staffId: staffId, month: month || '', error: '' };
+  $('payslipOverlay').hidden = false;
+  $('payslipOverlay').scrollTop = 0;
+  $('psDoc').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('payLoading')) + '&lt;/div&gt;';
+  Bridge.getPayslip(state.auth.token, staffId, month).then(function (res) {
+    state.payslip.loading = false;
+    if (res &amp;&amp; res.ok) { state.payslip.data = res; state.payslip.month = res.month; renderPayslip(); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') { closePayslip(); showToast(t('staffNoPerm')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closePayslip(); handleSessionExpired(); }
+    else { state.payslip.error = (res &amp;&amp; (res.message || res.error)) ? (res.message || res.error) : t('payFail'); renderPayslip(); }
+  }, function (err) { state.payslip.loading = false; state.payslip.error = String(err &amp;&amp; err.message || err) || t('payFail'); renderPayslip(); });
+}
+function psKv(k, v) { return '&lt;div class="ps-kv"&gt;&lt;span class="k"&gt;' + esc(k) + '&lt;/span&gt;&lt;b&gt;' + esc(v) + '&lt;/b&gt;&lt;/div&gt;'; }
+function psMoney(v) { return thb(v); }
+function renderPayslip() {
+  var ov = $('payslipOverlay'); var doc = $('psDoc');
+  if (!ov || !doc) return;
+  if (!state.payslip.open) { ov.hidden = true; return; }
+  if (state.payslip.loading) { doc.innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('payLoading')) + '&lt;/div&gt;'; return; }
+  if (state.payslip.error || !state.payslip.data) {
+    doc.innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('payFail')) + (state.payslip.error ? ' · ' + esc(state.payslip.error) : '') + '&lt;/div&gt;';
+    return;
+  }
+  var d = state.payslip.data;
+  var st = d.staff || {};
+  var dn = personName(st.name, st.id);
+  var monthTxt = d.month;
+  var comp = d.compLeave || { earned: 0, used: 0, remaining: 0, dates: [] };
+  var baseTxt = d.baseEntered ? psMoney(d.baseSalary) : ('— (' + t('payUnentered') + ')');
+  var html = '';
+  html += '&lt;div class="ps-head"&gt;&lt;div&gt;&lt;div class="ps-company"&gt;Elder Burger Thonglor&lt;/div&gt;&lt;div class="ps-doc-title"&gt;' + esc(t('payDocTitle')) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ps-meta"&gt;' + esc(t('payMonth') + ' ' + monthTxt) + '&lt;br&gt;' + esc(t('payGenAt', { ts: d.generatedAt || '' })) + '&lt;/div&gt;&lt;/div&gt;';
+  html += '&lt;div class="ps-grid"&gt;' +
+    psKv(t('payEmployee'), dn) + psKv(t('payJob'), jobLabel(st.job)) +
+    psKv(t('payStaffId'), st.id || '') + psKv(t('payDays'), t('payDayUnit', { n: d.daysAttended })) +
+    '&lt;/div&gt;';
+  html += '&lt;div class="ps-sec-title"&gt;' + esc(t('payEarnings')) + '&lt;/div&gt;';
+  html += psKv(t('payBase'), baseTxt);
+  html += psKv(t('paySc'), psMoney(d.scTotal));
+  html += psKv(t('payTips'), psMoney(d.tips));
+  html += psKv(t('payDeduct'), '-฿' + fmt2(d.deduction));
+  html += psKv(t('paySso'), '-฿' + fmt2(d.sso));
+  if (!d.scEligible) html += '&lt;div class="ps-note"&gt;' + esc(t('payScExcluded')) + '&lt;/div&gt;';
+  html += '&lt;div class="ps-total"&gt;&lt;div&gt;&lt;div class="k"&gt;' + esc(t('payNet')) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div style="text-align:right"&gt;&lt;div class="v"&gt;' + esc(psMoney(d.net)) + '&lt;/div&gt;' +
+    '&lt;div class="krw"&gt;' + esc(krw(d.krw)) + ' · ' + esc(t('payKrwFmt', { fx: d.fx })) + '&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;';
+  html += '&lt;div class="ps-sec-title"&gt;' + esc(t('payComp')) + '&lt;/div&gt;';
+  html += '&lt;div class="ps-grid"&gt;' +
+    psKv(t('payCompEarned'), t('payCompUnit', { n: comp.earned })) +
+    psKv(t('payCompUsed'), t('payCompUnit', { n: comp.used })) +
+    psKv(t('payCompRemain'), t('payCompUnit', { n: comp.remaining })) +
+    '&lt;/div&gt;';
+  if (comp.dates &amp;&amp; comp.dates.length) {
+    var dts = comp.dates.map(function (x) {
+      var nm = state.lang === 'th' ? (x.nameTh || x.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? (x.nameEn || x.nameTh || '') : (x.nameKo || x.nameTh || x.nameEn || ''));
+      return x.date + ' ' + nm;
+    }).join(' / ');
+    html += '&lt;div class="ps-dates"&gt;' + esc(t('payCompDates') + ': ' + dts) + '&lt;/div&gt;';
+  }
+  html += '&lt;div class="ps-sec-title"&gt;' + esc(t('payScDetail')) + '&lt;/div&gt;';
+  var det = d.details || [];
+  if (det.length) {
+    html += '&lt;table class="ps-tbl"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;' + esc(t('payColDate')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColSales')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColPool')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColStaff')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColShare')) + '&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;';
+    det.forEach(function (x) {
+      html += '&lt;tr&gt;&lt;td&gt;' + esc(x.date) + '&lt;/td&gt;&lt;td&gt;' + esc(fmt2(x.baseSales)) + '&lt;/td&gt;&lt;td&gt;' + esc(fmt2(x.pool)) + '&lt;/td&gt;&lt;td&gt;' + esc(String(x.staffCount)) + '&lt;/td&gt;&lt;td&gt;' + esc(fmt2(x.share)) + '&lt;/td&gt;&lt;/tr&gt;';
+    });
+    html += '&lt;tr class="total"&gt;&lt;td&gt;' + esc(t('payTotal')) + '&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;' + esc(fmt2(d.scTotal)) + '&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;';
+  } else {
+    html += '&lt;div class="ps-note"&gt;' + esc(t('payUnentered')) + '&lt;/div&gt;';
+  }
+  html += '&lt;div class="ps-note"&gt;' + esc(t('payNote')) + '&lt;/div&gt;';
+  doc.innerHTML = html;
+}
+
+/* ---------------- v7.8: 발주 관리 (발주 탭) — v7.9 품목명 3중 분리 · 보관 구역 6종 · 검색 · 재확인/단가 수정 ---------------- */
+var ORD_ZONES = ['건식창고', '냉장고', '냉동고', '홀비품', '음료', '창고'];
+var TH_ORDER_ZONE_MAP = { '건식창고': 'คลังของแห้ง', '냉장고': 'ตู้เย็น', '냉동고': 'ตู้แช่แข็ง', '홀비품': 'อุปกรณ์หน้าร้าน', '음료': 'เครื่องดื่ม', '창고': 'คลังสินค้า' };
+var ORD_UNIT_KO_MAP = {
+  'KG': 'kg', 'kg': 'kg', 'Pack': '팩', 'PACK': '팩', 'pack': '팩', 'แพ็ค': '팩', 'แพ็ก': '팩',
+  'PC': '개', 'Pcs': '개', 'pcs': '개', 'EACH': '개', 'ชิ้น': '개',
+  'ลัง': '박스', 'CS': '박스', 'กล่อง': '박스', 'ถุง': '봉', 'กระปุก': '병', 'ขวด': '병',
+  'ก้อน': '덩어리', 'รีม': '연', 'แกลลอน': '갤런', 'BOTTLE': '병', 'รัง': '판'
+};
+var TH_UNIT_MAP = { 'KG': 'กก.', 'Pack': 'แพ็ค', 'PACK': 'แพ็ค', 'PC': 'ชิ้น', 'Pcs': 'ชิ้น', 'EACH': 'ชิ้น', 'BOTTLE': 'ขวด', 'CS': 'ลัง' };
+var ORD_VENDOR_ORDER_FOR_RANK = ['Kingdom', 'Freshket', 'SiamFood', 'Makro', 'ThaiNamthip', 'Jidubang', 'Delish Foods', 'Villa Market', 'Shopee', 'BakeSome', 'OfficeMate', 'Global Food', 'Amornrat Praram 9', 'VJ Group', 'TikTok Shop'];
+var ORD_CHECK_SVG = '&lt;svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 12.5l4.2 4.2L19 7"/&gt;&lt;/svg&gt;';
+function ordVendorRank(v) { var i = ORD_VENDOR_ORDER_FOR_RANK.indexOf(String(v || '')); return i &lt; 0 ? 99 : i; }
+function ordZoneLabel(z) {
+  var k = String(z == null ? '' : z);
+  if (state.lang === 'th') return TH_ORDER_ZONE_MAP[k] || thClean(k);
+  if (state.lang === 'en') return EN_ORDER_ZONE_MAP[k] || enFree(k) || k;
+  if (state.lang === 'my') return MY_ORDER_ZONE_MAP[k] || myFree(k) || k;
+  return k || '창고';
+}
+function ordZoneOf(it) {
+  var z = it &amp;&amp; it.storageZone ? String(it.storageZone) : '';
+  if (ORD_ZONES.indexOf(z) &gt;= 0) return z;
+  var c = it ? String(it.category || '') : '';
+  if (c === '음료') return '음료';
+  if (c === '위생·청소') return '창고';
+  if (c === '홀 비품·포장') return '홀비품';
+  if (c === '야채류' || c === '육류') return '냉장고';
+  return '건식창고';
+}
+/** 단위 표시: 한국어 모드 = 한국어 단위(팩/개/박스…) · 태국어 모드 = 태국어 단위 (원문 단위는 발주 문구에 그대로 사용) */
+function ordUnitLabel(u) {
+  var s = String(u == null ? '' : u).trim();
+  if (!s) return '';
+  if (state.lang === 'th') return TH_UNIT_MAP[s] || thClean(s);
+  if (state.lang === 'en') return EN_UNIT_MAP[s] || enFree(s) || s;
+  if (state.lang === 'my') return MY_UNIT_MAP[s] || myFree(s) || s;
+  if (ORD_UNIT_KO_MAP[s] !== undefined) return ORD_UNIT_KO_MAP[s];
+  return s;
+}
+/** 태국어 모드에서 업체 주문명(원문) 중 한글 부분을 제거 (한글 0건 보장) */
+function ordOrderNameThClean(s) {
+  var out = String(s == null ? '' : s);
+  out = out.replace(/\s*\[[^\]]*[\uAC00-\uD7A3][^\]]*\]/g, ' ').replace(/\s*\([^)]*[\uAC00-\uD7A3][^)]*\)/g, ' ');
+  out = out.replace(/[\uAC00-\uD7A3]+/g, ' ');
+  out = out.replace(/\s*\/\s*(?=\/|$)/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return out || '—';
+}
+/** 품목 표시명 — 한국어 모드: 깔끔한 한국어 품목명만 / 태국어 모드: 태국어 품목명 (한글 0건) */
+function ordItemTitle(it) {
+  if (!it) return '';
+  if (state.lang === 'th') return thClean(it.nameTh || it.name || '');
+  if (state.lang === 'en') return enFree(it.nameEn || it.name || it.nameTh || '') || '—';
+  if (state.lang === 'my') return myFree(it.nameEn || it.name || it.nameTh || '') || '—';
+  return String(it.nameKo || it.name || '');
+}
+function ordItemTitleById(id, fallback) {
+  var it = ordItemById(id);
+  if (it) return ordItemTitle(it);
+  return rawFree(fallback || '');
+}
+/** 해당 업체 인보이스 원문 주문명 (없으면 기본 거래처 주문명 → 표준 품목명 순으로 대체) */
+function ordOrderName(it, vendor) {
+  if (!it) return '';
+  var on = it.orderNames || {};
+  var v = String(vendor || '').trim();
+  if (v) {
+    if (on[v]) return String(on[v]);
+    var keys = Object.keys(on);
+    for (var i = 0; i &lt; keys.length; i++) { if (String(keys[i]).toLowerCase() === v.toLowerCase()) return String(on[keys[i]]); }
+  }
+  if (it.primaryVendor &amp;&amp; on[it.primaryVendor]) return String(on[it.primaryVendor]);
+  var ks = Object.keys(on);
+  if (ks.length) return String(on[ks[0]]);
+  return String(it.name || '');
+}
+function ordOrderNameDisplay(it, vendor) {
+  var s = ordOrderName(it, vendor);
+  if (state.lang !== 'ko') return ordOrderNameThClean(s);
+  return s;
+}
+function loadOrdering(force) {
+  if (!state.auth.token || !state.auth.staff) return;
+  if (state.order.loading) return;
+  if (state.order.loaded &amp;&amp; !force) { renderOrdering(); return; }
+  state.order.loading = true;
+  renderOrdering();
+  Bridge.getOrderingData(state.auth.token).then(function (res) {
+    state.order.loading = false;
+    if (res &amp;&amp; res.ok) applyOrderingData(res);
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else { showToast(t('ordLoadFail')); renderOrdering(); }
+  }, function () { state.order.loading = false; showToast(t('ordLoadFail')); renderOrdering(); });
+}
+function applyOrderingData(res) {
+  if (!res || !res.ok) return;
+  state.order.data = res;
+  state.order.loaded = true;
+  var ids = {};
+  (res.items || []).forEach(function (it) { ids[it.id] = true; });
+  Object.keys(state.order.sel || {}).forEach(function (id) { if (!ids[id]) delete state.order.sel[id]; });
+  var pendRows = {};
+  (res.pending || []).forEach(function (p) { pendRows[String(p.row)] = true; });
+  Object.keys(state.order.pendingEdit || {}).forEach(function (r) { if (!pendRows[r]) delete state.order.pendingEdit[r]; });
+  renderOrdering();
+}
+function ordItemById(id) {
+  var list = (state.order.data &amp;&amp; state.order.data.items) || [];
+  for (var i = 0; i &lt; list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function ordTrimNum(n) {
+  var x = Number(n);
+  if (!isFinite(x)) return String(n == null ? '' : n);
+  return String(Math.round(x * 100) / 100);
+}
+function ordPriceAgeText(v) {
+  if (!v || v.ageDays === null || v.ageDays === undefined) return '';
+  var age = Number(v.ageDays);
+  if (age &lt;= 0) return t('ordPriceToday');
+  if (age &gt;= 14) return t('ordPriceStaleFmt', { d: age });
+  return t('ordPriceDaysFmt', { d: age });
+}
+function ordSearchMatch(it, q) {
+  if (!q) return true;
+  var parts = [it.nameKo, it.nameTh, it.name, it.category, it.note];
+  var on = it.orderNames || {};
+  Object.keys(on).forEach(function (k) { parts.push(k); parts.push(on[k]); });
+  (it.vendors || []).forEach(function (v) { parts.push(v.vendor); parts.push(v.unit); });
+  parts.push(ordZoneLabel(ordZoneOf(it)));
+  return parts.join(' ').toLowerCase().indexOf(q) &gt;= 0;
+}
+/** 검색 중이면 전체(활성) 품목에서, 아니면 오늘 체크할 품목/전체 품목 뷰에서 (구역 필터 전) */
+function ordBaseItems() {
+  var d = state.order.data || {};
+  var items = (d.items || []).filter(function (x) { return x.active; });
+  var q = String(state.order.search || '').trim().toLowerCase();
+  if (q) return items.filter(function (x) { return ordSearchMatch(x, q); });
+  if (state.order.showAll) return items;
+  return items.filter(function (x) { return x.due; });
+}
+function ordFilteredItems() {
+  var items = ordBaseItems();
+  var z = state.order.zone || '';
+  if (z) items = items.filter(function (x) { return ordZoneOf(x) === z; });
+  return items;
+}
+/** 체크 완료(체크 + 발주 수량 입력) 품목인지 */
+function ordIsDoneItem(id) {
+  if (!state.order.sel || !state.order.sel[id]) return false;
+  return (Number((state.order.qty || {})[id]) || 0) &gt; 0;
+}
+/** 14일+ 경과(재확인) 거래처 단가 목록 */
+function ordStalePairs() {
+  var d = state.order.data || {};
+  var out = [];
+  (d.items || []).forEach(function (it) {
+    if (!it.active) return;
+    (it.vendors || []).forEach(function (v) {
+      if (v.stale) out.push({ item: it, vendor: v.vendor, price: v.price, unit: v.unit || it.unit || '', lastConfirmed: v.lastConfirmed || '', ageDays: v.ageDays, orderName: ordOrderName(it, v.vendor) });
+    });
+  });
+  out.sort(function (a, b) { return (ordVendorRank(a.vendor) - ordVendorRank(b.vendor)) || String(a.item.id).localeCompare(String(b.item.id)); });
+  return out;
+}
+function ordItemHtml(it) {
+  var sel = !!state.order.sel[it.id];
+  var tags = '';
+  if (it.cycleDays &lt;= 1) tags += '&lt;span class="ord-badge daily"&gt;' + esc(t('ordDailyBadge')) + '&lt;/span&gt;';
+  else tags += '&lt;span class="ord-badge"&gt;' + esc(t('ordCycleFmt', { n: it.cycleDays })) + '&lt;/span&gt;';
+  if (it.due &amp;&amp; it.cycleDays &gt; 1) tags += '&lt;span class="ord-badge due"&gt;' + esc(t(it.dueReason === 'never' ? 'ordNeverBadge' : 'ordDueBadge')) + '&lt;/span&gt;';
+  if (it.manual) tags += '&lt;span class="ord-badge manual"&gt;' + esc(t('ordManualBadge')) + '&lt;/span&gt;';
+  if (!it.active) tags += '&lt;span class="ord-badge off"&gt;' + esc(t('ordInactiveBadge')) + '&lt;/span&gt;';
+  var meta = tags + '&lt;span&gt;' + esc(orderCatLabel(it.category)) + '&lt;/span&gt;';
+  meta += '&lt;span&gt;' + esc(it.lastCheckDate ? t('ordLastCheckFmt', { d: it.lastCheckDate }) : t('ordNoDate')) + '&lt;/span&gt;';
+  if (it.lastOrderDate) meta += '&lt;span&gt;' + esc(t('ordLastOrderFmt', { d: it.lastOrderDate })) + '&lt;/span&gt;';
+  var vchips = (it.vendors || []).map(function (v) {
+    var cls = 'ord-vchip' + (v.vendor === it.primaryVendor ? ' primary' : '') + (v.stale ? ' stale' : '');
+    var label = vendorLabel(v.vendor) + ' ฿' + fmt2(v.price) + (v.unit ? ' / ' + ordUnitLabel(v.unit) : '');
+    var ageTxt = ordPriceAgeText(v);
+    if (ageTxt) label += ' · ' + ageTxt;
+    var staleBtn = v.stale ? (' &lt;button type="button" class="ord-badge stale ord-stale-btn" data-act="recheck" data-item="' + esc(it.id) + '" data-vendor="' + esc(v.vendor) + '"&gt;' + esc(t('ordStaleBadge')) + '&lt;/button&gt;') : '';
+    return '&lt;span class="' + cls + '"&gt;' + esc(label) + staleBtn + '&lt;/span&gt;';
+  }).join('');
+  var stockVal = (state.order.stock &amp;&amp; state.order.stock[it.id] !== undefined) ? state.order.stock[it.id] : '';
+  var qtyVal = (state.order.qty &amp;&amp; state.order.qty[it.id] !== undefined) ? state.order.qty[it.id] : '';
+  var inputs = sel ? ('&lt;div class="ord-inputs"&gt;' +
+      '&lt;div class="ord-input-wrap"&gt;&lt;div class="ord-input-lbl"&gt;' + esc(t('ordStock')) + '&lt;/div&gt;&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-stock-input" data-item="' + esc(it.id) + '" value="' + esc(stockVal) + '"&gt;&lt;/div&gt;' +
+      '&lt;div class="ord-input-wrap"&gt;&lt;div class="ord-input-lbl"&gt;' + esc(t('ordQty')) + ' (' + esc(ordUnitLabel(it.unit || '')) + ')&lt;/div&gt;&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-qty-input" data-item="' + esc(it.id) + '" value="' + esc(qtyVal) + '"&gt;&lt;/div&gt;' +
+    '&lt;/div&gt;') : '';
+  var sub = '';
+  if (state.lang !== 'ko') {
+    var onTxt = ordOrderNameDisplay(it, it.primaryVendor);
+    if (onTxt &amp;&amp; onTxt !== '—') sub = '&lt;div class="ord-item-sub"&gt;' + esc(t('ordOrderNameFmt', { name: onTxt })) + '&lt;/div&gt;';
+  }
+  return '&lt;div class="ord-item' + (sel ? ' checked' : '') + (it.active ? '' : ' off') + '" data-item="' + esc(it.id) + '"&gt;' +
+    '&lt;div class="ord-item-top"&gt;&lt;button type="button" class="ord-check" data-act="toggle" data-item="' + esc(it.id) + '" aria-pressed="' + (sel ? 'true' : 'false') + '"&gt;' + (sel ? ORD_CHECK_SVG : '') + '&lt;/button&gt;' +
+    '&lt;div class="ord-item-body"&gt;&lt;div class="ord-item-name"&gt;' + esc(ordItemTitle(it)) + '&lt;/div&gt;' + sub +
+    '&lt;div class="ord-item-meta"&gt;' + meta + '&lt;/div&gt;' +
+    (vchips ? '&lt;div class="ord-vendors"&gt;' + vchips + '&lt;/div&gt;' : '') + inputs + '&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;';
+}
+function updateOrdSubmitUi() {
+  var btn = $('ordSubmitBtn'); if (!btn) return;
+  var selIds = Object.keys(state.order.sel || {});
+  var ready = 0;
+  selIds.forEach(function (id) { if ((Number((state.order.qty || {})[id]) || 0) &gt; 0) ready++; });
+  var txt = $('ordSubmitText');
+  if (txt) txt.textContent = state.order.submitting ? t('ordSubmitting') : (selIds.length ? t('ordSubmit', { n: ready }) : t('ordNoSelect'));
+  btn.disabled = !!state.order.submitting || selIds.length === 0;
+}
+function ordPendingHtml(p) {
+  var ed = (state.order.pendingEdit &amp;&amp; state.order.pendingEdit[p.row]) || {};
+  var qty = ed.qty !== undefined ? ed.qty : p.qty;
+  var vendor = ed.vendor !== undefined ? ed.vendor : p.vendor;
+  var it = ordItemById(p.itemId);
+  var vendors = (it &amp;&amp; it.vendors &amp;&amp; it.vendors.length) ? it.vendors : (vendor ? [{ vendor: vendor, price: p.price, unit: p.unit }] : []);
+  var vbtns = vendors.map(function (v) {
+    return '&lt;button type="button" class="ord-vsw-btn' + (v.vendor === vendor ? ' active' : '') + '" data-act="vendor" data-row="' + esc(p.row) + '" data-vendor="' + esc(v.vendor) + '"&gt;' + esc(vendorLabel(v.vendor)) + ' ฿' + esc(fmt2(v.price)) + '&lt;/button&gt;';
+  }).join('');
+  var nm = it ? ordItemTitle(it) : rawFree(p.itemName);
+  return '&lt;div class="ord-pend" data-row="' + esc(p.row) + '"&gt;' +
+    '&lt;div class="ord-pend-top"&gt;&lt;div style="min-width:0"&gt;&lt;div class="ord-pend-name"&gt;' + esc(nm) + '&lt;/div&gt;' +
+      '&lt;div class="ord-pend-sub"&gt;' + esc(t('ordReqByFmt', { name: personName(p.requesterName, p.requesterId), time: String(p.requestedAt || '').slice(5, 16) })) + ' · ' + esc(orderCatLabel(p.category)) + (p.stock !== null &amp;&amp; p.stock !== undefined ? ' · ' + esc(t('ordStockFmt', { s: ordTrimNum(p.stock) })) : '') + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div style="text-align:right"&gt;&lt;div class="ord-input-lbl"&gt;' + esc(t('ordQty')) + ' (' + esc(ordUnitLabel(p.unit || '')) + ')&lt;/div&gt;' +
+      '&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-pend-qty" data-row="' + esc(p.row) + '" data-field="qty" value="' + esc(qty) + '"&gt;&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ord-pend-sub" style="margin-top:6px"&gt;' + esc(t('ordSwitchVendor')) + '&lt;/div&gt;' +
+    '&lt;div class="ord-vsw"&gt;' + vbtns + '&lt;/div&gt;' +
+    '&lt;div class="ord-pend-actions"&gt;&lt;button type="button" class="ord-mini-btn ghost" data-act="cancel" data-row="' + esc(p.row) + '"&gt;' + esc(t('ordCancel')) + '&lt;/button&gt;' +
+      '&lt;button type="button" class="ord-mini-btn" data-act="approve" data-row="' + esc(p.row) + '"' + (state.order.approving ? ' disabled' : '') + '&gt;' + esc(state.order.approving ? t('ordApproving') : t('ordApprove')) + '&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;';
+}
+function ordThaiDate(ymd) {
+  var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(ymd || '');
+}
+function ordVendorOrderNameRow(r) {
+  var it = ordItemById(r.itemId);
+  var nm = it ? ordOrderName(it, r.vendor) : '';
+  return String(nm || r.itemName || '').trim();
+}
+/** 승인된 발주 이력 → 업체별 태국어 발주 문구 자동 분리 (품목명은 해당 업체 인보이스 원문 주문명만 출력) */
+function ordBuildVendorMessages(rows) {
+  var byVendor = {}, order = [];
+  (rows || []).forEach(function (r) {
+    var v = String(r.vendor || '').trim() || '—';
+    if (!byVendor[v]) { byVendor[v] = { vendor: v, rows: [], date: r.date || '' }; order.push(v); }
+    byVendor[v].rows.push(r);
+    if (String(r.date || '') &gt; byVendor[v].date) byVendor[v].date = r.date || '';
+  });
+  return order.map(function (v) {
+    var g = byVendor[v];
+    var lines = [];
+    lines.push('สวัสดีครับ ขอสั่งสินค้าสำหรับ Elder Burger Thonglor ประจำวันที่ ' + ordThaiDate(g.date));
+    lines.push('');
+    g.rows.forEach(function (r, i) {
+      lines.push((i + 1) + '. ' + ordVendorOrderNameRow(r) + ' — ' + ordTrimNum(r.qty) + ' ' + String(r.unit || '').trim());
+    });
+    lines.push('');
+    lines.push('รวม ' + g.rows.length + ' รายการ · ขอบคุณครับ');
+    return { vendor: v, date: g.date, text: lines.join('\n') };
+  });
+}
+function ordApprovedRowsForMsg() {
+  var d = state.order.data || {};
+  var hist = d.history || [];
+  var today = d.today || todayBangkok();
+  var approved = hist.filter(function (x) { return x.status === '승인'; });
+  var todayAppr = approved.filter(function (x) { return x.date === today; });
+  return { rows: todayAppr.length ? todayAppr : approved.slice(0, 30), today: todayAppr.length &gt; 0 };
+}
+function ordMsgHtml(rows) {
+  if (!rows || !rows.length) return '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordMsgEmpty')) + '&lt;/div&gt;&lt;/div&gt;';
+  return ordBuildVendorMessages(rows).map(function (m, idx) {
+    return '&lt;div class="ord-msg-group" data-vendor="' + esc(m.vendor) + '"&gt;&lt;div class="ord-msg-head"&gt;&lt;span class="ord-msg-vendor"&gt;' + esc(vendorLabel(m.vendor)) + '&lt;/span&gt;' +
+      '&lt;button type="button" class="ord-msg-copy" data-act="copy" data-idx="' + idx + '"&gt;' + esc(t('ordMsgCopy')) + '&lt;/button&gt;&lt;/div&gt;' +
+      '&lt;pre class="ord-msg-pre" data-raw-memo="1" data-vendor="' + esc(m.vendor) + '"&gt;' + esc(m.text) + '&lt;/pre&gt;&lt;/div&gt;';
+  }).join('');
+}
+function ordHistoryHtml(hist) {
+  var html = '', lastDate = '';
+  hist.forEach(function (h) {
+    if (h.date !== lastDate) { html += '&lt;div class="ord-hist-date"&gt;' + esc(h.date || '—') + '&lt;/div&gt;'; lastDate = h.date; }
+    var stCls = h.status === '승인' ? 'on' : (h.status === '취소' ? 'off' : 'due');
+    var sub = [orderCatLabel(h.category)];
+    if (h.stock !== null &amp;&amp; h.stock !== undefined) sub.push(t('ordStockFmt', { s: ordTrimNum(h.stock) }));
+    var by = [];
+    if (h.requesterName || h.requesterId) by.push(t('ordHistRequesterFmt', { name: personName(h.requesterName, h.requesterId) }));
+    if (h.confirmerName || h.confirmerId) by.push(t('ordHistConfirmerFmt', { name: personName(h.confirmerName, h.confirmerId) }));
+    if (by.length) sub.push(by.join(' · '));
+    html += '&lt;div class="ord-hist-row" data-status="' + esc(h.status) + '" data-row="' + esc(h.row) + '"&gt;&lt;div class="ord-hist-main"&gt;' +
+      '&lt;span class="ord-badge ' + stCls + '"&gt;' + esc(orderStatusLabel(h.status)) + '&lt;/span&gt; ' + esc(ordItemTitleById(h.itemId, h.itemName)) + ' · ' + esc(t('ordQtyFmt', { q: ordTrimNum(h.qty), u: ordUnitLabel(h.unit || '') })) + (h.vendor ? ' · ' + esc(vendorLabel(h.vendor)) : '') +
+      '&lt;div class="ord-hist-sub"&gt;' + esc(sub.join(' · ')) + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div class="ord-hist-amt"&gt;' + esc(thb(h.amount)) + '&lt;/div&gt;&lt;/div&gt;';
+  });
+  return html;
+}
+function ordMasterHtml(items) {
+  if (!items.length) return '&lt;div class="ord-empty"&gt;' + esc(t('ordMasterEmpty')) + '&lt;/div&gt;';
+  var sorted = items.slice().sort(function (a, b) {
+    var za = ORD_ZONES.indexOf(ordZoneOf(a)), zb = ORD_ZONES.indexOf(ordZoneOf(b));
+    if (za !== zb) return za - zb;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  return sorted.map(function (it) {
+    var tags = '&lt;span class="ord-badge"&gt;' + esc(ordZoneLabel(ordZoneOf(it))) + '&lt;/span&gt; ' +
+      '&lt;span class="ord-badge"&gt;' + esc(orderCatLabel(it.category)) + '&lt;/span&gt; ' +
+      '&lt;span class="ord-badge' + (it.cycleDays &lt;= 1 ? ' daily' : '') + '"&gt;' + esc(it.cycleDays &lt;= 1 ? t('ordDailyBadge') : t('ordCycleFmt', { n: it.cycleDays })) + '&lt;/span&gt;' +
+      (it.manual ? ' &lt;span class="ord-badge manual"&gt;' + esc(t('ordManualBadge')) + '&lt;/span&gt;' : '') +
+      (it.active ? '' : ' &lt;span class="ord-badge off"&gt;' + esc(t('ordInactiveBadge')) + '&lt;/span&gt;');
+    var vtxt = (it.vendors || []).map(function (v) { return vendorLabel(v.vendor) + ' ฿' + fmt2(v.price); }).join(' / ');
+    return '&lt;div class="ord-master-row" data-item="' + esc(it.id) + '"&gt;&lt;div style="min-width:0"&gt;&lt;div class="ord-hist-main"&gt;' + esc(ordItemTitle(it)) + '&lt;/div&gt;' +
+      '&lt;div class="ord-hist-sub"&gt;' + tags + (vtxt ? ' · ' + esc(vtxt) : '') + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;button type="button" class="ord-master-edit" data-act="edit" data-item="' + esc(it.id) + '"&gt;' + esc(t('ordEdit')) + '&lt;/button&gt;&lt;/div&gt;';
+  }).join('');
+}
+function renderOrdering() {
+  var sec = $('tab-order'); if (!sec) return;
+  var d = state.order.data;
+  var owner = isOwner();
+  if (!d) {
+    $('ordTodayChip').textContent = state.order.loading ? t('staffNoData') : '—';
+    $('ordDueCount').textContent = '—';
+    $('ordItemList').innerHTML = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('staffNoData')) + '&lt;/div&gt;&lt;/div&gt;';
+    $('ordPendingList').innerHTML = ''; $('ordMsgList').innerHTML = ''; $('ordHistoryList').innerHTML = '';
+    $('ordMasterList').innerHTML = '';
+    $('ordDoneWrap').hidden = true;
+    $('ordRecheckBtn').hidden = true;
+    $('ordZoneTabs').innerHTML = '';
+    updateOrdSubmitUi();
+    return;
+  }
+  var today = d.today || todayBangkok();
+  $('ordTodayChip').textContent = t('ordTodayFmt', { d: today });
+  var zonesOrder = (Array.isArray(d.zones) &amp;&amp; d.zones.length) ? d.zones : ORD_ZONES;
+  var q = String(state.order.search || '').trim();
+  var searching = !!q;
+
+  // 구역 필터 탭 (현재 뷰 기준 개수 표시)
+  var baseAll = ordBaseItems();
+  var zcount = { '': baseAll.length };
+  zonesOrder.forEach(function (z) { zcount[z] = 0; });
+  baseAll.forEach(function (x) { var z = ordZoneOf(x); zcount[z] = (zcount[z] || 0) + 1; });
+  var zt = '&lt;button type="button" class="ord-zone-tab' + (!state.order.zone ? ' active' : '') + '" role="tab" aria-selected="' + (!state.order.zone ? 'true' : 'false') + '" data-zone=""&gt;' + esc(t('ordZoneAll')) + '&lt;span class="zc"&gt;' + zcount[''] + '&lt;/span&gt;&lt;/button&gt;';
+  zonesOrder.forEach(function (z) {
+    var act = state.order.zone === z;
+    zt += '&lt;button type="button" class="ord-zone-tab' + (act ? ' active' : '') + '" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" data-zone="' + esc(z) + '"&gt;' + esc(ordZoneLabel(z)) + '&lt;span class="zc"&gt;' + (zcount[z] || 0) + '&lt;/span&gt;&lt;/button&gt;';
+  });
+  $('ordZoneTabs').innerHTML = zt;
+
+  var items = ordFilteredItems();
+  $('ordListTitle').textContent = searching ? t('ordSearchTitle') : (state.order.showAll ? t('ordAllTitle') : t('ordTodayTitle'));
+  var dueCountEl = $('ordDueCount');
+  if (dueCountEl) dueCountEl.textContent = t('ordDueCountFmt', { n: items.length });
+  var toggleBtn = $('ordShowAllBtn');
+  toggleBtn.textContent = state.order.showAll ? t('ordShowDue') : t('ordShowAll');
+  toggleBtn.classList.toggle('on', !!state.order.showAll);
+  toggleBtn.setAttribute('aria-pressed', state.order.showAll ? 'true' : 'false');
+
+  var todo = items.filter(function (x) { return !ordIsDoneItem(x.id); });
+  var doneItems = (d.items || []).filter(function (x) { return ordIsDoneItem(x.id); });
+
+  var html = '';
+  if (!items.length) {
+    html = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t(searching ? 'ordSearchEmpty' : (state.order.showAll ? 'ordAllEmpty' : 'ordEmpty'))) + '&lt;/div&gt;&lt;/div&gt;';
+  } else if (!todo.length) {
+    html = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordDoneEmpty')) + '&lt;/div&gt;&lt;/div&gt;';
+  } else {
+    zonesOrder.forEach(function (z) {
+      var zs = todo.filter(function (x) { return ordZoneOf(x) === z; });
+      if (!zs.length) return;
+      html += '&lt;div class="ord-zone-block" data-zone="' + esc(z) + '"&gt;&lt;div class="ord-zone-head"&gt;&lt;span class="ord-zone-name"&gt;' + esc(ordZoneLabel(z)) + '&lt;/span&gt;&lt;span class="ord-zone-count"&gt;' + esc(t('ordZoneCountFmt', { n: zs.length })) + '&lt;/span&gt;&lt;/div&gt;' +
+        zs.map(ordItemHtml).join('') + '&lt;/div&gt;';
+    });
+  }
+  $('ordItemList').innerHTML = html;
+
+  // 체크 완료(체크 + 수량 입력) 항목 — 하단 접기
+  var doneWrap = $('ordDoneWrap'), doneList = $('ordDoneList'), doneBtn = $('ordDoneToggle');
+  if (doneItems.length) {
+    doneWrap.hidden = false;
+    $('ordDoneTitle').textContent = t('ordDoneFmt', { n: doneItems.length });
+    var open = !!state.order.doneOpen;
+    doneBtn.classList.toggle('open', open);
+    doneBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    doneList.hidden = !open;
+    if (open) {
+      var dh = '';
+      zonesOrder.forEach(function (z) {
+        var zs = doneItems.filter(function (x) { return ordZoneOf(x) === z; });
+        if (!zs.length) return;
+        dh += '&lt;div class="ord-zone-head"&gt;&lt;span class="ord-zone-name"&gt;' + esc(ordZoneLabel(z)) + '&lt;/span&gt;&lt;span class="ord-zone-count"&gt;' + esc(t('ordZoneCountFmt', { n: zs.length })) + '&lt;/span&gt;&lt;/div&gt;' + zs.map(ordItemHtml).join('');
+      });
+      doneList.innerHTML = dh;
+    } else {
+      doneList.innerHTML = '';
+    }
+  } else {
+    doneWrap.hidden = true;
+    doneList.innerHTML = '';
+  }
+  updateOrdSubmitUi();
+
+  // 재확인 배지 카운트 (헤더 칩)
+  var pairs = ordStalePairs();
+  var rcBtn = $('ordRecheckBtn');
+  if (rcBtn) {
+    if (pairs.length) { rcBtn.hidden = false; $('ordRecheckChipText').textContent = t('ordStaleCountFmt', { n: pairs.length }); }
+    else rcBtn.hidden = true;
+  }
+  if (state.order.recheckOpen) renderOrdRecheck();
+
+  $('ordOwnerPending').hidden = !owner;
+  if (owner) {
+    var pend = d.pending || [];
+    $('ordPendingCount').textContent = t('ordDueCountFmt', { n: pend.length });
+    if (!pend.length) $('ordPendingList').innerHTML = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordPendingEmpty')) + '&lt;/div&gt;&lt;/div&gt;';
+    else {
+      $('ordPendingList').innerHTML = '&lt;div class="ord-approve-all-wrap"&gt;&lt;button type="button" class="ord-approve-all-btn" id="ordApproveAllBtn"' + (state.order.approving ? ' disabled' : '') + '&gt;' + esc(t('ordApproveAll')) + '&lt;/button&gt;&lt;/div&gt;' +
+        pend.map(ordPendingHtml).join('');
+    }
+    var mr = ordApprovedRowsForMsg();
+    $('ordMsgBlock').hidden = false;
+    $('ordMsgSub').textContent = mr.today ? t('ordMsgSubToday') : t('ordMsgSub');
+    $('ordMsgList').innerHTML = ordMsgHtml(mr.rows);
+  } else {
+    $('ordMsgBlock').hidden = true;
+  }
+
+  var hist = d.history || [];
+  $('ordHistoryCount').textContent = t('ordDueCountFmt', { n: hist.length });
+  $('ordHistoryList').innerHTML = hist.length ? ordHistoryHtml(hist) : '&lt;div class="ord-empty"&gt;' + esc(t('ordHistoryEmpty')) + '&lt;/div&gt;';
+
+  $('ordMasterBlock').hidden = !owner;
+  if (owner) $('ordMasterList').innerHTML = ordMasterHtml(d.items || []);
+}
+function ordSubmit() {
+  if (state.order.submitting) return;
+  var selIds = Object.keys(state.order.sel || {});
+  if (!selIds.length) { showToast(t('ordNothingSelected')); return; }
+  var items = [];
+  selIds.forEach(function (id) {
+    var it = ordItemById(id); if (!it) return;
+    var q = Number((state.order.qty || {})[id]);
+    if (!(q &gt; 0)) return;
+    var st = (state.order.stock || {})[id];
+    items.push({ itemId: id, stock: (st === '' || st === undefined || st === null) ? '' : Number(st), qty: q });
+  });
+  if (!items.length) { showToast(t('ordQtyRequired')); return; }
+  state.order.submitting = true; renderOrdering();
+  Bridge.submitOrderRequest(state.auth.token, { items: items }).then(function (res) {
+    state.order.submitting = false;
+    if (res &amp;&amp; res.ok) {
+      state.order.sel = {}; state.order.stock = {}; state.order.qty = {}; state.order.doneOpen = false;
+      applyOrderingData(res);
+      showToast(t('ordSubmitted', { n: res.submitted || items.length }));
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { handleSessionExpired(); }
+    else { renderOrdering(); showToast((res &amp;&amp; res.message) || t('ordSubmitFail')); }
+  }, function () { state.order.submitting = false; renderOrdering(); showToast(t('ordSubmitFail')); });
+}
+function ordApproveRows(rowsPayload) {
+  if (state.order.approving || !rowsPayload.length) return;
+  state.order.approving = true; renderOrdering();
+  Bridge.confirmOrderRequests(state.auth.token, { rows: rowsPayload }).then(function (res) {
+    state.order.approving = false;
+    if (res &amp;&amp; res.ok) {
+      state.order.pendingEdit = {};
+      applyOrderingData(res);
+      showToast(t('ordApprovedFmt', { n: res.confirmed || rowsPayload.length }));
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { renderOrdering(); showToast(t('ordOwnerOnly')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else { renderOrdering(); showToast((res &amp;&amp; res.message) || t('ordApproveFail')); }
+  }, function () { state.order.approving = false; renderOrdering(); showToast(t('ordApproveFail')); });
+}
+function ordPendingRow(row) {
+  var pend = (state.order.data &amp;&amp; state.order.data.pending) || [];
+  for (var i = 0; i &lt; pend.length; i++) if (String(pend[i].row) === String(row)) return pend[i];
+  return null;
+}
+function ordApproveOne(row) {
+  var p = ordPendingRow(row); if (!p) return;
+  var ed = (state.order.pendingEdit &amp;&amp; state.order.pendingEdit[row]) || {};
+  var payload = { row: Number(row) };
+  if (ed.qty !== undefined) payload.qty = Number(ed.qty);
+  if (ed.vendor !== undefined) payload.vendor = ed.vendor;
+  ordApproveRows([payload]);
+}
+function ordApproveAll() {
+  var pend = (state.order.data &amp;&amp; state.order.data.pending) || [];
+  if (!pend.length) return;
+  ordApproveRows(pend.map(function (p) {
+    var ed = (state.order.pendingEdit &amp;&amp; state.order.pendingEdit[p.row]) || {};
+    var o = { row: Number(p.row) };
+    if (ed.qty !== undefined) o.qty = Number(ed.qty);
+    if (ed.vendor !== undefined) o.vendor = ed.vendor;
+    return o;
+  }));
+}
+function ordCancelRow(row) {
+  Bridge.cancelOrderRequest(state.auth.token, row).then(function (res) {
+    if (res &amp;&amp; res.ok) { applyOrderingData(res); showToast(t('ordCanceled')); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('ordOwnerOnly'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast((res &amp;&amp; res.message) || t('ordCancelFail'));
+  }, function () { showToast(t('ordCancelFail')); });
+}
+function ordCopyMsg(idx) {
+  var mr = ordApprovedRowsForMsg();
+  var msgs = ordBuildVendorMessages(mr.rows);
+  var m = msgs[Number(idx)];
+  if (!m || !m.text) return;
+  var done = function () { showToast(t('ordMsgCopied')); };
+  var fail = function () { if (approvalFallbackCopy(m.text)) done(); else showToast(t('ordMsgCopyFail')); };
+  try {
+    if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === 'function') { navigator.clipboard.writeText(m.text).then(done, fail); return; }
+  } catch (e) { /* fall through */ }
+  fail();
+}
+
+/* ---- v7.9: 단가 재확인 시트 (14일+ 경과 업체별 태국어 문의 문구 · 원터치 복사 · 새 단가 입력 → 오늘 재확인) ---- */
+function ordRecheckMessage(vendor, pairs) {
+  var lines = [];
+  lines.push('สวัสดีครับ ขอสอบถามราคาสินค้าล่าสุดสำหรับ Elder Burger Thonglor ครับ');
+  lines.push('');
+  pairs.forEach(function (p, i) {
+    var nm = String(p.orderName || '').trim();
+    var unit = String(p.unit || '').trim();
+    lines.push((i + 1) + '. ' + nm + ' — ล่าสุด ฿' + fmt2(p.price) + (unit ? ' / ' + unit : '') + (p.lastConfirmed ? ' (ตรวจสอบล่าสุด ' + p.lastConfirmed + ')' : ''));
+  });
+  lines.push('');
+  lines.push('รบกวนแจ้งราคาล่าสุดและยืนยันว่าสินค้ายังมีพร้อมส่งครับ ขอบคุณครับ');
+  return lines.join('\n');
+}
+function ordRecheckGroups() {
+  var pairs = ordStalePairs();
+  var map = {}, order = [];
+  pairs.forEach(function (p) {
+    var v = String(p.vendor || '').trim() || '—';
+    if (!map[v]) { map[v] = []; order.push(v); }
+    map[v].push(p);
+  });
+  order.sort(function (a, b) { return (ordVendorRank(a) - ordVendorRank(b)) || a.localeCompare(b); });
+  return order.map(function (v) { return { vendor: v, pairs: map[v], text: ordRecheckMessage(v, map[v]) }; });
+}
+function renderOrdRecheck() {
+  var listEl = $('ordRecheckList'); if (!listEl) return;
+  var groups = ordRecheckGroups();
+  var n = groups.reduce(function (a, g) { return a + g.pairs.length; }, 0);
+  $('ordRecheckIntro').textContent = n ? t('ordRecheckIntroFmt', { n: n, v: groups.length }) : t('ordRecheckIntroEmpty');
+  if (!groups.length) { listEl.innerHTML = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordRecheckIntroEmpty')) + '&lt;/div&gt;&lt;/div&gt;'; return; }
+  var owner = isOwner();
+  var html = '';
+  groups.forEach(function (g, gi) {
+    html += '&lt;div class="ord-rc-group" data-vendor="' + esc(g.vendor) + '"&gt;' +
+      '&lt;div class="ord-rc-head"&gt;&lt;span class="ord-rc-vendor"&gt;' + esc(vendorLabel(g.vendor)) + ' &lt;span class="ord-zone-count"&gt;' + esc(t('ordDueCountFmt', { n: g.pairs.length })) + '&lt;/span&gt;&lt;/span&gt;' +
+      '&lt;button type="button" class="ord-rc-copy" data-act="rc-copy" data-idx="' + gi + '"&gt;' + esc(t('ordRecheckCopy')) + '&lt;/button&gt;&lt;/div&gt;' +
+      '&lt;pre class="ord-rc-pre" data-raw-memo="1"&gt;' + esc(g.text) + '&lt;/pre&gt;' +
+      '&lt;div class="ord-rc-items"&gt;';
+    g.pairs.forEach(function (p) {
+      var key = p.item.id + '|' + g.vendor;
+      var busy = !!(state.order.priceBusy &amp;&amp; state.order.priceBusy[key]);
+      var ageTxt = p.lastConfirmed ? t('ordRecheckLastFmt', { d: p.lastConfirmed, age: p.ageDays }) : t('ordRecheckLastNever');
+      html += '&lt;div class="ord-rc-row" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"&gt;' +
+        '&lt;div class="ord-rc-info"&gt;&lt;div class="ord-rc-name"&gt;' + esc(ordItemTitle(p.item)) + '&lt;/div&gt;' +
+        '&lt;div class="ord-rc-sub"&gt;' + esc(ageTxt) + ' · ' + esc(ordUnitLabel(p.unit || '')) + '&lt;/div&gt;&lt;/div&gt;';
+      if (owner) {
+        html += '&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-rc-price" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '" aria-label="' + esc(t('ordRecheckNewPrice')) + '" value="' + esc(ordTrimNum(p.price)) + '"&gt;' +
+          '&lt;button type="button" class="ord-rc-save" data-act="rc-save" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"' + (busy ? ' disabled' : '') + '&gt;' + esc(busy ? t('ordRecheckSaving') : t('ordRecheckSave')) + '&lt;/button&gt;';
+      }
+      html += '&lt;/div&gt;';
+    });
+    html += '&lt;/div&gt;&lt;/div&gt;';
+  });
+  if (!owner) html += '&lt;div class="ord-rc-owner-note"&gt;' + esc(t('ordRecheckOwnerOnly')) + '&lt;/div&gt;';
+  listEl.innerHTML = html;
+}
+function openOrdRecheck() {
+  if (!state.order.data) return;
+  state.order.recheckOpen = true;
+  renderOrdRecheck();
+  $('ordRecheckBackdrop').hidden = false;
+  $('ordRecheckSheet').hidden = false;
+  $('ordRecheckSheet').scrollTop = 0;
+}
+function closeOrdRecheck() {
+  state.order.recheckOpen = false;
+  var sh = $('ordRecheckSheet'); if (!sh) return;
+  sh.hidden = true; $('ordRecheckBackdrop').hidden = true;
+}
+function ordRecheckCopy(idx) {
+  var g = ordRecheckGroups()[Number(idx)];
+  if (!g || !g.text) return;
+  var done = function () { showToast(t('ordRecheckCopied')); };
+  var fail = function () { if (approvalFallbackCopy(g.text)) done(); else showToast(t('ordRecheckCopyFail')); };
+  try {
+    if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === 'function') { navigator.clipboard.writeText(g.text).then(done, fail); return; }
+  } catch (e) { /* fall through */ }
+  fail();
+}
+function ordRecheckSave(itemId, vendor) {
+  var key = itemId + '|' + vendor;
+  state.order.priceBusy = state.order.priceBusy || {};
+  if (state.order.priceBusy[key]) return;
+  var inp = null, ins = document.querySelectorAll('#ordRecheckList .ord-rc-price');
+  for (var i = 0; i &lt; ins.length; i++) { if (ins[i].getAttribute('data-item') === itemId &amp;&amp; ins[i].getAttribute('data-vendor') === vendor) { inp = ins[i]; break; } }
+  var price = Number(inp ? inp.value : '');
+  if (!(price &gt; 0)) { showToast(t('ordRecheckBadPrice')); return; }
+  state.order.priceBusy[key] = true;
+  renderOrdRecheck();
+  Bridge.updateOrderPrice(state.auth.token, { itemId: itemId, vendor: vendor, price: price }).then(function (res) {
+    delete state.order.priceBusy[key];
+    if (res &amp;&amp; res.ok) {
+      applyOrderingData(res);
+      showToast(t('ordRecheckSaved'));
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { renderOrdRecheck(); showToast(t('ordRecheckOwnerOnly')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdRecheck(); handleSessionExpired(); }
+    else { renderOrdRecheck(); showToast((res &amp;&amp; res.message) || t('ordRecheckSaveFail')); }
+  }, function () { delete state.order.priceBusy[key]; renderOrdRecheck(); showToast(t('ordRecheckSaveFail')); });
+}
+
+/* ---- 품목 설정 시트 (수기 품목 등록 · 체크 주기/거래처 수정 — owner) ---- */
+function ordFormError(msg) { var el = $('orfError'); if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
+function renderOrfCategories() {
+  var sel = $('orfCategory'); if (!sel) return;
+  var cats = (state.order.data &amp;&amp; state.order.data.categories) || [];
+  sel.innerHTML = cats.map(function (c) { return '&lt;option value="' + esc(c) + '"&gt;' + esc(orderCatLabel(c)) + '&lt;/option&gt;'; }).join('');
+}
+function renderOrfZones() {
+  var sel = $('orfZone'); if (!sel) return;
+  var zones = (state.order.data &amp;&amp; Array.isArray(state.order.data.zones) &amp;&amp; state.order.data.zones.length) ? state.order.data.zones : ORD_ZONES;
+  sel.innerHTML = zones.map(function (z) { return '&lt;option value="' + esc(z) + '"&gt;' + esc(ordZoneLabel(z)) + '&lt;/option&gt;'; }).join('');
+}
+function renderOrfVendors() {
+  var f = state.order.form;
+  var wrap = $('orfVendors'); if (!wrap) return;
+  var opts = ((state.order.data &amp;&amp; state.order.data.vendors) || []).map(function (v) { return '&lt;option value="' + esc(v) + '"&gt;&lt;/option&gt;'; }).join('');
+  wrap.innerHTML = '&lt;datalist id="ordVendorOptions"&gt;' + opts + '&lt;/datalist&gt;' + (f.vendors || []).map(function (v, i) {
+    return '&lt;div class="ord-form-vendor-row" data-idx="' + i + '" data-confirmed="' + esc(v.lastConfirmed || '') + '"&gt;' +
+      '&lt;input class="text-input orf-v-item" list="ordVendorOptions" type="text" placeholder="' + esc(t('ordFieldVendorName')) + '" value="' + esc(v.vendor || '') + '"&gt;' +
+      '&lt;input class="text-input orf-p-item" type="number" inputmode="decimal" min="0" step="any" placeholder="' + esc(t('ordFieldPrice')) + '" value="' + esc(v.price === undefined || v.price === null ? '' : v.price) + '"&gt;' +
+      '&lt;input class="text-input orf-u-item" type="text" placeholder="' + esc(t('ordFieldVendorUnit')) + '" value="' + esc(v.unit || '') + '"&gt;' +
+      '&lt;input class="text-input orf-o-item" type="text" placeholder="' + esc(t('ordFieldVendorOrderName')) + '" value="' + esc(v.orderName || '') + '"&gt;' +
+      '&lt;button type="button" class="ord-rm-btn" data-act="rmvendor" data-idx="' + i + '"&gt;' + esc(t('ordRemove')) + '&lt;/button&gt;&lt;/div&gt;';
+  }).join('');
+}
+function ordOpenForm(it) {
+  var f = state.order.form;
+  f.open = true; f.row = it ? it.row : 0; f.id = it ? it.id : ''; f.busy = false;
+  f.vendors = (it &amp;&amp; it.vendors &amp;&amp; it.vendors.length) ? it.vendors.map(function (v) {
+    var onRaw = (it.orderNames &amp;&amp; it.orderNames[v.vendor]) ? String(it.orderNames[v.vendor]) : '';
+    return { vendor: v.vendor, price: v.price, unit: v.unit || '', lastConfirmed: v.lastConfirmed || '', orderName: onRaw };
+  }) : [{ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' }];
+  f.active = it ? !!it.active : true;
+  renderOrfCategories(); renderOrfZones();
+  $('ordItemSheetTitle').textContent = it ? t('ordFormTitle') : t('ordFormNewTitle');
+  $('orfName').value = it ? (it.name || '') : '';
+  $('orfNameKo').value = it ? (it.nameKo || '') : '';
+  $('orfNameTh').value = it ? (it.nameTh || '') : '';
+  $('orfCategory').value = (it &amp;&amp; it.category) ? it.category : '기타';
+  $('orfZone').value = it ? ordZoneOf(it) : '건식창고';
+  $('orfUnit').value = it ? (it.unit || '') : '';
+  $('orfCycle').value = it ? (it.cycleDays || 7) : 7;
+  $('orfNote').value = it ? (it.note || '') : '';
+  setToggle($('orfActive'), f.active);
+  ordFormError('');
+  renderOrfVendors();
+  $('ordItemBackdrop').hidden = false; $('ordItemSheet').hidden = false;
+  $('ordItemSheet').scrollTop = 0;
+}
+function closeOrdForm() {
+  var sh = $('ordItemSheet'); if (!sh) return;
+  sh.hidden = true; $('ordItemBackdrop').hidden = true;
+  state.order.form.open = false; state.order.form.busy = false;
+}
+function ordSaveForm() {
+  var f = state.order.form; if (f.busy || !f.open) return;
+  var name = ($('orfName').value || '').trim();
+  if (!name) { ordFormError(t('ordErrName')); return; }
+  var cycle = Math.round(Number($('orfCycle').value));
+  if (!(cycle &gt;= 1 &amp;&amp; cycle &lt;= 365)) { ordFormError(t('ordErrCycle')); return; }
+  var rows = document.querySelectorAll('#orfVendors .ord-form-vendor-row');
+  var vendors = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    var vn = String(rows[i].querySelector('.orf-v-item').value || '').trim();
+    if (!vn) continue;
+    var pr = rows[i].querySelector('.orf-p-item').value;
+    var un = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    var onTxt = onEl ? String(onEl.value || '').trim() : '';
+    vendors.push({ vendor: vn, price: Number(pr) || 0, unit: un, lastConfirmed: rows[i].getAttribute('data-confirmed') || '', orderName: onTxt });
+  }
+  var payload = {
+    name: name, nameKo: ($('orfNameKo').value || '').trim(), nameTh: ($('orfNameTh').value || '').trim(),
+    category: $('orfCategory').value, storageZone: ($('orfZone').value || '').trim(), unit: ($('orfUnit').value || '').trim(),
+    cycleDays: cycle, active: !!f.active, note: ($('orfNote').value || '').trim(), vendors: vendors
+  };
+  if (f.row) payload.row = f.row;
+  if (f.id) payload.id = f.id;
+  f.busy = true; $('ordItemSave').disabled = true; ordFormError('');
+  Bridge.saveOrderItem(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('ordItemSave').disabled = false;
+    if (res &amp;&amp; res.ok) { closeOrdForm(); applyOrderingData(res); showToast(t('ordSaved')); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') ordFormError(t('ordOwnerOnly'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdForm(); handleSessionExpired(); }
+    else ordFormError((res &amp;&amp; res.message) || t('ordSaveFail'));
+  }, function () { f.busy = false; $('ordItemSave').disabled = false; ordFormError(t('ordSaveFail')); });
+}
+function syncOrfVendorsFromDom() {
+  var rows = document.querySelectorAll('#orfVendors .ord-form-vendor-row');
+  var f = state.order.form;
+  for (var i = 0; i &lt; rows.length; i++) {
+    var idx = Number(rows[i].getAttribute('data-idx'));
+    if (!f.vendors[idx]) continue;
+    f.vendors[idx].vendor = String(rows[i].querySelector('.orf-v-item').value || '').trim();
+    f.vendors[idx].price = rows[i].querySelector('.orf-p-item').value;
+    f.vendors[idx].unit = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    if (onEl) f.vendors[idx].orderName = String(onEl.value || '').trim();
+  }
+}
+
+/* ---------------- init ---------------- */
+function bindEvents() {
+  // tabs
+  var navs = document.querySelectorAll('.nav-btn');
+  for (var i = 0; i &lt; navs.length; i++) {
+    navs[i].addEventListener('click', function () { setTab(this.getAttribute('data-tab')); });
+  }
+  // language
+  var langBtns = document.querySelectorAll('#langToggle button');
+  for (var j = 0; j &lt; langBtns.length; j++) {
+    langBtns[j].addEventListener('click', function () { setLang(this.getAttribute('data-lang')); });
+  }
+  // login
+  $('loginBtn').addEventListener('click', doLogin);
+  $('loginPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('loginId').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginPin').focus(); });
+  $('logoutBtn').addEventListener('click', doLogout);
+  // PIN 변경
+  $('pinChangeBtn').addEventListener('click', openPinSheet);
+  $('pinBannerBtn').addEventListener('click', openPinSheet);
+  $('pinCancel').addEventListener('click', closePinSheet);
+  $('pinBackdrop').addEventListener('click', closePinSheet);
+  $('pinSave').addEventListener('click', submitPinChange);
+  ['pinCurrent', 'pinNew', 'pinConfirm'].forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('input', function () { this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitPinChange(); });
+  });
+  // invoice upload
+  $('fileInput').addEventListener('change', onFilePicked);
+  var sampleBtn = $('sampleBtn');
+  if (sampleBtn) sampleBtn.addEventListener('click', function () {
+    setInvoiceFile(SAMPLE_RECEIPT_BASE64, 'image/png', 'sample_receipt.png', SAMPLE_RECEIPT_DATAURL);
+  });
+  $('submitBtn').addEventListener('click', function () { submitInvoice('unpaid'); });
+  $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
+  if ($('ocrErrorCard')) $('ocrErrorCard').addEventListener('click', function (ev) {
+    var tgt = ev.target;
+    if (!tgt || !tgt.closest) return;
+    if (tgt.closest('#ocrRetakeBtn')) retakeFromOcrError();
+    else if (tgt.closest('#ocrDocForceBtn')) forceRegisterSaleOrder();
+    else if (tgt.closest('#ocrDocCancelBtn')) cancelDocWarning();
+  });
+  $('resultCard').addEventListener('click', function (ev) {
+</pre></body></html>
