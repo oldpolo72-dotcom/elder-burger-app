@@ -1,0 +1,1911 @@
+<!doctype html><html><head><meta charset="utf-8"><title>v713 chunk d</title><style>html,body{margin:0;height:100%;overflow:hidden}textarea{width:100%;height:100%;box-sizing:border-box;font-size:12px;white-space:pre;wrap="off"}</style></head><body><textarea id="t" autofocus spellcheck="false">    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+  }, function () { state.notices.loading = false; });
+}
+function noticeTitle(n) {
+  if (!n) return '';
+  if (state.lang === 'th') return String(n.titleTh || n.titleEn || '').trim();
+  if (state.lang === 'en' || state.lang === 'my') return String(n.titleEn || n.titleTh || '').trim();
+  return String(n.titleKo || n.titleTh || '').trim();
+}
+function noticeBody(n) {
+  if (!n) return '';
+  if (state.lang === 'th') return String(n.bodyTh || '');
+  if (state.lang === 'en' || state.lang === 'my') return String(n.bodyEn || n.bodyTh || '');
+  return String(n.bodyKo || n.bodyTh || '');
+}
+function renderNotices() {
+  var card = $('noticeCard'); if (!card) return;
+  var list = state.notices.list || [];
+  var nn = 0, nm = 0;
+  list.forEach(function (n) { if (n.type === 'MANUAL') nm++; else nn++; });
+  $('noticeCount').textContent = state.notices.loaded ? t('noticeCardCount', { n: nn, m: nm }) : t('staffNoData');
+  $('noticeToggleChip').textContent = state.notices.open ? t('noticeToggleClose') : t('noticeToggleOpen');
+  $('noticeToggle').setAttribute('aria-expanded', state.notices.open ? 'true' : 'false');
+  $('noticeBodyWrap').hidden = !state.notices.open;
+  if (!state.notices.open) return;
+  var cats = [];
+  list.forEach(function (n) { var c = String(n.category || '').trim(); if (c &amp;&amp; cats.indexOf(c) &lt; 0) cats.push(c); });
+  var flt = state.notices.filter || 'ALL';
+  if (flt !== 'ALL' &amp;&amp; cats.indexOf(flt) &lt; 0) { flt = 'ALL'; state.notices.filter = 'ALL'; }
+  var fh = '&lt;button type="button" class="filter-chip' + (flt === 'ALL' ? ' active' : '') + '" data-filter="ALL"&gt;' + esc(t('noticeFilterAll')) + '&lt;/button&gt;';
+  cats.forEach(function (c) { fh += '&lt;button type="button" class="filter-chip' + (flt === c ? ' active' : '') + '" data-filter="' + esc(c) + '"&gt;' + esc(noticeCatLabel(c)) + '&lt;/button&gt;'; });
+  $('noticeFilter').innerHTML = fh;
+  var items = list.filter(function (n) { return flt === 'ALL' || String(n.category || '').trim() === flt; });
+  if (!items.length) { $('noticeList').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('noticeEmpty')) + '&lt;/div&gt;'; return; }
+  $('noticeList').innerHTML = items.map(function (n) {
+    var title = noticeTitle(n) || '—';
+    var body = noticeBody(n) || '';
+    var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+    var link = (n.link &amp;&amp; /^https?:\/\//i.test(n.link)) ? '&lt;a class="notice-link" href="' + esc(n.link) + '" target="_blank" rel="noopener"&gt;' + esc(t('noticeOpenLink')) + '&lt;/a&gt;' : '';
+    return '&lt;div class="notice-item" data-id="' + esc(n.id) + '"&gt;' +
+      '&lt;div class="notice-item-top"&gt;' +
+        '&lt;span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '"&gt;' + esc(typeLbl) + '&lt;/span&gt;' +
+        (n.category ? '&lt;span class="chip"&gt;' + esc(noticeCatLabel(n.category)) + '&lt;/span&gt;' : '') +
+        (n.pinned ? '&lt;span class="chip ok" style="margin-left:auto"&gt;' + esc(t('noticePinnedTag')) + '&lt;/span&gt;' : '') +
+      '&lt;/div&gt;' +
+      '&lt;div class="notice-item-title" style="margin-top:6px"&gt;' + esc(title) + '&lt;/div&gt;' +
+      '&lt;div class="notice-item-meta"&gt;' + esc([n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '&lt;/div&gt;' +
+      (body ? '&lt;div class="notice-item-text"&gt;' + esc(body) + '&lt;/div&gt;' : '') +
+      link +
+    '&lt;/div&gt;';
+  }).join('');
+}
+
+/* ---------------- v7: 직원관리 (owner) ---------------- */
+function loadStaffAdmin(force) {
+  if (!isOwner() || !state.auth.token) return;
+  if (state.staff.loading) return;
+  if (state.staff.loaded &amp;&amp; !force) { renderStaffTab(); return; }
+  state.staff.loading = true;
+  Bridge.getStaffAdminData(state.auth.token).then(function (res) {
+    state.staff.loading = false;
+    if (res &amp;&amp; res.ok) {
+      state.staff.data = res; state.staff.loaded = true;
+      if (res.notices) { state.notices.list = res.notices; state.notices.loaded = true; }
+      renderStaffTab(); renderNotices();
+      loadAttendanceOverview(false);
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+  }, function () { state.staff.loading = false; });
+}
+function staffRoleLabel(r) {
+  return String(r || '').toLowerCase() === 'owner' ? t('role_owner') : t('role_staff');
+}
+function holidayName(h) {
+  if (!h) return '';
+  if (state.lang === 'th') return String(h.nameTh || h.nameEn || '').trim();
+  if (state.lang === 'en' || state.lang === 'my') return String(h.nameEn || h.nameTh || '').trim();
+  return String(h.nameKo || h.nameTh || h.nameEn || '').trim();
+}
+function renderStaffTab() {
+  var sec = $('tab-staff'); if (!sec || !isOwner()) return;
+  var d = state.staff.data;
+  if (!d) {
+    $('staffCount').textContent = t('staffNoData');
+    $('staffList').innerHTML = '&lt;div class="card"&gt;&lt;div class="inv-empty"&gt;' + esc(state.staff.loading ? t('staffNoData') : t('staffNone')) + '&lt;/div&gt;&lt;/div&gt;';
+    $('adminNoticeList').innerHTML = ''; $('adminHolidayList').innerHTML = '';
+    renderSickSection();
+    return;
+  }
+  var staff = d.staff || [];
+  $('staffCount').textContent = t('staffCountFmt', { n: staff.length });
+  var ps = $('payslipStaff'), pm = $('payslipMonth');
+  var curStaff = ps.value || (staff[0] ? staff[0].id : '');
+  ps.innerHTML = staff.map(function (s) { return '&lt;option value="' + esc(s.id) + '"&gt;' + esc(personName(s.name, s.id) + ' · ' + s.id) + '&lt;/option&gt;'; }).join('');
+  if (curStaff) ps.value = curStaff;
+  var months = (d.months &amp;&amp; d.months.length) ? d.months.slice() : [d.currentMonth];
+  if (months.indexOf(d.currentMonth) &lt; 0) months.unshift(d.currentMonth);
+  var curMonth = pm.value || d.currentMonth || months[0];
+  pm.innerHTML = months.map(function (m) { return '&lt;option value="' + esc(m) + '"&gt;' + esc(m) + '&lt;/option&gt;'; }).join('');
+  if (months.indexOf(curMonth) &gt;= 0) pm.value = curMonth;
+  $('staffList').innerHTML = staff.map(function (s) {
+    var dn = personName(s.name, s.id);
+    var init = (String(dn).trim().charAt(0) || '?').toUpperCase();
+    var p = s.permissions || {};
+    var chips = '';
+    chips += '&lt;span class="chip ' + (p.attendance ? 'on' : 'off') + '"&gt;' + esc(t('perm_attendance')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (p.invoiceUpload ? 'on' : 'off') + '"&gt;' + esc(t('perm_invoiceUpload')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (p.invoicePay ? 'on' : 'off') + '"&gt;' + esc(t('perm_invoicePay')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (p.report ? 'on' : 'off') + '"&gt;' + esc(t('perm_report')) + '&lt;/span&gt;';
+    chips += '&lt;span class="chip ' + (s.pinIsDefault ? 'warn' : 'ok') + '"&gt;' + esc(s.pinIsDefault ? t('staffPinDefaultChip') : t('staffPinChangedChip')) + '&lt;/span&gt;';
+    if (!s.scEligible) chips += '&lt;span class="chip off"&gt;SC N&lt;/span&gt;';
+    var meta = [];
+    meta.push(t('fieldBase').replace(' (THB)', '') + ' ' + (Number(s.baseSalary) &gt; 0 ? thb(s.baseSalary) : '—'));
+    if (s.joinDate) meta.push(t('fieldJoin') + ' ' + s.joinDate);
+    if (s.contractEnd) meta.push(t('fieldContract') + ' ' + s.contractEnd);
+    if (s.visaEnd) meta.push(t('fieldVisa') + ' ' + s.visaEnd);
+    if (s.memo) meta.push(t('fieldMemo') + ' ' + rawFree(s.memo));
+    return '&lt;div class="card staff-card" data-staff="' + esc(s.id) + '" data-row="' + esc(s.row) + '"&gt;' +
+      '&lt;div class="staff-top"&gt;&lt;span class="staff-avatar"&gt;' + esc(init) + '&lt;/span&gt;' +
+        '&lt;div style="min-width:0"&gt;&lt;div class="staff-name"&gt;' + esc(dn) + '&lt;/div&gt;' +
+        '&lt;div class="staff-sub"&gt;' + esc(jobLabel(s.job) + ' · ' + rawFree(s.loginId) + ' · ' + s.id) + '&lt;/div&gt;&lt;/div&gt;' +
+        '&lt;span class="staff-role ' + (String(s.role).toLowerCase() === 'owner' ? 'owner' : '') + '"&gt;' + esc(staffRoleLabel(s.role)) + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="staff-chips"&gt;' + chips + '&lt;/div&gt;' +
+      '&lt;div class="staff-meta-row"&gt;' + meta.map(function (x) { return '&lt;span&gt;' + esc(x) + '&lt;/span&gt;'; }).join('') + '&lt;/div&gt;' +
+      '&lt;div class="staff-meta-row"&gt;&lt;span&gt;' + esc(t('staffCompFmt', { e: s.compEarned, u: s.compUsed, r: s.compRemaining })) + '&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="staff-actions"&gt;' +
+        '&lt;button type="button" class="mini-btn primary" data-act="edit"&gt;' + esc(t('edit')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="mini-btn" data-act="payslip"&gt;' + esc(t('payCardTitle')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="mini-btn danger" data-act="pin"&gt;' + esc(t('staffPinResetBtn')) + '&lt;/button&gt;' +
+      '&lt;/div&gt;&lt;/div&gt;';
+  }).join('') || '&lt;div class="card"&gt;&lt;div class="inv-empty"&gt;' + esc(t('staffNone')) + '&lt;/div&gt;&lt;/div&gt;';
+  renderAdminNotices(); renderAdminHolidays(); renderSickSection(); renderAttendanceOverview();
+}
+
+/* ---------------- v7.10: 병가 기록 (점주 전용) — 입사일 기준 1년 내 N / 30일 · 연속 3일 이상 진단서 ---------------- */
+function findSickRecord(id) {
+  var sk = state.staff.data &amp;&amp; state.staff.data.sick;
+  var list = (sk &amp;&amp; sk.records) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].id) === String(id)) return list[i]; }
+  return null;
+}
+function sickReasonText(rec) {
+  if (!rec) return '';
+  if (state.lang === 'th') {
+    var th = String(rec.reasonTh || '').trim();
+    if (th) return th;
+    return rawFree(rec.reason || '');
+  }
+  if (state.lang === 'en' || state.lang === 'my') {
+    var r = String(rec.reason || '').trim();
+    if (r &amp;&amp; !hasHangul(r)) return r;
+    var t2 = String(rec.reasonTh || '').trim();
+    if (t2) return t2;
+    return (state.lang === 'my' ? myFree(r) : enFree(r)) || '';
+  }
+  return String(rec.reason || '').trim() || String(rec.reasonTh || '').trim();
+}
+function sickDateLabel(rec) {
+  var s = String(rec.start || '').slice(5);
+  var e = String(rec.end || rec.start || '').slice(5);
+  return (s === e) ? s : (s + ' ~ ' + e);
+}
+function sickRecordHtml(rec) {
+  var reason = sickReasonText(rec);
+  var memo = rawFree(rec.memo || '');
+  if (memo === '—') memo = '';
+  if (state.lang === 'th' &amp;&amp; !/[\u0E00-\u0E7F]/.test(memo)) memo = '';
+  var confirmDel = state.staff.sick &amp;&amp; state.staff.sick.confirmDel === rec.id;
+  var side = '';
+  if (rec.certRequired) {
+    side += '&lt;button type="button" class="sick-cert-btn ' + (rec.cert ? 'on' : 'req') + '" data-act="cert" data-id="' + esc(rec.id) + '"&gt;' + esc(rec.cert ? t('sickCertAttached') : t('sickCertMissing')) + '&lt;/button&gt;';
+  } else {
+    side += '&lt;span class="sick-nocert"&gt;' + esc(t('sickCertNotRequired')) + '&lt;/span&gt;';
+  }
+  side += '&lt;button type="button" class="sick-del-btn' + (confirmDel ? ' confirm' : '') + '" data-act="del" data-id="' + esc(rec.id) + '"&gt;' + esc(confirmDel ? t('sickDelConfirmBtn') : t('sickDelBtn')) + '&lt;/button&gt;';
+  return '&lt;div class="sick-rec" data-id="' + esc(rec.id) + '"&gt;' +
+    '&lt;div class="sick-rec-main"&gt;' +
+      '&lt;div class="sick-rec-top"&gt;' + esc(sickDateLabel(rec)) + '&lt;span class="sick-rec-days"&gt;' + esc(t('sickDaysFmt', { n: rec.days })) + '&lt;/span&gt;' +
+      (rec.certRequired ? '&lt;span class="sick-cert-req"&gt;' + esc(t('sickCertRequiredHint', { n: rec.runDays || rec.days })) + '&lt;/span&gt;' : '') + '&lt;/div&gt;' +
+      (reason ? '&lt;div class="sick-rec-reason"&gt;' + esc(reason) + '&lt;/div&gt;' : '') +
+      (memo ? '&lt;div class="sick-rec-memo"&gt;' + esc(memo) + '&lt;/div&gt;' : '') +
+    '&lt;/div&gt;' +
+    '&lt;div class="sick-rec-side"&gt;' + side + '&lt;/div&gt;&lt;/div&gt;';
+}
+function renderSickSection() {
+  var el = $('sickStaffList'); if (!el) return;
+  var d = state.staff.data; var sk = d &amp;&amp; d.sick;
+  if (!d || !sk) {
+    $('sickTotal').textContent = '—'; el.innerHTML = '';
+    $('sickFormerWrap').hidden = true; $('sickFormerList').innerHTML = '';
+    return;
+  }
+  $('sickTotal').textContent = t('sickTotalFmt', { s: sk.staffTotalDays, f: sk.formerTotalDays, t: sk.totalDays });
+  var byStaff = {};
+  (sk.records || []).forEach(function (r) {
+    var k = String(r.staffId || '').toUpperCase();
+    if (!byStaff[k]) byStaff[k] = [];
+    byStaff[k].push(r);
+  });
+  var sortRecs = function (arr) { return arr.slice().sort(function (a, b) { return String(b.start).localeCompare(String(a.start)); }); };
+  el.innerHTML = (sk.staff || []).map(function (s) {
+    var sid = String(s.staffId || '').toUpperCase();
+    var list = sortRecs(byStaff[sid] || []);
+    var countHtml, subHtml;
+    if (s.hasJoin) {
+      countHtml = '&lt;span class="sick-count' + ((s.usedDays || 0) &gt;= (sk.limit || 30) ? ' over' : '') + '"&gt;' + esc(t('sickCountFmt', { u: s.usedDays || 0 })) + '&lt;/span&gt;';
+      subHtml = t('sickCycleFmt', { a: s.cycleStart, b: s.cycleEnd });
+    } else {
+      countHtml = '&lt;span class="sick-count none"&gt;' + esc(t('sickCountMissing')) + '&lt;/span&gt;';
+      subHtml = t('sickAllTotalFmt', { n: s.totalDays || 0 });
+    }
+    var recHtml = list.length ? list.map(sickRecordHtml).join('') : '&lt;div class="sick-empty"&gt;' + esc(t('sickNoRecords')) + '&lt;/div&gt;';
+    return '&lt;div class="sick-staff" data-staff="' + esc(s.staffId) + '"&gt;' +
+      '&lt;div class="sick-staff-head"&gt;&lt;span class="sick-staff-name"&gt;' + esc(personName(s.name, s.staffId) + ' · ' + s.staffId) + '&lt;/span&gt;' + countHtml + '&lt;/div&gt;' +
+      '&lt;div class="sick-staff-sub"&gt;' + esc(subHtml) + '&lt;/div&gt;' + recHtml + '&lt;/div&gt;';
+  }).join('') || '&lt;div class="sick-empty"&gt;' + esc(t('staffNone')) + '&lt;/div&gt;';
+  var formers = sk.former || [];
+  var fw = $('sickFormerWrap'), fl = $('sickFormerList');
+  if (!formers.length) { fw.hidden = true; fl.innerHTML = ''; return; }
+  fw.hidden = false;
+  fl.innerHTML = formers.map(function (f) {
+    var sid = String(f.staffId || '').toUpperCase();
+    var list = sortRecs(byStaff[sid] || []);
+    var recHtml = list.length ? list.map(sickRecordHtml).join('') : '&lt;div class="sick-empty"&gt;' + esc(t('sickNoRecords')) + '&lt;/div&gt;';
+    return '&lt;div class="sick-staff" data-staff="' + esc(f.staffId) + '"&gt;' +
+      '&lt;div class="sick-staff-head"&gt;&lt;span class="sick-staff-name"&gt;' + esc(personName(f.name, f.staffId) + ' · ' + f.staffId) + ' &lt;span class="chip off"&gt;' + esc(t('sickFormerBadge')) + '&lt;/span&gt;&lt;/span&gt;' +
+      '&lt;span class="sick-count none"&gt;' + esc(t('sickAllTotalFmt', { n: f.totalDays || 0 })) + '&lt;/span&gt;&lt;/div&gt;' + recHtml + '&lt;/div&gt;';
+  }).join('');
+}
+function sickSpanDays(a, b) {
+  if (!a || !b || b &lt; a) return 0;
+  var ma = a.split('-'), mb = b.split('-');
+  var da = Date.UTC(Number(ma[0]), Number(ma[1]) - 1, Number(ma[2]));
+  var db = Date.UTC(Number(mb[0]), Number(mb[1]) - 1, Number(mb[2]));
+  return Math.round((db - da) / 86400000) + 1;
+}
+function renderSickFormPreview() {
+  var f = state.staff.sick; if (!f || !f.open) return;
+  var el = $('skDaysPreview'); if (!el) return;
+  var a = $('skStart').value || '', b = $('skEnd').value || a;
+  if (!a) { el.textContent = t('sickErrDate'); return; }
+  if (b &lt; a) { el.textContent = t('sickSpanInvalid'); return; }
+  var n = sickSpanDays(a, b);
+  el.textContent = t('sickSpanPreviewFmt', { a: a, b: b, n: n });
+  var need = n &gt;= 3;
+  var hint = $('skCertHint');
+  hint.textContent = need ? t('sickCertNeedFmt', { n: n }) : t('sickCertHint');
+  hint.className = 'sick-cert-hint' + (need ? ' req' : '');
+}
+function openSickSheet() {
+  var f = state.staff.sick;
+  var sk = state.staff.data &amp;&amp; state.staff.data.sick;
+  if (!sk) return;
+  f.open = true; f.busy = false; f.cert = false; f.confirmDel = '';
+  var opts = [];
+  (sk.staff || []).forEach(function (s) { opts.push({ id: s.staffId, label: personName(s.name, s.staffId) + ' · ' + s.staffId }); });
+  (sk.former || []).forEach(function (s) { opts.push({ id: s.staffId, label: personName(s.name, s.staffId) + ' · ' + s.staffId + ' (' + t('sickFormerBadge') + ')' }); });
+  $('skStaff').innerHTML = opts.map(function (o) { return '&lt;option value="' + esc(o.id) + '"&gt;' + esc(o.label) + '&lt;/option&gt;'; }).join('');
+  var today = todayBangkok();
+  $('skStart').value = today; $('skEnd').value = today;
+  $('skReason').value = ''; $('skReasonTh').value = ''; $('skMemo').value = '';
+  setToggle($('skCert'), false);
+  $('sickError').hidden = true;
+  renderSickFormPreview();
+  $('sickSheet').hidden = false; $('sickBackdrop').hidden = false;
+  $('sickSheet').scrollTop = 0;
+}
+function closeSickSheet() {
+  var sh = $('sickSheet'); if (!sh) return;
+  sh.hidden = true; $('sickBackdrop').hidden = true;
+  state.staff.sick.open = false; state.staff.sick.busy = false;
+}
+function saveSickForm() {
+  var f = state.staff.sick; if (f.busy || !f.open) return;
+  var staffId = $('skStaff').value || '';
+  var start = $('skStart').value || '';
+  var end = $('skEnd').value || start;
+  var reason = ($('skReason').value || '').trim();
+  var errEl = $('sickError');
+  var fail = function (msg) { errEl.textContent = msg; errEl.hidden = false; };
+  if (!staffId) { fail(t('sickErrStaff')); return; }
+  if (!start) { fail(t('sickErrDate')); return; }
+  if (end &lt; start) { fail(t('sickSpanInvalid')); return; }
+  if (!reason) { fail(t('sickErrReason')); return; }
+  var payload = { staffId: staffId, start: start, end: end, reason: reason,
+    reasonTh: ($('skReasonTh').value || '').trim(), memo: ($('skMemo').value || '').trim(),
+    cert: $('skCert').classList.contains('on') };
+  f.busy = true; $('sickSave').disabled = true; renderStaffFormTexts(); errEl.hidden = true;
+  Bridge.saveSickRecord(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('sickSave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      if (res.data &amp;&amp; res.data.ok) state.staff.data = res.data;
+      closeSickSheet(); showToast(t('sickSaved')); renderStaffTab();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { fail(t('staffNoPerm')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeSickSheet(); handleSessionExpired(); }
+    else { fail((res &amp;&amp; res.message) ? res.message : t('sickSaveFail')); }
+  }, function () {
+    f.busy = false; $('sickSave').disabled = false; renderStaffFormTexts();
+    fail(t('sickSaveFail'));
+  });
+}
+function onSickListClick(ev) {
+  var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+  if (!btn) return;
+  var act = btn.getAttribute('data-act');
+  var id = btn.getAttribute('data-id');
+  if (act === 'cert') {
+    var rec = findSickRecord(id); if (!rec) return;
+    Bridge.updateSickCert(state.auth.token, id, !rec.cert).then(function (res) {
+      if (res &amp;&amp; res.ok) { if (res.data &amp;&amp; res.data.ok) state.staff.data = res.data; showToast(t('sickCertSaved')); renderStaffTab(); }
+      else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+      else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+      else showToast(t('sickCertSaveFail'));
+    }, function () { showToast(t('sickCertSaveFail')); });
+  } else if (act === 'del') {
+    if (state.staff.sick.confirmDel !== id) { state.staff.sick.confirmDel = id; renderStaffTab(); return; }
+    state.staff.sick.confirmDel = '';
+    Bridge.deleteSickRecord(state.auth.token, id).then(function (res) {
+      if (res &amp;&amp; res.ok) { if (res.data &amp;&amp; res.data.ok) state.staff.data = res.data; showToast(t('sickDeleted')); renderStaffTab(); }
+      else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+      else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+      else showToast(t('sickDeleteFail'));
+    }, function () { showToast(t('sickDeleteFail')); });
+  }
+}
+
+function renderAdminNotices() {
+  var d = state.staff.data; if (!d) return;
+  var list = d.notices || [];
+  if (!list.length) { $('adminNoticeList').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('noticeEmptyAdmin')) + '&lt;/div&gt;'; return; }
+  $('adminNoticeList').innerHTML = list.map(function (n) {
+    var title = noticeTitle(n) || '—';
+    var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+    return '&lt;div class="admin-row notice-admin-row" data-row="' + esc(n.row) + '" data-id="' + esc(n.id) + '"&gt;' +
+      '&lt;div class="admin-row-main notice-row-main" role="button" tabindex="0" aria-haspopup="dialog"&gt;&lt;div class="notice-row-txt"&gt;' +
+        '&lt;div class="admin-row-title"&gt;' + (n.pinned ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '&lt;/div&gt;' +
+        '&lt;div class="admin-row-sub"&gt;' + esc([typeLbl, noticeCatLabel(n.category), n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '&lt;/div&gt;' +
+      '&lt;/div&gt;&lt;span class="notice-row-chev" aria-hidden="true"&gt;›&lt;/span&gt;&lt;/div&gt;' +
+      '&lt;div class="admin-row-actions"&gt;' +
+        '&lt;button type="button" class="icon-btn ' + (n.pinned ? 'on' : '') + '" data-act="pin"&gt;' + esc(t('noticePinnedTag')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="icon-btn" data-act="edit"&gt;' + esc(t('edit')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="icon-btn danger" data-act="del"&gt;' + esc(t('del')) + '&lt;/button&gt;' +
+      '&lt;/div&gt;&lt;/div&gt;';
+  }).join('');
+}
+/* ---------------- v7.5: 공지·매뉴얼 읽기 전용 상세 시트 (직원관리 목록에서 열기) ---------------- */
+function findNoticeAny(rowOrId) {
+  var n = findNotice(rowOrId);
+  if (n) return n;
+  var list = state.notices.list || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(rowOrId) || String(list[i].id) === String(rowOrId)) return list[i]; }
+  return null;
+}
+function openNoticeView(n) {
+  if (!n) return;
+  state.notices.view = { open: true, id: String(n.row || n.id || '') };
+  renderNoticeView();
+  $('noticeViewBackdrop').hidden = false; $('noticeViewSheet').hidden = false;
+  $('noticeViewSheet').scrollTop = 0;
+}
+function closeNoticeView() {
+  var sh = $('noticeViewSheet'); if (!sh) return;
+  sh.hidden = true; $('noticeViewBackdrop').hidden = true;
+  state.notices.view = { open: false, id: '' };
+}
+function renderNoticeView() {
+  var sh = $('noticeViewSheet'); if (!sh) return;
+  var v = state.notices.view;
+  if (!v || !v.open) return;
+  var n = findNoticeAny(v.id);
+  if (!n) { closeNoticeView(); return; }
+  var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
+  var chips = '&lt;span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '"&gt;' + esc(typeLbl) + '&lt;/span&gt;';
+  if (n.category) chips += '&lt;span class="chip"&gt;' + esc(noticeCatLabel(n.category)) + '&lt;/span&gt;';
+  if (n.pinned) chips += '&lt;span class="chip ok"&gt;' + esc(t('noticePinnedTag')) + '&lt;/span&gt;';
+  $('noticeViewChips').innerHTML = chips;
+  $('noticeViewTitle').textContent = noticeTitle(n) || t('noticeViewNoTitle');
+  $('noticeViewMeta').textContent = [n.date, rawFree(n.author)].filter(Boolean).join(' · ');
+  $('noticeViewBody').textContent = noticeBody(n) || t('noticeViewEmpty');
+  var lk = $('noticeViewLink');
+  if (n.link &amp;&amp; /^https?:\/\//i.test(n.link)) {
+    lk.href = n.link; lk.textContent = t('noticeOpenLink'); lk.hidden = false;
+  } else {
+    lk.removeAttribute('href'); lk.textContent = ''; lk.hidden = true;
+  }
+}
+function renderAdminHolidays() {
+  var d = state.staff.data; if (!d) return;
+  var list = d.holidays || [];
+  if (!list.length) { $('adminHolidayList').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('noticeEmptyAdmin')) + '&lt;/div&gt;'; return; }
+  $('adminHolidayList').innerHTML = list.map(function (h) {
+    var sub = state.lang === 'th' ? (h.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? rawFree(h.note || '') : [h.nameEn, h.note].filter(Boolean).join(' · '));
+    return '&lt;div class="admin-row" data-row="' + esc(h.row) + '" data-date="' + esc(h.date) + '"&gt;' +
+      '&lt;div class="admin-row-main"&gt;&lt;div class="admin-row-title"&gt;' + esc(h.date + ' · ' + holidayName(h)) + '&lt;/div&gt;' +
+      '&lt;div class="admin-row-sub"&gt;' + esc(sub) + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div class="admin-row-actions"&gt;' +
+        '&lt;button type="button" class="icon-btn" data-act="edit"&gt;' + esc(t('edit')) + '&lt;/button&gt;' +
+        '&lt;button type="button" class="icon-btn danger" data-act="del"&gt;' + esc(t('del')) + '&lt;/button&gt;' +
+      '&lt;/div&gt;&lt;/div&gt;';
+  }).join('');
+}
+function renderStaffFormTexts() {
+  if ($('staffSaveText')) $('staffSaveText').textContent = state.staff.form.busy ? t('saving') : t('save');
+  if ($('sickSaveText')) $('sickSaveText').textContent = state.staff.sick.busy ? t('saving') : t('save');
+  if ($('staffSheetTitle') &amp;&amp; state.staff.form.open) $('staffSheetTitle').textContent = state.staff.form.row ? t('staffEditTitle') : t('staffNewTitle');
+  if ($('holidaySaveText')) $('holidaySaveText').textContent = state.staff.holiday.busy ? t('saving') : t('save');
+  if ($('noticeSaveText')) $('noticeSaveText').textContent = state.staff.notice.busy ? t('saving') : t('save');
+  if ($('noticeSheetTitle') &amp;&amp; state.staff.notice.open) $('noticeSheetTitle').textContent = state.staff.notice.row ? t('noticeEditTitle') : t('noticeNewTitle');
+  renderShiftDynamicLabels();
+  renderCompSummary();
+}
+/* 대체휴무 요약 — 발생(저장값) · 사용(입력값) · 잔여 = 발생 − 사용 실시간 */
+function dueHolidayCountNow() {
+  var hs = (state.staff.data &amp;&amp; state.staff.data.holidays) || [];
+  var today = todayBangkok();
+  var n = 0;
+  hs.forEach(function (h) { if (h &amp;&amp; h.date &amp;&amp; String(h.date) &lt;= today) n++; });
+  return n;
+}
+function renderCompSummary() {
+  var el = $('sfCompSummary'); if (!el) return;
+  var f = state.staff.form || {};
+  var earned = Math.max(0, Number(f.compEarned) || 0);
+  var used = Math.max(0, Number($('sfComp').value || 0) || 0);
+  el.textContent = t('staffCompSummaryFmt', { e: earned, u: used, r: earned - used });
+}
+/* 시프트 드롭다운 — 고정 선택지 외 저장된 레거시 문자열도 option으로 유지(데이터 손실 방지) */
+var SHIFT_FIXED_VALUES = ['', '오픈', '미들', '클로즈', '풀타임'];
+function renderShiftDynamicLabels() {
+  var dyn = document.querySelectorAll('#sfShift option[data-dynamic]');
+  for (var i = 0; i &lt; dyn.length; i++) dyn[i].textContent = state.lang !== 'ko' ? shiftLabel(dyn[i].value) : dyn[i].value;
+}
+function ensureShiftOption(val) {
+  var sel = $('sfShift'); if (!sel) return;
+  val = String(val == null ? '' : val);
+  var old = sel.querySelectorAll('option[data-dynamic]');
+  for (var i = 0; i &lt; old.length; i++) old[i].parentNode.removeChild(old[i]);
+  if (val &amp;&amp; SHIFT_FIXED_VALUES.indexOf(val) &lt; 0) {
+    var opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = state.lang !== 'ko' ? shiftLabel(val) : val;
+    opt.setAttribute('data-dynamic', '1');
+    sel.appendChild(opt);
+  }
+  sel.value = val;
+}
+function findStaff(id) {
+  var list = (state.staff.data &amp;&amp; state.staff.data.staff) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(id) || String(list[i].id) === String(id)) return list[i]; }
+  return null;
+}
+function findNotice(rowOrId) {
+  var list = (state.staff.data &amp;&amp; state.staff.data.notices) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(rowOrId) || String(list[i].id) === String(rowOrId)) return list[i]; }
+  return null;
+}
+function findHoliday(row) {
+  var list = (state.staff.data &amp;&amp; state.staff.data.holidays) || [];
+  for (var i = 0; i &lt; list.length; i++) { if (String(list[i].row) === String(row)) return list[i]; }
+  return null;
+}
+function setToggle(btn, on) { if (!btn) return; btn.classList.toggle('on', !!on); btn.textContent = on ? 'Y' : 'N'; }
+
+function openStaffSheet(s) {
+  var f = state.staff.form;
+  f.open = true; f.row = s ? s.row : 0; f.busy = false;
+  f.perms = (s &amp;&amp; s.permissions) ? { attendance: !!s.permissions.attendance, invoiceUpload: !!s.permissions.invoiceUpload, invoicePay: !!s.permissions.invoicePay, report: !!s.permissions.report } : { attendance: true, invoiceUpload: false, invoicePay: false, report: false };
+  f.sc = s ? !!s.scEligible : true;
+  f.compEarned = s ? (Number(s.compEarned) || 0) : dueHolidayCountNow();
+  $('sfId').value = s ? s.id : '';
+  $('sfLogin').value = s ? (s.loginId || '') : '';
+  $('sfName').value = s ? (s.name || '') : '';
+  $('sfJob').value = s ? (s.job || '') : '';
+  $('sfNat').value = s ? (s.nationality || '') : '';
+  ensureShiftOption(s ? (s.shift || '') : '');
+  $('sfRole').value = s &amp;&amp; String(s.role).toLowerCase() === 'owner' ? 'owner' : 'staff';
+  $('sfBase').value = s &amp;&amp; Number(s.baseSalary) &gt; 0 ? s.baseSalary : '';
+  $('sfComp').value = s ? (s.compUsed || 0) : 0;
+  renderCompSummary();
+  $('sfJoin').value = s ? (s.joinDate || '') : '';
+  $('sfContract').value = s ? (s.contractEnd || '') : '';
+  $('sfVisa').value = s ? (s.visaEnd || '') : '';
+  $('sfMemo').value = s ? (s.memo || '') : '';
+  var pbtns = document.querySelectorAll('#sfPerms .toggle-btn');
+  for (var i = 0; i &lt; pbtns.length; i++) { var k = pbtns[i].getAttribute('data-perm'); setToggle(pbtns[i], f.perms[k]); }
+  setToggle($('sfSc'), f.sc);
+  $('staffError').hidden = true;
+  $('staffSheetTitle').textContent = s ? t('staffEditTitle') : t('staffNewTitle');
+  $('staffSheet').hidden = false; $('staffBackdrop').hidden = false;
+  $('staffSheet').scrollTop = 0;
+}
+function closeStaffSheet() {
+  var sh = $('staffSheet'); if (!sh) return;
+  sh.hidden = true; $('staffBackdrop').hidden = true; state.staff.form.open = false; state.staff.form.busy = false;
+}
+function saveStaffForm() {
+  var f = state.staff.form; if (f.busy || !f.open) return;
+  var name = ($('sfName').value || '').trim();
+  if (!name) { $('staffError').textContent = t('staffErrName'); $('staffError').hidden = false; return; }
+  var idVal = ($('sfId').value || '').trim();
+  var payload = {
+    name: name, job: ($('sfJob').value || '').trim(), nationality: ($('sfNat').value || '').trim(),
+    shift: ($('sfShift').value || '').trim(), baseSalary: Number($('sfBase').value || 0) || 0,
+    joinDate: $('sfJoin').value || '', contractEnd: $('sfContract').value || '', visaEnd: $('sfVisa').value || '',
+    memo: ($('sfMemo').value || '').trim(), loginId: ($('sfLogin').value || '').trim() || (idVal || '').toLowerCase(),
+    role: $('sfRole').value === 'owner' ? 'owner' : 'staff',
+    permissions: { attendance: !!f.perms.attendance, invoiceUpload: !!f.perms.invoiceUpload, invoicePay: !!f.perms.invoicePay, report: !!f.perms.report },
+    scEligible: !!f.sc, compUsed: Number($('sfComp').value || 0) || 0
+  };
+  if (idVal) payload.id = idVal;
+  if (f.row) payload.row = f.row;
+  f.busy = true; $('staffSave').disabled = true; renderStaffFormTexts(); $('staffError').hidden = true;
+  Bridge.saveStaffMember(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('staffSave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      if (res.data &amp;&amp; res.data.ok) { state.staff.data = res.data; if (res.data.notices) { state.notices.list = res.data.notices; state.notices.loaded = true; } }
+      var created = !!res.created;
+      closeStaffSheet();
+      showToast(created ? t('staffAdded') : t('staffSaved'));
+      renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeStaffSheet(); handleSessionExpired(); }
+    else {
+      var msg = (res &amp;&amp; res.message) ? res.message : t('staffSaveFail');
+      if (res &amp;&amp; res.error === 'DUPLICATE_ID') msg = t('staffErrDupId');
+      else if (res &amp;&amp; res.error === 'INVALID_ID') msg = t('staffErrId');
+      else if (res &amp;&amp; res.error === 'FORBIDDEN') msg = t('staffNoPerm');
+      else if (res &amp;&amp; res.error === 'INVALID_INPUT') msg = t('staffErrName');
+      $('staffError').textContent = msg; $('staffError').hidden = false;
+    }
+  }, function () {
+    f.busy = false; $('staffSave').disabled = false; renderStaffFormTexts();
+    $('staffError').textContent = t('staffSaveFail'); $('staffError').hidden = false;
+  });
+}
+function resetPinFor(id) {
+  var s = findStaff(id); if (!s) return;
+  Bridge.resetStaffPin(state.auth.token, id).then(function (res) {
+    if (res &amp;&amp; res.ok) { showToast(t('staffPinResetDone', { name: personName(s.name, id) })); loadStaffAdmin(true); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('staffPinResetFail'));
+  }, function () { showToast(t('staffPinResetFail')); });
+}
+
+/* ---------------- v7: 지정 공휴일 관리 (owner) ---------------- */
+function openHolidaySheet(h) {
+  var f = state.staff.holiday;
+  f.open = true; f.row = h ? h.row : 0; f.busy = false;
+  $('hfDate').value = h ? h.date : '';
+  $('hfNameKo').value = h ? (h.nameKo || '') : '';
+  $('hfNameTh').value = h ? (h.nameTh || '') : '';
+  $('hfNameEn').value = h ? (h.nameEn || '') : '';
+  $('hfNote').value = h ? (h.note || '') : '';
+  $('holidayError').hidden = true;
+  $('holidaySheet').hidden = false; $('holidayBackdrop').hidden = false;
+}
+function closeHolidaySheet() {
+  var sh = $('holidaySheet'); if (!sh) return;
+  sh.hidden = true; $('holidayBackdrop').hidden = true; state.staff.holiday.open = false; state.staff.holiday.busy = false;
+}
+function saveHolidayForm() {
+  var f = state.staff.holiday; if (f.busy || !f.open) return;
+  var date = ($('hfDate').value || '').trim();
+  var nk = ($('hfNameKo').value || '').trim(), nt = ($('hfNameTh').value || '').trim(), ne = ($('hfNameEn').value || '').trim();
+  if (!date) { $('holidayError').textContent = t('holidayErrDate'); $('holidayError').hidden = false; return; }
+  if (!nk &amp;&amp; !nt) { $('holidayError').textContent = t('holidayErrName'); $('holidayError').hidden = false; return; }
+  var payload = { date: date, nameKo: nk, nameTh: nt, nameEn: ne, note: ($('hfNote').value || '').trim() };
+  if (f.row) payload.row = f.row;
+  f.busy = true; $('holidaySave').disabled = true; renderStaffFormTexts(); $('holidayError').hidden = true;
+  Bridge.saveHoliday(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('holidaySave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      if (state.staff.data) state.staff.data.holidays = res.holidays || [];
+      closeHolidaySheet(); showToast(t('holidaySaved')); renderStaffTab();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { $('holidayError').textContent = t('staffNoPerm'); $('holidayError').hidden = false; }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeHolidaySheet(); handleSessionExpired(); }
+    else { $('holidayError').textContent = (res &amp;&amp; res.message) ? res.message : t('holidaySaveFail'); $('holidayError').hidden = false; }
+  }, function () {
+    f.busy = false; $('holidaySave').disabled = false; renderStaffFormTexts();
+    $('holidayError').textContent = t('holidaySaveFail'); $('holidayError').hidden = false;
+  });
+}
+function deleteHolidayRow(row) {
+  Bridge.deleteHoliday(state.auth.token, row).then(function (res) {
+    if (res &amp;&amp; res.ok) { if (state.staff.data) state.staff.data.holidays = res.holidays || []; showToast(t('holidayDeleted')); renderStaffTab(); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('holidaySaveFail'));
+  }, function () { showToast(t('holidaySaveFail')); });
+}
+
+/* ---------------- v7: 공지·매뉴얼 관리 (owner) ---------------- */
+function openNoticeSheet(n) {
+  var f = state.staff.notice;
+  f.open = true; f.row = n ? n.row : 0; f.id = n ? (n.id || '') : ''; f.busy = false;
+  $('nfType').value = n &amp;&amp; n.type === 'MANUAL' ? 'MANUAL' : 'NOTICE';
+  $('nfCategory').value = n ? (n.category || '') : '';
+  setToggle($('nfPinned'), n ? !!n.pinned : false);
+  $('nfTitleKo').value = n ? (n.titleKo || '') : '';
+  $('nfTitleTh').value = n ? (n.titleTh || '') : '';
+  $('nfBodyKo').value = n ? (n.bodyKo || '') : '';
+  $('nfBodyTh').value = n ? (n.bodyTh || '') : '';
+  $('nfLink').value = n ? (n.link || '') : '';
+  $('noticeError').hidden = true;
+  $('noticeSheetTitle').textContent = n ? t('noticeEditTitle') : t('noticeNewTitle');
+  $('noticeSheet').hidden = false; $('noticeBackdrop').hidden = false;
+  $('noticeSheet').scrollTop = 0;
+}
+function closeNoticeSheet() {
+  var sh = $('noticeSheet'); if (!sh) return;
+  sh.hidden = true; $('noticeBackdrop').hidden = true; state.staff.notice.open = false; state.staff.notice.busy = false;
+}
+function saveNoticeForm() {
+  var f = state.staff.notice; if (f.busy || !f.open) return;
+  var tk = ($('nfTitleKo').value || '').trim(), tt = ($('nfTitleTh').value || '').trim();
+  if (!tk &amp;&amp; !tt) { $('noticeError').textContent = t('noticeErrTitle'); $('noticeError').hidden = false; return; }
+  var editing = f.row ? findNotice(f.row) : null;
+  var payload = {
+    type: $('nfType').value === 'MANUAL' ? 'MANUAL' : 'NOTICE', category: ($('nfCategory').value || '').trim(),
+    pinned: $('nfPinned').classList.contains('on'),
+    titleKo: tk, titleTh: tt, bodyKo: $('nfBodyKo').value || '', bodyTh: $('nfBodyTh').value || '',
+    link: ($('nfLink').value || '').trim()
+  };
+  if (f.row) { payload.row = f.row; payload.id = f.id; }
+  if (editing &amp;&amp; editing.date) payload.date = editing.date;
+  f.busy = true; $('noticeSave').disabled = true; renderStaffFormTexts(); $('noticeError').hidden = true;
+  Bridge.saveNotice(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('noticeSave').disabled = false; renderStaffFormTexts();
+    if (res &amp;&amp; res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      closeNoticeSheet(); showToast(t('noticeSaved'));
+      renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { $('noticeError').textContent = t('staffNoPerm'); $('noticeError').hidden = false; }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeNoticeSheet(); handleSessionExpired(); }
+    else { $('noticeError').textContent = (res &amp;&amp; res.message) ? res.message : t('noticeSaveFail'); $('noticeError').hidden = false; }
+  }, function () {
+    f.busy = false; $('noticeSave').disabled = false; renderStaffFormTexts();
+    $('noticeError').textContent = t('noticeSaveFail'); $('noticeError').hidden = false;
+  });
+}
+function toggleNoticePin(rowOrId) {
+  var n = findNotice(rowOrId); if (!n) return;
+  var payload = { row: n.row, id: n.id, type: n.type, category: n.category, pinned: !n.pinned, titleKo: n.titleKo, titleTh: n.titleTh, bodyKo: n.bodyKo, bodyTh: n.bodyTh, link: n.link, date: n.date, author: n.author };
+  Bridge.saveNotice(state.auth.token, payload).then(function (res) {
+    if (res &amp;&amp; res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      showToast(t('noticeSaved')); renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('noticeSaveFail'));
+  }, function () { showToast(t('noticeSaveFail')); });
+}
+function deleteNoticeRow(rowOrId) {
+  Bridge.deleteNotice(state.auth.token, rowOrId).then(function (res) {
+    if (res &amp;&amp; res.ok) {
+      var list = res.notices || [];
+      if (state.staff.data) state.staff.data.notices = list;
+      state.notices.list = list; state.notices.loaded = true;
+      showToast(t('noticeDeleted')); renderStaffTab(); renderNotices();
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('staffNoPerm'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast(t('noticeSaveFail'));
+  }, function () { showToast(t('noticeSaveFail')); });
+}
+
+/* ---------------- v7: 급여명세서 (A4/모바일 인쇄) ---------------- */
+function closePayslip() {
+  state.payslip.open = false; state.payslip.data = null; state.payslip.error = '';
+  var ov = $('payslipOverlay'); if (ov) ov.hidden = true;
+}
+function openPayslip(staffId, month) {
+  if (!staffId) return;
+  state.payslip = { open: true, loading: true, data: null, staffId: staffId, month: month || '', error: '' };
+  $('payslipOverlay').hidden = false;
+  $('payslipOverlay').scrollTop = 0;
+  $('psDoc').innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('payLoading')) + '&lt;/div&gt;';
+  Bridge.getPayslip(state.auth.token, staffId, month).then(function (res) {
+    state.payslip.loading = false;
+    if (res &amp;&amp; res.ok) { state.payslip.data = res; state.payslip.month = res.month; renderPayslip(); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') { closePayslip(); showToast(t('staffNoPerm')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closePayslip(); handleSessionExpired(); }
+    else { state.payslip.error = (res &amp;&amp; (res.message || res.error)) ? (res.message || res.error) : t('payFail'); renderPayslip(); }
+  }, function (err) { state.payslip.loading = false; state.payslip.error = String(err &amp;&amp; err.message || err) || t('payFail'); renderPayslip(); });
+}
+function psKv(k, v) { return '&lt;div class="ps-kv"&gt;&lt;span class="k"&gt;' + esc(k) + '&lt;/span&gt;&lt;b&gt;' + esc(v) + '&lt;/b&gt;&lt;/div&gt;'; }
+function psMoney(v) { return thb(v); }
+function renderPayslip() {
+  var ov = $('payslipOverlay'); var doc = $('psDoc');
+  if (!ov || !doc) return;
+  if (!state.payslip.open) { ov.hidden = true; return; }
+  if (state.payslip.loading) { doc.innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('payLoading')) + '&lt;/div&gt;'; return; }
+  if (state.payslip.error || !state.payslip.data) {
+    doc.innerHTML = '&lt;div class="inv-empty"&gt;' + esc(t('payFail')) + (state.payslip.error ? ' · ' + esc(state.payslip.error) : '') + '&lt;/div&gt;';
+    return;
+  }
+  var d = state.payslip.data;
+  var st = d.staff || {};
+  var dn = personName(st.name, st.id);
+  var monthTxt = d.month;
+  var comp = d.compLeave || { earned: 0, used: 0, remaining: 0, dates: [] };
+  var baseTxt = d.baseEntered ? psMoney(d.baseSalary) : ('— (' + t('payUnentered') + ')');
+  var html = '';
+  html += '&lt;div class="ps-head"&gt;&lt;div&gt;&lt;div class="ps-company"&gt;Elder Burger Thonglor&lt;/div&gt;&lt;div class="ps-doc-title"&gt;' + esc(t('payDocTitle')) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ps-meta"&gt;' + esc(t('payMonth') + ' ' + monthTxt) + '&lt;br&gt;' + esc(t('payGenAt', { ts: d.generatedAt || '' })) + '&lt;/div&gt;&lt;/div&gt;';
+  html += '&lt;div class="ps-grid"&gt;' +
+    psKv(t('payEmployee'), dn) + psKv(t('payJob'), jobLabel(st.job)) +
+    psKv(t('payStaffId'), st.id || '') + psKv(t('payDays'), t('payDayUnit', { n: d.daysAttended })) +
+    '&lt;/div&gt;';
+  html += '&lt;div class="ps-sec-title"&gt;' + esc(t('payEarnings')) + '&lt;/div&gt;';
+  html += psKv(t('payBase'), baseTxt);
+  html += psKv(t('paySc'), psMoney(d.scTotal));
+  html += psKv(t('payTips'), psMoney(d.tips));
+  html += psKv(t('payDeduct'), '-฿' + fmt2(d.deduction));
+  html += psKv(t('paySso'), '-฿' + fmt2(d.sso));
+  if (!d.scEligible) html += '&lt;div class="ps-note"&gt;' + esc(t('payScExcluded')) + '&lt;/div&gt;';
+  html += '&lt;div class="ps-total"&gt;&lt;div&gt;&lt;div class="k"&gt;' + esc(t('payNet')) + '&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div style="text-align:right"&gt;&lt;div class="v"&gt;' + esc(psMoney(d.net)) + '&lt;/div&gt;' +
+    '&lt;div class="krw"&gt;' + esc(krw(d.krw)) + ' · ' + esc(t('payKrwFmt', { fx: d.fx })) + '&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;';
+  html += '&lt;div class="ps-sec-title"&gt;' + esc(t('payComp')) + '&lt;/div&gt;';
+  html += '&lt;div class="ps-grid"&gt;' +
+    psKv(t('payCompEarned'), t('payCompUnit', { n: comp.earned })) +
+    psKv(t('payCompUsed'), t('payCompUnit', { n: comp.used })) +
+    psKv(t('payCompRemain'), t('payCompUnit', { n: comp.remaining })) +
+    '&lt;/div&gt;';
+  if (comp.dates &amp;&amp; comp.dates.length) {
+    var dts = comp.dates.map(function (x) {
+      var nm = state.lang === 'th' ? (x.nameTh || x.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? (x.nameEn || x.nameTh || '') : (x.nameKo || x.nameTh || x.nameEn || ''));
+      return x.date + ' ' + nm;
+    }).join(' / ');
+    html += '&lt;div class="ps-dates"&gt;' + esc(t('payCompDates') + ': ' + dts) + '&lt;/div&gt;';
+  }
+  html += '&lt;div class="ps-sec-title"&gt;' + esc(t('payScDetail')) + '&lt;/div&gt;';
+  var det = d.details || [];
+  if (det.length) {
+    html += '&lt;table class="ps-tbl"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;' + esc(t('payColDate')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColSales')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColPool')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColStaff')) + '&lt;/th&gt;&lt;th&gt;' + esc(t('payColShare')) + '&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;';
+    det.forEach(function (x) {
+      html += '&lt;tr&gt;&lt;td&gt;' + esc(x.date) + '&lt;/td&gt;&lt;td&gt;' + esc(fmt2(x.baseSales)) + '&lt;/td&gt;&lt;td&gt;' + esc(fmt2(x.pool)) + '&lt;/td&gt;&lt;td&gt;' + esc(String(x.staffCount)) + '&lt;/td&gt;&lt;td&gt;' + esc(fmt2(x.share)) + '&lt;/td&gt;&lt;/tr&gt;';
+    });
+    html += '&lt;tr class="total"&gt;&lt;td&gt;' + esc(t('payTotal')) + '&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;' + esc(fmt2(d.scTotal)) + '&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;';
+  } else {
+    html += '&lt;div class="ps-note"&gt;' + esc(t('payUnentered')) + '&lt;/div&gt;';
+  }
+  html += '&lt;div class="ps-note"&gt;' + esc(t('payNote')) + '&lt;/div&gt;';
+  doc.innerHTML = html;
+}
+
+/* ---------------- v7.8: 발주 관리 (발주 탭) — v7.9 품목명 3중 분리 · 보관 구역 6종 · 검색 · 재확인/단가 수정 ---------------- */
+var ORD_ZONES = ['건식창고', '냉장고', '냉동고', '홀비품', '음료', '창고'];
+var TH_ORDER_ZONE_MAP = { '건식창고': 'คลังของแห้ง', '냉장고': 'ตู้เย็น', '냉동고': 'ตู้แช่แข็ง', '홀비품': 'อุปกรณ์หน้าร้าน', '음료': 'เครื่องดื่ม', '창고': 'คลังสินค้า' };
+var ORD_UNIT_KO_MAP = {
+  'KG': 'kg', 'kg': 'kg', 'Pack': '팩', 'PACK': '팩', 'pack': '팩', 'แพ็ค': '팩', 'แพ็ก': '팩',
+  'PC': '개', 'Pcs': '개', 'pcs': '개', 'EACH': '개', 'ชิ้น': '개',
+  'ลัง': '박스', 'CS': '박스', 'กล่อง': '박스', 'ถุง': '봉', 'กระปุก': '병', 'ขวด': '병',
+  'ก้อน': '덩어리', 'รีม': '연', 'แกลลอน': '갤런', 'BOTTLE': '병', 'รัง': '판'
+};
+var TH_UNIT_MAP = { 'KG': 'กก.', 'Pack': 'แพ็ค', 'PACK': 'แพ็ค', 'PC': 'ชิ้น', 'Pcs': 'ชิ้น', 'EACH': 'ชิ้น', 'BOTTLE': 'ขวด', 'CS': 'ลัง' };
+var ORD_VENDOR_ORDER_FOR_RANK = ['Kingdom', 'Freshket', 'SiamFood', 'Makro', 'ThaiNamthip', 'Jidubang', 'Delish Foods', 'Villa Market', 'Shopee', 'BakeSome', 'OfficeMate', 'Global Food', 'Amornrat Praram 9', 'VJ Group', 'TikTok Shop'];
+var ORD_CHECK_SVG = '&lt;svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"&gt;&lt;path d="M5 12.5l4.2 4.2L19 7"/&gt;&lt;/svg&gt;';
+function ordVendorRank(v) { var i = ORD_VENDOR_ORDER_FOR_RANK.indexOf(String(v || '')); return i &lt; 0 ? 99 : i; }
+function ordZoneLabel(z) {
+  var k = String(z == null ? '' : z);
+  if (state.lang === 'th') return TH_ORDER_ZONE_MAP[k] || thClean(k);
+  if (state.lang === 'en') return EN_ORDER_ZONE_MAP[k] || enFree(k) || k;
+  if (state.lang === 'my') return MY_ORDER_ZONE_MAP[k] || myFree(k) || k;
+  return k || '창고';
+}
+function ordZoneOf(it) {
+  var z = it &amp;&amp; it.storageZone ? String(it.storageZone) : '';
+  if (ORD_ZONES.indexOf(z) &gt;= 0) return z;
+  var c = it ? String(it.category || '') : '';
+  if (c === '음료') return '음료';
+  if (c === '위생·청소') return '창고';
+  if (c === '홀 비품·포장') return '홀비품';
+  if (c === '야채류' || c === '육류') return '냉장고';
+  return '건식창고';
+}
+/** 단위 표시: 한국어 모드 = 한국어 단위(팩/개/박스…) · 태국어 모드 = 태국어 단위 (원문 단위는 발주 문구에 그대로 사용) */
+function ordUnitLabel(u) {
+  var s = String(u == null ? '' : u).trim();
+  if (!s) return '';
+  if (state.lang === 'th') return TH_UNIT_MAP[s] || thClean(s);
+  if (state.lang === 'en') return EN_UNIT_MAP[s] || enFree(s) || s;
+  if (state.lang === 'my') return MY_UNIT_MAP[s] || myFree(s) || s;
+  if (ORD_UNIT_KO_MAP[s] !== undefined) return ORD_UNIT_KO_MAP[s];
+  return s;
+}
+/** 태국어 모드에서 업체 주문명(원문) 중 한글 부분을 제거 (한글 0건 보장) */
+function ordOrderNameThClean(s) {
+  var out = String(s == null ? '' : s);
+  out = out.replace(/\s*\[[^\]]*[\uAC00-\uD7A3][^\]]*\]/g, ' ').replace(/\s*\([^)]*[\uAC00-\uD7A3][^)]*\)/g, ' ');
+  out = out.replace(/[\uAC00-\uD7A3]+/g, ' ');
+  out = out.replace(/\s*\/\s*(?=\/|$)/g, ' ').replace(/\s{2,}/g, ' ').trim();
+  return out || '—';
+}
+/** 품목 표시명 — 한국어 모드: 깔끔한 한국어 품목명만 / 태국어 모드: 태국어 품목명 (한글 0건) */
+function ordItemTitle(it) {
+  if (!it) return '';
+  if (state.lang === 'th') return thClean(it.nameTh || it.name || '');
+  if (state.lang === 'en') return enFree(it.nameEn || it.name || it.nameTh || '') || '—';
+  if (state.lang === 'my') return myFree(it.nameEn || it.name || it.nameTh || '') || '—';
+  return String(it.nameKo || it.name || '');
+}
+function ordItemTitleById(id, fallback) {
+  var it = ordItemById(id);
+  if (it) return ordItemTitle(it);
+  return rawFree(fallback || '');
+}
+/** 해당 업체 인보이스 원문 주문명 (없으면 기본 거래처 주문명 → 표준 품목명 순으로 대체) */
+function ordOrderName(it, vendor) {
+  if (!it) return '';
+  var on = it.orderNames || {};
+  var v = String(vendor || '').trim();
+  if (v) {
+    if (on[v]) return String(on[v]);
+    var keys = Object.keys(on);
+    for (var i = 0; i &lt; keys.length; i++) { if (String(keys[i]).toLowerCase() === v.toLowerCase()) return String(on[keys[i]]); }
+  }
+  if (it.primaryVendor &amp;&amp; on[it.primaryVendor]) return String(on[it.primaryVendor]);
+  var ks = Object.keys(on);
+  if (ks.length) return String(on[ks[0]]);
+  return String(it.name || '');
+}
+function ordOrderNameDisplay(it, vendor) {
+  var s = ordOrderName(it, vendor);
+  if (state.lang !== 'ko') return ordOrderNameThClean(s);
+  return s;
+}
+function loadOrdering(force) {
+  if (!state.auth.token || !state.auth.staff) return;
+  if (state.order.loading) return;
+  if (state.order.loaded &amp;&amp; !force) { renderOrdering(); return; }
+  state.order.loading = true;
+  renderOrdering();
+  Bridge.getOrderingData(state.auth.token).then(function (res) {
+    state.order.loading = false;
+    if (res &amp;&amp; res.ok) applyOrderingData(res);
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else { showToast(t('ordLoadFail')); renderOrdering(); }
+  }, function () { state.order.loading = false; showToast(t('ordLoadFail')); renderOrdering(); });
+}
+function applyOrderingData(res) {
+  if (!res || !res.ok) return;
+  state.order.data = res;
+  state.order.loaded = true;
+  var ids = {};
+  (res.items || []).forEach(function (it) { ids[it.id] = true; });
+  Object.keys(state.order.sel || {}).forEach(function (id) { if (!ids[id]) delete state.order.sel[id]; });
+  var pendRows = {};
+  (res.pending || []).forEach(function (p) { pendRows[String(p.row)] = true; });
+  Object.keys(state.order.pendingEdit || {}).forEach(function (r) { if (!pendRows[r]) delete state.order.pendingEdit[r]; });
+  renderOrdering();
+}
+function ordItemById(id) {
+  var list = (state.order.data &amp;&amp; state.order.data.items) || [];
+  for (var i = 0; i &lt; list.length; i++) if (list[i].id === id) return list[i];
+  return null;
+}
+function ordTrimNum(n) {
+  var x = Number(n);
+  if (!isFinite(x)) return String(n == null ? '' : n);
+  return String(Math.round(x * 100) / 100);
+}
+function ordPriceAgeText(v) {
+  if (!v || v.ageDays === null || v.ageDays === undefined) return '';
+  var age = Number(v.ageDays);
+  if (age &lt;= 0) return t('ordPriceToday');
+  if (age &gt;= 14) return t('ordPriceStaleFmt', { d: age });
+  return t('ordPriceDaysFmt', { d: age });
+}
+function ordSearchMatch(it, q) {
+  if (!q) return true;
+  var parts = [it.nameKo, it.nameTh, it.name, it.category, it.note];
+  var on = it.orderNames || {};
+  Object.keys(on).forEach(function (k) { parts.push(k); parts.push(on[k]); });
+  (it.vendors || []).forEach(function (v) { parts.push(v.vendor); parts.push(v.unit); });
+  parts.push(ordZoneLabel(ordZoneOf(it)));
+  return parts.join(' ').toLowerCase().indexOf(q) &gt;= 0;
+}
+/** 검색 중이면 전체(활성) 품목에서, 아니면 오늘 체크할 품목/전체 품목 뷰에서 (구역 필터 전) */
+function ordBaseItems() {
+  var d = state.order.data || {};
+  var items = (d.items || []).filter(function (x) { return x.active; });
+  var q = String(state.order.search || '').trim().toLowerCase();
+  if (q) return items.filter(function (x) { return ordSearchMatch(x, q); });
+  if (state.order.showAll) return items;
+  return items.filter(function (x) { return x.due; });
+}
+function ordFilteredItems() {
+  var items = ordBaseItems();
+  var z = state.order.zone || '';
+  if (z) items = items.filter(function (x) { return ordZoneOf(x) === z; });
+  return items;
+}
+/** 체크 완료(체크 + 발주 수량 입력) 품목인지 */
+function ordIsDoneItem(id) {
+  if (!state.order.sel || !state.order.sel[id]) return false;
+  return (Number((state.order.qty || {})[id]) || 0) &gt; 0;
+}
+/** 14일+ 경과(재확인) 거래처 단가 목록 */
+function ordStalePairs() {
+  var d = state.order.data || {};
+  var out = [];
+  (d.items || []).forEach(function (it) {
+    if (!it.active) return;
+    (it.vendors || []).forEach(function (v) {
+      if (v.stale) out.push({ item: it, vendor: v.vendor, price: v.price, unit: v.unit || it.unit || '', lastConfirmed: v.lastConfirmed || '', ageDays: v.ageDays, orderName: ordOrderName(it, v.vendor) });
+    });
+  });
+  out.sort(function (a, b) { return (ordVendorRank(a.vendor) - ordVendorRank(b.vendor)) || String(a.item.id).localeCompare(String(b.item.id)); });
+  return out;
+}
+function ordItemHtml(it) {
+  var sel = !!state.order.sel[it.id];
+  var tags = '';
+  if (it.cycleDays &lt;= 1) tags += '&lt;span class="ord-badge daily"&gt;' + esc(t('ordDailyBadge')) + '&lt;/span&gt;';
+  else tags += '&lt;span class="ord-badge"&gt;' + esc(t('ordCycleFmt', { n: it.cycleDays })) + '&lt;/span&gt;';
+  if (it.due &amp;&amp; it.cycleDays &gt; 1) tags += '&lt;span class="ord-badge due"&gt;' + esc(t(it.dueReason === 'never' ? 'ordNeverBadge' : 'ordDueBadge')) + '&lt;/span&gt;';
+  if (it.manual) tags += '&lt;span class="ord-badge manual"&gt;' + esc(t('ordManualBadge')) + '&lt;/span&gt;';
+  if (!it.active) tags += '&lt;span class="ord-badge off"&gt;' + esc(t('ordInactiveBadge')) + '&lt;/span&gt;';
+  var meta = tags + '&lt;span&gt;' + esc(orderCatLabel(it.category)) + '&lt;/span&gt;';
+  meta += '&lt;span&gt;' + esc(it.lastCheckDate ? t('ordLastCheckFmt', { d: it.lastCheckDate }) : t('ordNoDate')) + '&lt;/span&gt;';
+  if (it.lastOrderDate) meta += '&lt;span&gt;' + esc(t('ordLastOrderFmt', { d: it.lastOrderDate })) + '&lt;/span&gt;';
+  var vchips = (it.vendors || []).map(function (v) {
+    var cls = 'ord-vchip' + (v.vendor === it.primaryVendor ? ' primary' : '') + (v.stale ? ' stale' : '');
+    var label = vendorLabel(v.vendor) + ' ฿' + fmt2(v.price) + (v.unit ? ' / ' + ordUnitLabel(v.unit) : '');
+    var ageTxt = ordPriceAgeText(v);
+    if (ageTxt) label += ' · ' + ageTxt;
+    var staleBtn = v.stale ? (' &lt;button type="button" class="ord-badge stale ord-stale-btn" data-act="recheck" data-item="' + esc(it.id) + '" data-vendor="' + esc(v.vendor) + '"&gt;' + esc(t('ordStaleBadge')) + '&lt;/button&gt;') : '';
+    return '&lt;span class="' + cls + '"&gt;' + esc(label) + staleBtn + '&lt;/span&gt;';
+  }).join('');
+  var stockVal = (state.order.stock &amp;&amp; state.order.stock[it.id] !== undefined) ? state.order.stock[it.id] : '';
+  var qtyVal = (state.order.qty &amp;&amp; state.order.qty[it.id] !== undefined) ? state.order.qty[it.id] : '';
+  var inputs = sel ? ('&lt;div class="ord-inputs"&gt;' +
+      '&lt;div class="ord-input-wrap"&gt;&lt;div class="ord-input-lbl"&gt;' + esc(t('ordStock')) + '&lt;/div&gt;&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-stock-input" data-item="' + esc(it.id) + '" value="' + esc(stockVal) + '"&gt;&lt;/div&gt;' +
+      '&lt;div class="ord-input-wrap"&gt;&lt;div class="ord-input-lbl"&gt;' + esc(t('ordQty')) + ' (' + esc(ordUnitLabel(it.unit || '')) + ')&lt;/div&gt;&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-num ord-qty-input" data-item="' + esc(it.id) + '" value="' + esc(qtyVal) + '"&gt;&lt;/div&gt;' +
+    '&lt;/div&gt;') : '';
+  var sub = '';
+  if (state.lang !== 'ko') {
+    var onTxt = ordOrderNameDisplay(it, it.primaryVendor);
+    if (onTxt &amp;&amp; onTxt !== '—') sub = '&lt;div class="ord-item-sub"&gt;' + esc(t('ordOrderNameFmt', { name: onTxt })) + '&lt;/div&gt;';
+  }
+  return '&lt;div class="ord-item' + (sel ? ' checked' : '') + (it.active ? '' : ' off') + '" data-item="' + esc(it.id) + '"&gt;' +
+    '&lt;div class="ord-item-top"&gt;&lt;button type="button" class="ord-check" data-act="toggle" data-item="' + esc(it.id) + '" aria-pressed="' + (sel ? 'true' : 'false') + '"&gt;' + (sel ? ORD_CHECK_SVG : '') + '&lt;/button&gt;' +
+    '&lt;div class="ord-item-body"&gt;&lt;div class="ord-item-name"&gt;' + esc(ordItemTitle(it)) + '&lt;/div&gt;' + sub +
+    '&lt;div class="ord-item-meta"&gt;' + meta + '&lt;/div&gt;' +
+    (vchips ? '&lt;div class="ord-vendors"&gt;' + vchips + '&lt;/div&gt;' : '') + inputs + '&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;';
+}
+function updateOrdSubmitUi() {
+  var btn = $('ordSubmitBtn'); if (!btn) return;
+  var selIds = Object.keys(state.order.sel || {});
+  var ready = 0;
+  selIds.forEach(function (id) { if ((Number((state.order.qty || {})[id]) || 0) &gt; 0) ready++; });
+  var txt = $('ordSubmitText');
+  if (txt) txt.textContent = state.order.submitting ? t('ordSubmitting') : (selIds.length ? t('ordSubmit', { n: ready }) : t('ordNoSelect'));
+  btn.disabled = !!state.order.submitting || selIds.length === 0;
+}
+function ordPendingHtml(p) {
+  var ed = (state.order.pendingEdit &amp;&amp; state.order.pendingEdit[p.row]) || {};
+  var qty = ed.qty !== undefined ? ed.qty : p.qty;
+  var vendor = ed.vendor !== undefined ? ed.vendor : p.vendor;
+  var it = ordItemById(p.itemId);
+  var vendors = (it &amp;&amp; it.vendors &amp;&amp; it.vendors.length) ? it.vendors : (vendor ? [{ vendor: vendor, price: p.price, unit: p.unit }] : []);
+  var vbtns = vendors.map(function (v) {
+    return '&lt;button type="button" class="ord-vsw-btn' + (v.vendor === vendor ? ' active' : '') + '" data-act="vendor" data-row="' + esc(p.row) + '" data-vendor="' + esc(v.vendor) + '"&gt;' + esc(vendorLabel(v.vendor)) + ' ฿' + esc(fmt2(v.price)) + '&lt;/button&gt;';
+  }).join('');
+  var nm = it ? ordItemTitle(it) : rawFree(p.itemName);
+  return '&lt;div class="ord-pend" data-row="' + esc(p.row) + '"&gt;' +
+    '&lt;div class="ord-pend-top"&gt;&lt;div style="min-width:0"&gt;&lt;div class="ord-pend-name"&gt;' + esc(nm) + '&lt;/div&gt;' +
+      '&lt;div class="ord-pend-sub"&gt;' + esc(t('ordReqByFmt', { name: personName(p.requesterName, p.requesterId), time: String(p.requestedAt || '').slice(5, 16) })) + ' · ' + esc(orderCatLabel(p.category)) + (p.stock !== null &amp;&amp; p.stock !== undefined ? ' · ' + esc(t('ordStockFmt', { s: ordTrimNum(p.stock) })) : '') + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div style="text-align:right"&gt;&lt;div class="ord-input-lbl"&gt;' + esc(t('ordQty')) + ' (' + esc(ordUnitLabel(p.unit || '')) + ')&lt;/div&gt;' +
+      '&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-pend-qty" data-row="' + esc(p.row) + '" data-field="qty" value="' + esc(qty) + '"&gt;&lt;/div&gt;&lt;/div&gt;' +
+    '&lt;div class="ord-pend-sub" style="margin-top:6px"&gt;' + esc(t('ordSwitchVendor')) + '&lt;/div&gt;' +
+    '&lt;div class="ord-vsw"&gt;' + vbtns + '&lt;/div&gt;' +
+    '&lt;div class="ord-pend-actions"&gt;&lt;button type="button" class="ord-mini-btn ghost" data-act="cancel" data-row="' + esc(p.row) + '"&gt;' + esc(t('ordCancel')) + '&lt;/button&gt;' +
+      '&lt;button type="button" class="ord-mini-btn" data-act="approve" data-row="' + esc(p.row) + '"' + (state.order.approving ? ' disabled' : '') + '&gt;' + esc(state.order.approving ? t('ordApproving') : t('ordApprove')) + '&lt;/button&gt;&lt;/div&gt;&lt;/div&gt;';
+}
+function ordThaiDate(ymd) {
+  var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(ymd || '');
+}
+function ordVendorOrderNameRow(r) {
+  var it = ordItemById(r.itemId);
+  var nm = it ? ordOrderName(it, r.vendor) : '';
+  return String(nm || r.itemName || '').trim();
+}
+/** 승인된 발주 이력 → 업체별 태국어 발주 문구 자동 분리 (품목명은 해당 업체 인보이스 원문 주문명만 출력) */
+function ordBuildVendorMessages(rows) {
+  var byVendor = {}, order = [];
+  (rows || []).forEach(function (r) {
+    var v = String(r.vendor || '').trim() || '—';
+    if (!byVendor[v]) { byVendor[v] = { vendor: v, rows: [], date: r.date || '' }; order.push(v); }
+    byVendor[v].rows.push(r);
+    if (String(r.date || '') &gt; byVendor[v].date) byVendor[v].date = r.date || '';
+  });
+  return order.map(function (v) {
+    var g = byVendor[v];
+    var lines = [];
+    lines.push('สวัสดีครับ ขอสั่งสินค้าสำหรับ Elder Burger Thonglor ประจำวันที่ ' + ordThaiDate(g.date));
+    lines.push('');
+    g.rows.forEach(function (r, i) {
+      lines.push((i + 1) + '. ' + ordVendorOrderNameRow(r) + ' — ' + ordTrimNum(r.qty) + ' ' + String(r.unit || '').trim());
+    });
+    lines.push('');
+    lines.push('รวม ' + g.rows.length + ' รายการ · ขอบคุณครับ');
+    return { vendor: v, date: g.date, text: lines.join('\n') };
+  });
+}
+function ordApprovedRowsForMsg() {
+  var d = state.order.data || {};
+  var hist = d.history || [];
+  var today = d.today || todayBangkok();
+  var approved = hist.filter(function (x) { return x.status === '승인'; });
+  var todayAppr = approved.filter(function (x) { return x.date === today; });
+  return { rows: todayAppr.length ? todayAppr : approved.slice(0, 30), today: todayAppr.length &gt; 0 };
+}
+function ordMsgHtml(rows) {
+  if (!rows || !rows.length) return '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordMsgEmpty')) + '&lt;/div&gt;&lt;/div&gt;';
+  return ordBuildVendorMessages(rows).map(function (m, idx) {
+    return '&lt;div class="ord-msg-group" data-vendor="' + esc(m.vendor) + '"&gt;&lt;div class="ord-msg-head"&gt;&lt;span class="ord-msg-vendor"&gt;' + esc(vendorLabel(m.vendor)) + '&lt;/span&gt;' +
+      '&lt;button type="button" class="ord-msg-copy" data-act="copy" data-idx="' + idx + '"&gt;' + esc(t('ordMsgCopy')) + '&lt;/button&gt;&lt;/div&gt;' +
+      '&lt;pre class="ord-msg-pre" data-raw-memo="1" data-vendor="' + esc(m.vendor) + '"&gt;' + esc(m.text) + '&lt;/pre&gt;&lt;/div&gt;';
+  }).join('');
+}
+function ordHistoryHtml(hist) {
+  var html = '', lastDate = '';
+  hist.forEach(function (h) {
+    if (h.date !== lastDate) { html += '&lt;div class="ord-hist-date"&gt;' + esc(h.date || '—') + '&lt;/div&gt;'; lastDate = h.date; }
+    var stCls = h.status === '승인' ? 'on' : (h.status === '취소' ? 'off' : 'due');
+    var sub = [orderCatLabel(h.category)];
+    if (h.stock !== null &amp;&amp; h.stock !== undefined) sub.push(t('ordStockFmt', { s: ordTrimNum(h.stock) }));
+    var by = [];
+    if (h.requesterName || h.requesterId) by.push(t('ordHistRequesterFmt', { name: personName(h.requesterName, h.requesterId) }));
+    if (h.confirmerName || h.confirmerId) by.push(t('ordHistConfirmerFmt', { name: personName(h.confirmerName, h.confirmerId) }));
+    if (by.length) sub.push(by.join(' · '));
+    html += '&lt;div class="ord-hist-row" data-status="' + esc(h.status) + '" data-row="' + esc(h.row) + '"&gt;&lt;div class="ord-hist-main"&gt;' +
+      '&lt;span class="ord-badge ' + stCls + '"&gt;' + esc(orderStatusLabel(h.status)) + '&lt;/span&gt; ' + esc(ordItemTitleById(h.itemId, h.itemName)) + ' · ' + esc(t('ordQtyFmt', { q: ordTrimNum(h.qty), u: ordUnitLabel(h.unit || '') })) + (h.vendor ? ' · ' + esc(vendorLabel(h.vendor)) : '') +
+      '&lt;div class="ord-hist-sub"&gt;' + esc(sub.join(' · ')) + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;div class="ord-hist-amt"&gt;' + esc(thb(h.amount)) + '&lt;/div&gt;&lt;/div&gt;';
+  });
+  return html;
+}
+function ordMasterHtml(items) {
+  if (!items.length) return '&lt;div class="ord-empty"&gt;' + esc(t('ordMasterEmpty')) + '&lt;/div&gt;';
+  var sorted = items.slice().sort(function (a, b) {
+    var za = ORD_ZONES.indexOf(ordZoneOf(a)), zb = ORD_ZONES.indexOf(ordZoneOf(b));
+    if (za !== zb) return za - zb;
+    return String(a.id).localeCompare(String(b.id));
+  });
+  return sorted.map(function (it) {
+    var tags = '&lt;span class="ord-badge"&gt;' + esc(ordZoneLabel(ordZoneOf(it))) + '&lt;/span&gt; ' +
+      '&lt;span class="ord-badge"&gt;' + esc(orderCatLabel(it.category)) + '&lt;/span&gt; ' +
+      '&lt;span class="ord-badge' + (it.cycleDays &lt;= 1 ? ' daily' : '') + '"&gt;' + esc(it.cycleDays &lt;= 1 ? t('ordDailyBadge') : t('ordCycleFmt', { n: it.cycleDays })) + '&lt;/span&gt;' +
+      (it.manual ? ' &lt;span class="ord-badge manual"&gt;' + esc(t('ordManualBadge')) + '&lt;/span&gt;' : '') +
+      (it.active ? '' : ' &lt;span class="ord-badge off"&gt;' + esc(t('ordInactiveBadge')) + '&lt;/span&gt;');
+    var vtxt = (it.vendors || []).map(function (v) { return vendorLabel(v.vendor) + ' ฿' + fmt2(v.price); }).join(' / ');
+    return '&lt;div class="ord-master-row" data-item="' + esc(it.id) + '"&gt;&lt;div style="min-width:0"&gt;&lt;div class="ord-hist-main"&gt;' + esc(ordItemTitle(it)) + '&lt;/div&gt;' +
+      '&lt;div class="ord-hist-sub"&gt;' + tags + (vtxt ? ' · ' + esc(vtxt) : '') + '&lt;/div&gt;&lt;/div&gt;' +
+      '&lt;button type="button" class="ord-master-edit" data-act="edit" data-item="' + esc(it.id) + '"&gt;' + esc(t('ordEdit')) + '&lt;/button&gt;&lt;/div&gt;';
+  }).join('');
+}
+function renderOrdering() {
+  var sec = $('tab-order'); if (!sec) return;
+  var d = state.order.data;
+  var owner = isOwner();
+  if (!d) {
+    $('ordTodayChip').textContent = state.order.loading ? t('staffNoData') : '—';
+    $('ordDueCount').textContent = '—';
+    $('ordItemList').innerHTML = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('staffNoData')) + '&lt;/div&gt;&lt;/div&gt;';
+    $('ordPendingList').innerHTML = ''; $('ordMsgList').innerHTML = ''; $('ordHistoryList').innerHTML = '';
+    $('ordMasterList').innerHTML = '';
+    $('ordDoneWrap').hidden = true;
+    $('ordRecheckBtn').hidden = true;
+    $('ordZoneTabs').innerHTML = '';
+    updateOrdSubmitUi();
+    return;
+  }
+  var today = d.today || todayBangkok();
+  $('ordTodayChip').textContent = t('ordTodayFmt', { d: today });
+  var zonesOrder = (Array.isArray(d.zones) &amp;&amp; d.zones.length) ? d.zones : ORD_ZONES;
+  var q = String(state.order.search || '').trim();
+  var searching = !!q;
+
+  // 구역 필터 탭 (현재 뷰 기준 개수 표시)
+  var baseAll = ordBaseItems();
+  var zcount = { '': baseAll.length };
+  zonesOrder.forEach(function (z) { zcount[z] = 0; });
+  baseAll.forEach(function (x) { var z = ordZoneOf(x); zcount[z] = (zcount[z] || 0) + 1; });
+  var zt = '&lt;button type="button" class="ord-zone-tab' + (!state.order.zone ? ' active' : '') + '" role="tab" aria-selected="' + (!state.order.zone ? 'true' : 'false') + '" data-zone=""&gt;' + esc(t('ordZoneAll')) + '&lt;span class="zc"&gt;' + zcount[''] + '&lt;/span&gt;&lt;/button&gt;';
+  zonesOrder.forEach(function (z) {
+    var act = state.order.zone === z;
+    zt += '&lt;button type="button" class="ord-zone-tab' + (act ? ' active' : '') + '" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" data-zone="' + esc(z) + '"&gt;' + esc(ordZoneLabel(z)) + '&lt;span class="zc"&gt;' + (zcount[z] || 0) + '&lt;/span&gt;&lt;/button&gt;';
+  });
+  $('ordZoneTabs').innerHTML = zt;
+
+  var items = ordFilteredItems();
+  $('ordListTitle').textContent = searching ? t('ordSearchTitle') : (state.order.showAll ? t('ordAllTitle') : t('ordTodayTitle'));
+  var dueCountEl = $('ordDueCount');
+  if (dueCountEl) dueCountEl.textContent = t('ordDueCountFmt', { n: items.length });
+  var toggleBtn = $('ordShowAllBtn');
+  toggleBtn.textContent = state.order.showAll ? t('ordShowDue') : t('ordShowAll');
+  toggleBtn.classList.toggle('on', !!state.order.showAll);
+  toggleBtn.setAttribute('aria-pressed', state.order.showAll ? 'true' : 'false');
+
+  var todo = items.filter(function (x) { return !ordIsDoneItem(x.id); });
+  var doneItems = (d.items || []).filter(function (x) { return ordIsDoneItem(x.id); });
+
+  var html = '';
+  if (!items.length) {
+    html = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t(searching ? 'ordSearchEmpty' : (state.order.showAll ? 'ordAllEmpty' : 'ordEmpty'))) + '&lt;/div&gt;&lt;/div&gt;';
+  } else if (!todo.length) {
+    html = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordDoneEmpty')) + '&lt;/div&gt;&lt;/div&gt;';
+  } else {
+    zonesOrder.forEach(function (z) {
+      var zs = todo.filter(function (x) { return ordZoneOf(x) === z; });
+      if (!zs.length) return;
+      html += '&lt;div class="ord-zone-block" data-zone="' + esc(z) + '"&gt;&lt;div class="ord-zone-head"&gt;&lt;span class="ord-zone-name"&gt;' + esc(ordZoneLabel(z)) + '&lt;/span&gt;&lt;span class="ord-zone-count"&gt;' + esc(t('ordZoneCountFmt', { n: zs.length })) + '&lt;/span&gt;&lt;/div&gt;' +
+        zs.map(ordItemHtml).join('') + '&lt;/div&gt;';
+    });
+  }
+  $('ordItemList').innerHTML = html;
+
+  // 체크 완료(체크 + 수량 입력) 항목 — 하단 접기
+  var doneWrap = $('ordDoneWrap'), doneList = $('ordDoneList'), doneBtn = $('ordDoneToggle');
+  if (doneItems.length) {
+    doneWrap.hidden = false;
+    $('ordDoneTitle').textContent = t('ordDoneFmt', { n: doneItems.length });
+    var open = !!state.order.doneOpen;
+    doneBtn.classList.toggle('open', open);
+    doneBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    doneList.hidden = !open;
+    if (open) {
+      var dh = '';
+      zonesOrder.forEach(function (z) {
+        var zs = doneItems.filter(function (x) { return ordZoneOf(x) === z; });
+        if (!zs.length) return;
+        dh += '&lt;div class="ord-zone-head"&gt;&lt;span class="ord-zone-name"&gt;' + esc(ordZoneLabel(z)) + '&lt;/span&gt;&lt;span class="ord-zone-count"&gt;' + esc(t('ordZoneCountFmt', { n: zs.length })) + '&lt;/span&gt;&lt;/div&gt;' + zs.map(ordItemHtml).join('');
+      });
+      doneList.innerHTML = dh;
+    } else {
+      doneList.innerHTML = '';
+    }
+  } else {
+    doneWrap.hidden = true;
+    doneList.innerHTML = '';
+  }
+  updateOrdSubmitUi();
+
+  // 재확인 배지 카운트 (헤더 칩)
+  var pairs = ordStalePairs();
+  var rcBtn = $('ordRecheckBtn');
+  if (rcBtn) {
+    if (pairs.length) { rcBtn.hidden = false; $('ordRecheckChipText').textContent = t('ordStaleCountFmt', { n: pairs.length }); }
+    else rcBtn.hidden = true;
+  }
+  if (state.order.recheckOpen) renderOrdRecheck();
+
+  $('ordOwnerPending').hidden = !owner;
+  if (owner) {
+    var pend = d.pending || [];
+    $('ordPendingCount').textContent = t('ordDueCountFmt', { n: pend.length });
+    if (!pend.length) $('ordPendingList').innerHTML = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordPendingEmpty')) + '&lt;/div&gt;&lt;/div&gt;';
+    else {
+      $('ordPendingList').innerHTML = '&lt;div class="ord-approve-all-wrap"&gt;&lt;button type="button" class="ord-approve-all-btn" id="ordApproveAllBtn"' + (state.order.approving ? ' disabled' : '') + '&gt;' + esc(t('ordApproveAll')) + '&lt;/button&gt;&lt;/div&gt;' +
+        pend.map(ordPendingHtml).join('');
+    }
+    var mr = ordApprovedRowsForMsg();
+    $('ordMsgBlock').hidden = false;
+    $('ordMsgSub').textContent = mr.today ? t('ordMsgSubToday') : t('ordMsgSub');
+    $('ordMsgList').innerHTML = ordMsgHtml(mr.rows);
+  } else {
+    $('ordMsgBlock').hidden = true;
+  }
+
+  var hist = d.history || [];
+  $('ordHistoryCount').textContent = t('ordDueCountFmt', { n: hist.length });
+  $('ordHistoryList').innerHTML = hist.length ? ordHistoryHtml(hist) : '&lt;div class="ord-empty"&gt;' + esc(t('ordHistoryEmpty')) + '&lt;/div&gt;';
+
+  $('ordMasterBlock').hidden = !owner;
+  if (owner) $('ordMasterList').innerHTML = ordMasterHtml(d.items || []);
+}
+function ordSubmit() {
+  if (state.order.submitting) return;
+  var selIds = Object.keys(state.order.sel || {});
+  if (!selIds.length) { showToast(t('ordNothingSelected')); return; }
+  var items = [];
+  selIds.forEach(function (id) {
+    var it = ordItemById(id); if (!it) return;
+    var q = Number((state.order.qty || {})[id]);
+    if (!(q &gt; 0)) return;
+    var st = (state.order.stock || {})[id];
+    items.push({ itemId: id, stock: (st === '' || st === undefined || st === null) ? '' : Number(st), qty: q });
+  });
+  if (!items.length) { showToast(t('ordQtyRequired')); return; }
+  state.order.submitting = true; renderOrdering();
+  Bridge.submitOrderRequest(state.auth.token, { items: items }).then(function (res) {
+    state.order.submitting = false;
+    if (res &amp;&amp; res.ok) {
+      state.order.sel = {}; state.order.stock = {}; state.order.qty = {}; state.order.doneOpen = false;
+      applyOrderingData(res);
+      showToast(t('ordSubmitted', { n: res.submitted || items.length }));
+    } else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { handleSessionExpired(); }
+    else { renderOrdering(); showToast((res &amp;&amp; res.message) || t('ordSubmitFail')); }
+  }, function () { state.order.submitting = false; renderOrdering(); showToast(t('ordSubmitFail')); });
+}
+function ordApproveRows(rowsPayload) {
+  if (state.order.approving || !rowsPayload.length) return;
+  state.order.approving = true; renderOrdering();
+  Bridge.confirmOrderRequests(state.auth.token, { rows: rowsPayload }).then(function (res) {
+    state.order.approving = false;
+    if (res &amp;&amp; res.ok) {
+      state.order.pendingEdit = {};
+      applyOrderingData(res);
+      showToast(t('ordApprovedFmt', { n: res.confirmed || rowsPayload.length }));
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { renderOrdering(); showToast(t('ordOwnerOnly')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else { renderOrdering(); showToast((res &amp;&amp; res.message) || t('ordApproveFail')); }
+  }, function () { state.order.approving = false; renderOrdering(); showToast(t('ordApproveFail')); });
+}
+function ordPendingRow(row) {
+  var pend = (state.order.data &amp;&amp; state.order.data.pending) || [];
+  for (var i = 0; i &lt; pend.length; i++) if (String(pend[i].row) === String(row)) return pend[i];
+  return null;
+}
+function ordApproveOne(row) {
+  var p = ordPendingRow(row); if (!p) return;
+  var ed = (state.order.pendingEdit &amp;&amp; state.order.pendingEdit[row]) || {};
+  var payload = { row: Number(row) };
+  if (ed.qty !== undefined) payload.qty = Number(ed.qty);
+  if (ed.vendor !== undefined) payload.vendor = ed.vendor;
+  ordApproveRows([payload]);
+}
+function ordApproveAll() {
+  var pend = (state.order.data &amp;&amp; state.order.data.pending) || [];
+  if (!pend.length) return;
+  ordApproveRows(pend.map(function (p) {
+    var ed = (state.order.pendingEdit &amp;&amp; state.order.pendingEdit[p.row]) || {};
+    var o = { row: Number(p.row) };
+    if (ed.qty !== undefined) o.qty = Number(ed.qty);
+    if (ed.vendor !== undefined) o.vendor = ed.vendor;
+    return o;
+  }));
+}
+function ordCancelRow(row) {
+  Bridge.cancelOrderRequest(state.auth.token, row).then(function (res) {
+    if (res &amp;&amp; res.ok) { applyOrderingData(res); showToast(t('ordCanceled')); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') showToast(t('ordOwnerOnly'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) handleSessionExpired();
+    else showToast((res &amp;&amp; res.message) || t('ordCancelFail'));
+  }, function () { showToast(t('ordCancelFail')); });
+}
+function ordCopyMsg(idx) {
+  var mr = ordApprovedRowsForMsg();
+  var msgs = ordBuildVendorMessages(mr.rows);
+  var m = msgs[Number(idx)];
+  if (!m || !m.text) return;
+  var done = function () { showToast(t('ordMsgCopied')); };
+  var fail = function () { if (approvalFallbackCopy(m.text)) done(); else showToast(t('ordMsgCopyFail')); };
+  try {
+    if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === 'function') { navigator.clipboard.writeText(m.text).then(done, fail); return; }
+  } catch (e) { /* fall through */ }
+  fail();
+}
+
+/* ---- v7.9: 단가 재확인 시트 (14일+ 경과 업체별 태국어 문의 문구 · 원터치 복사 · 새 단가 입력 → 오늘 재확인) ---- */
+function ordRecheckMessage(vendor, pairs) {
+  var lines = [];
+  lines.push('สวัสดีครับ ขอสอบถามราคาสินค้าล่าสุดสำหรับ Elder Burger Thonglor ครับ');
+  lines.push('');
+  pairs.forEach(function (p, i) {
+    var nm = String(p.orderName || '').trim();
+    var unit = String(p.unit || '').trim();
+    lines.push((i + 1) + '. ' + nm + ' — ล่าสุด ฿' + fmt2(p.price) + (unit ? ' / ' + unit : '') + (p.lastConfirmed ? ' (ตรวจสอบล่าสุด ' + p.lastConfirmed + ')' : ''));
+  });
+  lines.push('');
+  lines.push('รบกวนแจ้งราคาล่าสุดและยืนยันว่าสินค้ายังมีพร้อมส่งครับ ขอบคุณครับ');
+  return lines.join('\n');
+}
+function ordRecheckGroups() {
+  var pairs = ordStalePairs();
+  var map = {}, order = [];
+  pairs.forEach(function (p) {
+    var v = String(p.vendor || '').trim() || '—';
+    if (!map[v]) { map[v] = []; order.push(v); }
+    map[v].push(p);
+  });
+  order.sort(function (a, b) { return (ordVendorRank(a) - ordVendorRank(b)) || a.localeCompare(b); });
+  return order.map(function (v) { return { vendor: v, pairs: map[v], text: ordRecheckMessage(v, map[v]) }; });
+}
+function renderOrdRecheck() {
+  var listEl = $('ordRecheckList'); if (!listEl) return;
+  var groups = ordRecheckGroups();
+  var n = groups.reduce(function (a, g) { return a + g.pairs.length; }, 0);
+  $('ordRecheckIntro').textContent = n ? t('ordRecheckIntroFmt', { n: n, v: groups.length }) : t('ordRecheckIntroEmpty');
+  if (!groups.length) { listEl.innerHTML = '&lt;div class="card"&gt;&lt;div class="ord-empty"&gt;' + esc(t('ordRecheckIntroEmpty')) + '&lt;/div&gt;&lt;/div&gt;'; return; }
+  var owner = isOwner();
+  var html = '';
+  groups.forEach(function (g, gi) {
+    html += '&lt;div class="ord-rc-group" data-vendor="' + esc(g.vendor) + '"&gt;' +
+      '&lt;div class="ord-rc-head"&gt;&lt;span class="ord-rc-vendor"&gt;' + esc(vendorLabel(g.vendor)) + ' &lt;span class="ord-zone-count"&gt;' + esc(t('ordDueCountFmt', { n: g.pairs.length })) + '&lt;/span&gt;&lt;/span&gt;' +
+      '&lt;button type="button" class="ord-rc-copy" data-act="rc-copy" data-idx="' + gi + '"&gt;' + esc(t('ordRecheckCopy')) + '&lt;/button&gt;&lt;/div&gt;' +
+      '&lt;pre class="ord-rc-pre" data-raw-memo="1"&gt;' + esc(g.text) + '&lt;/pre&gt;' +
+      '&lt;div class="ord-rc-items"&gt;';
+    g.pairs.forEach(function (p) {
+      var key = p.item.id + '|' + g.vendor;
+      var busy = !!(state.order.priceBusy &amp;&amp; state.order.priceBusy[key]);
+      var ageTxt = p.lastConfirmed ? t('ordRecheckLastFmt', { d: p.lastConfirmed, age: p.ageDays }) : t('ordRecheckLastNever');
+      html += '&lt;div class="ord-rc-row" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"&gt;' +
+        '&lt;div class="ord-rc-info"&gt;&lt;div class="ord-rc-name"&gt;' + esc(ordItemTitle(p.item)) + '&lt;/div&gt;' +
+        '&lt;div class="ord-rc-sub"&gt;' + esc(ageTxt) + ' · ' + esc(ordUnitLabel(p.unit || '')) + '&lt;/div&gt;&lt;/div&gt;';
+      if (owner) {
+        html += '&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-rc-price" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '" aria-label="' + esc(t('ordRecheckNewPrice')) + '" value="' + esc(ordTrimNum(p.price)) + '"&gt;' +
+          '&lt;button type="button" class="ord-rc-save" data-act="rc-save" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"' + (busy ? ' disabled' : '') + '&gt;' + esc(busy ? t('ordRecheckSaving') : t('ordRecheckSave')) + '&lt;/button&gt;';
+      }
+      html += '&lt;/div&gt;';
+    });
+    html += '&lt;/div&gt;&lt;/div&gt;';
+  });
+  if (!owner) html += '&lt;div class="ord-rc-owner-note"&gt;' + esc(t('ordRecheckOwnerOnly')) + '&lt;/div&gt;';
+  listEl.innerHTML = html;
+}
+function openOrdRecheck() {
+  if (!state.order.data) return;
+  state.order.recheckOpen = true;
+  renderOrdRecheck();
+  $('ordRecheckBackdrop').hidden = false;
+  $('ordRecheckSheet').hidden = false;
+  $('ordRecheckSheet').scrollTop = 0;
+}
+function closeOrdRecheck() {
+  state.order.recheckOpen = false;
+  var sh = $('ordRecheckSheet'); if (!sh) return;
+  sh.hidden = true; $('ordRecheckBackdrop').hidden = true;
+}
+function ordRecheckCopy(idx) {
+  var g = ordRecheckGroups()[Number(idx)];
+  if (!g || !g.text) return;
+  var done = function () { showToast(t('ordRecheckCopied')); };
+  var fail = function () { if (approvalFallbackCopy(g.text)) done(); else showToast(t('ordRecheckCopyFail')); };
+  try {
+    if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === 'function') { navigator.clipboard.writeText(g.text).then(done, fail); return; }
+  } catch (e) { /* fall through */ }
+  fail();
+}
+function ordRecheckSave(itemId, vendor) {
+  var key = itemId + '|' + vendor;
+  state.order.priceBusy = state.order.priceBusy || {};
+  if (state.order.priceBusy[key]) return;
+  var inp = null, ins = document.querySelectorAll('#ordRecheckList .ord-rc-price');
+  for (var i = 0; i &lt; ins.length; i++) { if (ins[i].getAttribute('data-item') === itemId &amp;&amp; ins[i].getAttribute('data-vendor') === vendor) { inp = ins[i]; break; } }
+  var price = Number(inp ? inp.value : '');
+  if (!(price &gt; 0)) { showToast(t('ordRecheckBadPrice')); return; }
+  state.order.priceBusy[key] = true;
+  renderOrdRecheck();
+  Bridge.updateOrderPrice(state.auth.token, { itemId: itemId, vendor: vendor, price: price }).then(function (res) {
+    delete state.order.priceBusy[key];
+    if (res &amp;&amp; res.ok) {
+      applyOrderingData(res);
+      showToast(t('ordRecheckSaved'));
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { renderOrdRecheck(); showToast(t('ordRecheckOwnerOnly')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdRecheck(); handleSessionExpired(); }
+    else { renderOrdRecheck(); showToast((res &amp;&amp; res.message) || t('ordRecheckSaveFail')); }
+  }, function () { delete state.order.priceBusy[key]; renderOrdRecheck(); showToast(t('ordRecheckSaveFail')); });
+}
+
+/* ---- 품목 설정 시트 (수기 품목 등록 · 체크 주기/거래처 수정 — owner) ---- */
+function ordFormError(msg) { var el = $('orfError'); if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
+function renderOrfCategories() {
+  var sel = $('orfCategory'); if (!sel) return;
+  var cats = (state.order.data &amp;&amp; state.order.data.categories) || [];
+  sel.innerHTML = cats.map(function (c) { return '&lt;option value="' + esc(c) + '"&gt;' + esc(orderCatLabel(c)) + '&lt;/option&gt;'; }).join('');
+}
+function renderOrfZones() {
+  var sel = $('orfZone'); if (!sel) return;
+  var zones = (state.order.data &amp;&amp; Array.isArray(state.order.data.zones) &amp;&amp; state.order.data.zones.length) ? state.order.data.zones : ORD_ZONES;
+  sel.innerHTML = zones.map(function (z) { return '&lt;option value="' + esc(z) + '"&gt;' + esc(ordZoneLabel(z)) + '&lt;/option&gt;'; }).join('');
+}
+function renderOrfVendors() {
+  var f = state.order.form;
+  var wrap = $('orfVendors'); if (!wrap) return;
+  var opts = ((state.order.data &amp;&amp; state.order.data.vendors) || []).map(function (v) { return '&lt;option value="' + esc(v) + '"&gt;&lt;/option&gt;'; }).join('');
+  wrap.innerHTML = '&lt;datalist id="ordVendorOptions"&gt;' + opts + '&lt;/datalist&gt;' + (f.vendors || []).map(function (v, i) {
+    return '&lt;div class="ord-form-vendor-row" data-idx="' + i + '" data-confirmed="' + esc(v.lastConfirmed || '') + '"&gt;' +
+      '&lt;input class="text-input orf-v-item" list="ordVendorOptions" type="text" placeholder="' + esc(t('ordFieldVendorName')) + '" value="' + esc(v.vendor || '') + '"&gt;' +
+      '&lt;input class="text-input orf-p-item" type="number" inputmode="decimal" min="0" step="any" placeholder="' + esc(t('ordFieldPrice')) + '" value="' + esc(v.price === undefined || v.price === null ? '' : v.price) + '"&gt;' +
+      '&lt;input class="text-input orf-u-item" type="text" placeholder="' + esc(t('ordFieldVendorUnit')) + '" value="' + esc(v.unit || '') + '"&gt;' +
+      '&lt;input class="text-input orf-o-item" type="text" placeholder="' + esc(t('ordFieldVendorOrderName')) + '" value="' + esc(v.orderName || '') + '"&gt;' +
+      '&lt;button type="button" class="ord-rm-btn" data-act="rmvendor" data-idx="' + i + '"&gt;' + esc(t('ordRemove')) + '&lt;/button&gt;&lt;/div&gt;';
+  }).join('');
+}
+function ordOpenForm(it) {
+  var f = state.order.form;
+  f.open = true; f.row = it ? it.row : 0; f.id = it ? it.id : ''; f.busy = false;
+  f.vendors = (it &amp;&amp; it.vendors &amp;&amp; it.vendors.length) ? it.vendors.map(function (v) {
+    var onRaw = (it.orderNames &amp;&amp; it.orderNames[v.vendor]) ? String(it.orderNames[v.vendor]) : '';
+    return { vendor: v.vendor, price: v.price, unit: v.unit || '', lastConfirmed: v.lastConfirmed || '', orderName: onRaw };
+  }) : [{ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' }];
+  f.active = it ? !!it.active : true;
+  renderOrfCategories(); renderOrfZones();
+  $('ordItemSheetTitle').textContent = it ? t('ordFormTitle') : t('ordFormNewTitle');
+  $('orfName').value = it ? (it.name || '') : '';
+  $('orfNameKo').value = it ? (it.nameKo || '') : '';
+  $('orfNameTh').value = it ? (it.nameTh || '') : '';
+  $('orfCategory').value = (it &amp;&amp; it.category) ? it.category : '기타';
+  $('orfZone').value = it ? ordZoneOf(it) : '건식창고';
+  $('orfUnit').value = it ? (it.unit || '') : '';
+  $('orfCycle').value = it ? (it.cycleDays || 7) : 7;
+  $('orfNote').value = it ? (it.note || '') : '';
+  setToggle($('orfActive'), f.active);
+  ordFormError('');
+  renderOrfVendors();
+  $('ordItemBackdrop').hidden = false; $('ordItemSheet').hidden = false;
+  $('ordItemSheet').scrollTop = 0;
+}
+function closeOrdForm() {
+  var sh = $('ordItemSheet'); if (!sh) return;
+  sh.hidden = true; $('ordItemBackdrop').hidden = true;
+  state.order.form.open = false; state.order.form.busy = false;
+}
+function ordSaveForm() {
+  var f = state.order.form; if (f.busy || !f.open) return;
+  var name = ($('orfName').value || '').trim();
+  if (!name) { ordFormError(t('ordErrName')); return; }
+  var cycle = Math.round(Number($('orfCycle').value));
+  if (!(cycle &gt;= 1 &amp;&amp; cycle &lt;= 365)) { ordFormError(t('ordErrCycle')); return; }
+  var rows = document.querySelectorAll('#orfVendors .ord-form-vendor-row');
+  var vendors = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    var vn = String(rows[i].querySelector('.orf-v-item').value || '').trim();
+    if (!vn) continue;
+    var pr = rows[i].querySelector('.orf-p-item').value;
+    var un = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    var onTxt = onEl ? String(onEl.value || '').trim() : '';
+    vendors.push({ vendor: vn, price: Number(pr) || 0, unit: un, lastConfirmed: rows[i].getAttribute('data-confirmed') || '', orderName: onTxt });
+  }
+  var payload = {
+    name: name, nameKo: ($('orfNameKo').value || '').trim(), nameTh: ($('orfNameTh').value || '').trim(),
+    category: $('orfCategory').value, storageZone: ($('orfZone').value || '').trim(), unit: ($('orfUnit').value || '').trim(),
+    cycleDays: cycle, active: !!f.active, note: ($('orfNote').value || '').trim(), vendors: vendors
+  };
+  if (f.row) payload.row = f.row;
+  if (f.id) payload.id = f.id;
+  f.busy = true; $('ordItemSave').disabled = true; ordFormError('');
+  Bridge.saveOrderItem(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('ordItemSave').disabled = false;
+    if (res &amp;&amp; res.ok) { closeOrdForm(); applyOrderingData(res); showToast(t('ordSaved')); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') ordFormError(t('ordOwnerOnly'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdForm(); handleSessionExpired(); }
+    else ordFormError((res &amp;&amp; res.message) || t('ordSaveFail'));
+  }, function () { f.busy = false; $('ordItemSave').disabled = false; ordFormError(t('ordSaveFail')); });
+}
+function syncOrfVendorsFromDom() {
+  var rows = document.querySelectorAll('#orfVendors .ord-form-vendor-row');
+  var f = state.order.form;
+  for (var i = 0; i &lt; rows.length; i++) {
+    var idx = Number(rows[i].getAttribute('data-idx'));
+    if (!f.vendors[idx]) continue;
+    f.vendors[idx].vendor = String(rows[i].querySelector('.orf-v-item').value || '').trim();
+    f.vendors[idx].price = rows[i].querySelector('.orf-p-item').value;
+    f.vendors[idx].unit = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    if (onEl) f.vendors[idx].orderName = String(onEl.value || '').trim();
+  }
+}
+
+/* ---------------- init ---------------- */
+function bindEvents() {
+  // tabs
+  var navs = document.querySelectorAll('.nav-btn');
+  for (var i = 0; i &lt; navs.length; i++) {
+    navs[i].addEventListener('click', function () { setTab(this.getAttribute('data-tab')); });
+  }
+  // language
+  var langBtns = document.querySelectorAll('#langToggle button');
+  for (var j = 0; j &lt; langBtns.length; j++) {
+    langBtns[j].addEventListener('click', function () { setLang(this.getAttribute('data-lang')); });
+  }
+  // login
+  $('loginBtn').addEventListener('click', doLogin);
+  $('loginPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('loginId').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginPin').focus(); });
+  $('logoutBtn').addEventListener('click', doLogout);
+  // PIN 변경
+  $('pinChangeBtn').addEventListener('click', openPinSheet);
+  $('pinBannerBtn').addEventListener('click', openPinSheet);
+  $('pinCancel').addEventListener('click', closePinSheet);
+  $('pinBackdrop').addEventListener('click', closePinSheet);
+  $('pinSave').addEventListener('click', submitPinChange);
+  ['pinCurrent', 'pinNew', 'pinConfirm'].forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('input', function () { this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitPinChange(); });
+  });
+  // invoice upload
+  $('fileInput').addEventListener('change', onFilePicked);
+  var sampleBtn = $('sampleBtn');
+  if (sampleBtn) sampleBtn.addEventListener('click', function () {
+    setInvoiceFile(SAMPLE_RECEIPT_BASE64, 'image/png', 'sample_receipt.png', SAMPLE_RECEIPT_DATAURL);
+  });
+  $('submitBtn').addEventListener('click', function () { submitInvoice('unpaid'); });
+  $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
+  if ($('ocrErrorCard')) $('ocrErrorCard').addEventListener('click', function (ev) {
+    var tgt = ev.target;
+    if (tgt &amp;&amp; tgt.closest &amp;&amp; tgt.closest('#ocrRetakeBtn')) retakeFromOcrError();
+  });
+  $('resultCard').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
+    if (b &amp;&amp; !b.disabled) registerResultCash(false);
+  });
+  // invoice segment
+  var segBtns = document.querySelectorAll('#invSeg button');
+  for (var s = 0; s &lt; segBtns.length; s++) {
+    segBtns[s].addEventListener('click', function () {
+      state.invoice.view = this.getAttribute('data-view');
+      if (state.invoice.view === 'vendors' &amp;&amp; !state.invoice.expandedVendor) {
+        var folders = document.querySelectorAll('#vendorFolders .vendor-folder');
+        if (folders.length) state.invoice.expandedVendor = folders[0].getAttribute('data-vendor');
+      }
+      renderInvoices();
+    });
+  }
+  $('invList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.btn-pay') : null;
+    if (btn) openPaySheet(btn.getAttribute('data-row'));
+  });
+  $('invList').addEventListener('change', function (ev) {
+    var cb = ev.target &amp;&amp; ev.target.closest ? ev.target.closest('.inv-check') : null;
+    if (!cb) return;
+    if (!state.invoice.selected) state.invoice.selected = {};
+    var r = String(cb.getAttribute('data-row'));
+    if (cb.checked) state.invoice.selected[r] = true; else delete state.invoice.selected[r];
+    updateSelectAllUi();
+    renderApprovalBar();
+  });
+  $('invSelectAllBtn').addEventListener('click', function () {
+    var rows = selectableInvoicesInList();
+    var sel = state.invoice.selected || {};
+    var allOn = rows.length &gt; 0 &amp;&amp; rows.every(function (x) { return !!sel[String(x.row)]; });
+    if (allOn) state.invoice.selected = {};
+    else { var m = {}; rows.forEach(function (x) { m[String(x.row)] = true; }); state.invoice.selected = m; }
+    renderInvoices();
+  });
+  $('apOpenBtn').addEventListener('click', openApprovalSheet);
+  $('apCloseBtn').addEventListener('click', closeApprovalSheet);
+  $('approvalBackdrop').addEventListener('click', closeApprovalSheet);
+  $('apClearBtn').addEventListener('click', clearApprovalSelection);
+  $('apCopyBtn').addEventListener('click', copyApprovalText);
+  $('apLangSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-aplang]') : null;
+    if (!b) return;
+    setApprovalLang(b.getAttribute('data-aplang'));
+  });
+  $('apViewSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-apview]') : null;
+    if (!b) return;
+    setApprovalView(b.getAttribute('data-apview'));
+  });
+  $('apPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  // v7.4: 월간 마감 경영 보고서
+  $('execReportOpenBtn').addEventListener('click', openExecReport);
+  $('execCloseBtn').addEventListener('click', closeExecReport);
+  $('execPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  $('execReportSheet').addEventListener('click', function (ev) { if (ev.target === this) closeExecReport(); });
+  $('execLangSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-exlang]') : null;
+    if (!b) return;
+    setExecReportLang(b.getAttribute('data-exlang'));
+  });
+  $('vendorFolders').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.vendor-folder') : null;
+    if (!btn) return;
+    openVendorSheet(btn.getAttribute('data-vendor'));
+  });
+  $('vendorSheetClose').addEventListener('click', closeVendorSheet);
+  $('vendorBackdrop').addEventListener('click', closeVendorSheet);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' &amp;&amp; state.report.exec &amp;&amp; state.report.exec.open) closeExecReport();
+    else if (ev.key === 'Escape' &amp;&amp; state.invoice.approval &amp;&amp; state.invoice.approval.open) closeApprovalSheet();
+    else if (ev.key === 'Escape' &amp;&amp; state.invoice.vendorSheet &amp;&amp; state.invoice.vendorSheet.open) closeVendorSheet();
+  });
+  // pay sheet
+  $('payCancel').addEventListener('click', closePaySheet);
+  $('payBackdrop').addEventListener('click', closePaySheet);
+  $('payConfirm').addEventListener('click', confirmPay);
+  var payBtns = document.querySelectorAll('#payMethodSeg .seg-btn');
+  for (var p = 0; p &lt; payBtns.length; p++) {
+    payBtns[p].addEventListener('click', function () {
+      state.invoice.paySheet.method = this.getAttribute('data-method');
+      var all = document.querySelectorAll('#payMethodSeg .seg-btn');
+      for (var x = 0; x &lt; all.length; x++) all[x].classList.toggle('active', all[x] === this);
+    });
+  }
+  // attendance
+  $('btnIn').addEventListener('click', function () { onAttend('IN'); });
+  $('btnBreakOut').addEventListener('click', function () { onAttend('BREAK_OUT'); });
+  $('btnBreakIn').addEventListener('click', function () { onAttend('BREAK_IN'); });
+  $('btnOut').addEventListener('click', function () { onAttend('OUT'); });
+  // price period
+  var pSeg = document.querySelectorAll('#pricePeriodSeg button');
+  for (var k = 0; k &lt; pSeg.length; k++) {
+    pSeg[k].addEventListener('click', function () {
+      state.report.pricePeriod = this.getAttribute('data-period');
+      renderPriceTrends();
+    });
+  }
+  // v7: notices card (attendance tab)
+  $('noticeToggle').addEventListener('click', function () {
+    state.notices.open = !state.notices.open;
+    renderNotices();
+    if (state.notices.open &amp;&amp; !state.notices.loaded) loadNotices(false);
+  });
+  $('noticeToggle').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.click(); }
+  });
+  $('noticeFilter').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.filter-chip') : null;
+    if (!b) return;
+    state.notices.filter = b.getAttribute('data-filter') || 'ALL';
+    renderNotices();
+  });
+  // v7: staff admin tab
+  $('staffAddBtn').addEventListener('click', function () { openStaffSheet(null); });
+  $('staffList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.staff-card'); if (!card) return;
+    var id = card.getAttribute('data-staff');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openStaffSheet(findStaff(id));
+    else if (act === 'payslip') { $('payslipStaff').value = id; openPayslip(id, $('payslipMonth').value); }
+    else if (act === 'pin') resetPinFor(id);
+  });
+  $('staffCancel').addEventListener('click', closeStaffSheet);
+  $('staffBackdrop').addEventListener('click', closeStaffSheet);
+  $('staffSave').addEventListener('click', saveStaffForm);
+  $('sfPerms').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.toggle-btn') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-perm');
+    state.staff.form.perms[k] = !state.staff.form.perms[k];
+    setToggle(b, state.staff.form.perms[k]);
+  });
+  $('sfSc').addEventListener('click', function () {
+    state.staff.form.sc = !state.staff.form.sc;
+    setToggle(this, state.staff.form.sc);
+  });
+  $('sfComp').addEventListener('input', renderCompSummary);
+  // v7.10: 병가 기록 (점주 전용)
+  if ($('sickAddBtn')) $('sickAddBtn').addEventListener('click', openSickSheet);
+  if ($('sickStaffList')) $('sickStaffList').addEventListener('click', onSickListClick);
+  if ($('sickFormerList')) $('sickFormerList').addEventListener('click', onSickListClick);
+  if ($('sickCancel')) $('sickCancel').addEventListener('click', closeSickSheet);
+  if ($('sickBackdrop')) $('sickBackdrop').addEventListener('click', closeSickSheet);
+  if ($('sickSave')) $('sickSave').addEventListener('click', saveSickForm);
+  if ($('skCert')) $('skCert').addEventListener('click', function () { state.staff.sick.cert = !state.staff.sick.cert; setToggle(this, state.staff.sick.cert); });
+  if ($('skStart')) $('skStart').addEventListener('change', renderSickFormPreview);
+  if ($('skStart')) $('skStart').addEventListener('input', renderSickFormPreview);
+  if ($('skEnd')) $('skEnd').addEventListener('change', renderSickFormPreview);
+  if ($('skEnd')) $('skEnd').addEventListener('input', renderSickFormPreview);
+  // v7.11: 근태 수정 요청 (직원) · 근태 조회/보정 (점주)
+  if ($('attFixOpenBtn')) $('attFixOpenBtn').addEventListener('click', openAttFixSheet);
+  if ($('afCancel')) $('afCancel').addEventListener('click', closeAttFixSheet);
+  if ($('attFixBackdrop')) $('attFixBackdrop').addEventListener('click', closeAttFixSheet);
+  if ($('afSubmit')) $('afSubmit').addEventListener('click', submitAttFix);
+  if ($('attOvSearchBtn')) $('attOvSearchBtn').addEventListener('click', attOvSubmitSearch);
+  if ($('attOvPendingList')) $('attOvPendingList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'approve' || act === 'reject') reviewAttFix(b.getAttribute('data-id'), act);
+  });
+  if ($('attOvAdminBtn')) $('attOvAdminBtn').addEventListener('click', openAttOvAdminSheet);
+  if ($('aoCancel')) $('aoCancel').addEventListener('click', closeAttOvAdminSheet);
+  if ($('attOvAdminBackdrop')) $('attOvAdminBackdrop').addEventListener('click', closeAttOvAdminSheet);
+  if ($('aoSave')) $('aoSave').addEventListener('click', submitAttOvAdmin);
+  // v7: holidays admin
+  $('holidayAddBtn').addEventListener('click', function () { openHolidaySheet(null); });
+  $('adminHolidayList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var row = btn.closest('.admin-row'); if (!row) return;
+    var r = row.getAttribute('data-row');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openHolidaySheet(findHoliday(r));
+    else if (act === 'del') deleteHolidayRow(r);
+  });
+  $('holidayCancel').addEventListener('click', closeHolidaySheet);
+  $('holidayBackdrop').addEventListener('click', closeHolidaySheet);
+  $('holidaySave').addEventListener('click', saveHolidayForm);
+  // v7: notices admin
+  $('noticeAddBtn').addEventListener('click', function () { openNoticeSheet(null); });
+  $('adminNoticeList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (btn) {
+      ev.stopPropagation();
+      var row = btn.closest('.admin-row'); if (!row) return;
+      var r = row.getAttribute('data-row');
+      var act = btn.getAttribute('data-act');
+      if (act === 'edit') openNoticeSheet(findNotice(r));
+      else if (act === 'pin') toggleNoticePin(r);
+      else if (act === 'del') deleteNoticeRow(r);
+      return;
+    }
+    var rowEl = ev.target.closest ? ev.target.closest('.notice-admin-row') : null;
+    if (!rowEl) return;
+    openNoticeView(findNoticeAny(rowEl.getAttribute('data-row')) || findNoticeAny(rowEl.getAttribute('data-id')));
+  });
+  $('adminNoticeList').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' &amp;&amp; ev.key !== ' ') return;
+    var main = ev.target.closest ? ev.target.closest('.notice-row-main') : null;
+    if (!main) return;
+    ev.preventDefault();
+    var rowEl = main.closest('.notice-admin-row'); if (!rowEl) return;
+    openNoticeView(findNoticeAny(rowEl.getAttribute('data-row')) || findNoticeAny(rowEl.getAttribute('data-id')));
+  });
+  $('noticeViewClose').addEventListener('click', closeNoticeView);
+  $('noticeViewCloseX').addEventListener('click', closeNoticeView);
+  $('noticeViewBackdrop').addEventListener('click', closeNoticeView);
+  $('noticeCancel').addEventListener('click', closeNoticeSheet);
+  $('noticeBackdrop').addEventListener('click', closeNoticeSheet);
+  $('noticeSave').addEventListener('click', saveNoticeForm);
+  $('nfPinned').addEventListener('click', function () { setToggle(this, !this.classList.contains('on')); });
+  // v7: payslip
+  $('payslipOpenBtn').addEventListener('click', function () { openPayslip($('payslipStaff').value, $('payslipMonth').value); });
+  $('psCloseBtn').addEventListener('click', closePayslip);
+  $('psPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (state.payslip.open) closePayslip();
+    else if (state.order.form &amp;&amp; state.order.form.open) closeOrdForm();
+    else if (state.notices.view &amp;&amp; state.notices.view.open) closeNoticeView();
+    else if (state.staff.form.open) closeStaffSheet();
+    else if (state.staff.holiday.open) closeHolidaySheet();
+    else if (state.staff.notice.open) closeNoticeSheet();
+    else if (state.staff.sick &amp;&amp; state.staff.sick.open) closeSickSheet();
+  });
+}
+function bindV78Events() {
+  // 지출 내역 대분류 분리 보기
+  if ($('expDetailToggle')) $('expDetailToggle').addEventListener('click', function () {
+    var ex = state.report.exp || (state.report.exp = { open: false, group: '' });
+    ex.open = !ex.open;
+    renderExpenseDetail();
+  });
+  if ($('expGroupList')) $('expGroupList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.exp-group-row') : null;
+    if (!b) return;
+    var g = b.getAttribute('data-group');
+    var ex = state.report.exp;
+    ex.group = (ex.group === g) ? '' : g;
+    renderExpenseDetail();
+  });
+  if ($('expGroupItems')) $('expGroupItems').addEventListener('click', function (ev) {
+    if (ev.target.closest &amp;&amp; ev.target.closest('#expBackAllBtn')) {
+      state.report.exp.group = '';
+      renderExpenseDetail();
+    }
+  });
+  // 발주 관리 (v7.8 기본 + v7.9 동선 개편)
+  if ($('ordShowAllBtn')) $('ordShowAllBtn').addEventListener('click', function () { state.order.showAll = !state.order.showAll; renderOrdering(); });
+  function ordHandleItemClick(ev) {
+    // 재확인 빨간 배지 클릭 → 단가 재확인 시트
+    var sb = ev.target.closest ? ev.target.closest('.ord-stale-btn') : null;
+    if (sb) { openOrdRecheck(); return; }
+    var b = ev.target.closest ? ev.target.closest('.ord-check') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-item');
+    if (!id) { var itemEl = b.closest ? b.closest('.ord-item') : null; id = itemEl ? itemEl.getAttribute('data-item') : ''; }
+    if (!id) return;
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0);
+    if (state.order.sel[id]) delete state.order.sel[id]; else state.order.sel[id] = true;
+    renderOrdering();
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  }
+  if ($('ordItemList')) $('ordItemList').addEventListener('click', ordHandleItemClick);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('click', ordHandleItemClick);
+  function ordHandleItemInput(ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute) return;
+    var id = el.getAttribute('data-item'); if (!id) return;
+    if (el.classList.contains('ord-stock-input')) state.order.stock[id] = el.value;
+    else if (el.classList.contains('ord-qty-input')) state.order.qty[id] = el.value;
+    updateOrdSubmitUi();
+  }
+  function ordHandleItemChange(ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute || !el.classList.contains('ord-qty-input')) return;
+    // 수량 입력 완료(blur/Enter) → 체크 완료 항목으로 하단 접기 이동
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0);
+    renderOrdering();
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  }
+  if ($('ordItemList')) $('ordItemList').addEventListener('input', ordHandleItemInput);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('input', ordHandleItemInput);
+  if ($('ordItemList')) $('ordItemList').addEventListener('change', ordHandleItemChange);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('change', ordHandleItemChange);
+  if ($('ordSearch')) $('ordSearch').addEventListener('input', function () {
+    state.order.search = this.value || '';
+    if ($('ordSearchClear')) $('ordSearchClear').hidden = !String(state.order.search).trim();
+    renderOrdering();
+  });
+  if ($('ordSearchClear')) $('ordSearchClear').addEventListener('click', function () {
+    state.order.search = '';
+    if ($('ordSearch')) $('ordSearch').value = '';
+    this.hidden = true;
+    renderOrdering();
+  });
+  if ($('ordZoneTabs')) $('ordZoneTabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.ord-zone-tab') : null;
+    if (!b) return;
+    var z = b.getAttribute('data-zone') || '';
+    state.order.zone = (z === '' || state.order.zone === z) ? '' : z;
+    renderOrdering();
+  });
+  if ($('ordDoneToggle')) $('ordDoneToggle').addEventListener('click', function () { state.order.doneOpen = !state.order.doneOpen; renderOrdering(); });
+  if ($('ordRecheckBtn')) $('ordRecheckBtn').addEventListener('click', openOrdRecheck);
+  if ($('ordRecheckClose')) $('ordRecheckClose').addEventListener('click', closeOrdRecheck);
+  if ($('ordRecheckBackdrop')) $('ordRecheckBackdrop').addEventListener('click', closeOrdRecheck);
+  if ($('ordRecheckList')) $('ordRecheckList').addEventListener('click', function (ev) {
+    var c = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!c) return;
+    var act = c.getAttribute('data-act');
+    if (act === 'rc-copy') ordRecheckCopy(c.getAttribute('data-idx'));
+    else if (act === 'rc-save') ordRecheckSave(c.getAttribute('data-item'), c.getAttribute('data-vendor'));
+  });
+  if ($('ordSubmitBtn')) $('ordSubmitBtn').addEventListener('click', ordSubmit);
+  if ($('ordPendingList')) $('ordPendingList').addEventListener('click', function (ev) {
+    if (ev.target.closest &amp;&amp; ev.target.closest('#ordApproveAllBtn')) { ordApproveAll(); return; }
+    var b = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var row = b.getAttribute('data-row');
+    if (act === 'vendor') {
+      if (!state.order.pendingEdit[row]) state.order.pendingEdit[row] = {};
+      state.order.pendingEdit[row].vendor = b.getAttribute('data-vendor');
+      renderOrdering();
+    } else if (act === 'approve') ordApproveOne(row);
+    else if (act === 'cancel') ordCancelRow(row);
+  });
+  if ($('ordPendingList')) $('ordPendingList').addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-field') !== 'qty') return;
+    var row = el.getAttribute('data-row');
+    if (!state.order.pendingEdit[row]) state.order.pendingEdit[row] = {};
+    state.order.pendingEdit[row].qty = el.value;
+  });
+  if ($('ordMsgList')) $('ordMsgList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act="copy"]') : null;
+    if (!b) return;
+    ordCopyMsg(b.getAttribute('data-idx'));
+  });
+  if ($('ordMasterList')) $('ordMasterList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act="edit"]') : null;
+    if (!b) return;
+    ordOpenForm(ordItemById(b.getAttribute('data-item')));
+  });
+  if ($('ordAddItemBtn')) $('ordAddItemBtn').addEventListener('click', function () { ordOpenForm(null); });
+  if ($('ordItemCancel')) $('ordItemCancel').addEventListener('click', closeOrdForm);
+  if ($('ordItemBackdrop')) $('ordItemBackdrop').addEventListener('click', closeOrdForm);
+  if ($('ordItemSave')) $('ordItemSave').addEventListener('click', ordSaveForm);
+  if ($('orfActive')) $('orfActive').addEventListener('click', function () { state.order.form.active = !state.order.form.active; setToggle(this, state.order.form.active); });
+  if ($('orfAddVendorBtn')) $('orfAddVendorBtn').addEventListener('click', function () {
+    syncOrfVendorsFromDom();
+    state.order.form.vendors.push({ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' });
+    renderOrfVendors();
+  });
+  if ($('orfVendors')) $('orfVendors').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act="rmvendor"]') : null;
+    if (!b) return;
+    syncOrfVendorsFromDom();
+    var idx = Number(b.getAttribute('data-idx'));
+    var vs = state.order.form.vendors;
+    if (vs.length &gt; 1) vs.splice(idx, 1);
+    else vs[0] = { vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' };
+    renderOrfVendors();
+  });
+  if ($('orfVendors')) $('orfVendors').addEventListener('input', syncOrfVendorsFromDom);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (state.order.recheckOpen) closeOrdRecheck();
+  });
+}
+function initApp() {
+  document.body.classList.toggle('demo', IS_DEMO);
+  bindEvents();
+  bindV78Events();
+  setLang(getSavedLang());
+  updateClock();
+  setInterval(updateClock, 1000);
+  state.auth.deviceId = getDeviceId();
+
+  var token = loadToken();
+  if (token) {
+    Bridge.getSession(token).then(function (res) {
+      if (res &amp;&amp; res.ok &amp;&amp; res.session) enterApp(res.session, token, true);
+      else { clearToken(); showLogin(); }
+    }, function () { clearToken(); showLogin(); });
+  } else {
+    showLogin();
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp); else initApp();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea><script>window.addEventListener("load",function(){var t=document.getElementById("t");t.focus();t.select();});</script></body></html>
