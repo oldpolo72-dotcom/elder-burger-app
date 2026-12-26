@@ -4,7 +4,7 @@
  *  · Same-origin GET 정적 셸만 캐시한다.
  *  · POST(특히 Apps Script doPost API)와 교차 출처 요청은 절대 가로채지도, 캐시하지도 않는다.
  * ========================================================================== */
-var CACHE_VERSION = 'elder-burger-pwa-v11';
+var CACHE_VERSION = 'elder-burger-pwa-v12';
 var SHELL_FILES = [
   "./",
   "./index.html",
