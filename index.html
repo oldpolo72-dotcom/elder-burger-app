@@ -235,6 +235,31 @@ input[type="date"]::-webkit-datetime-edit{max-width:100%; overflow:hidden}
 .res-more{font-size:10.5px; color:var(--muted); padding-top:3px}
 .res-foot{font-size:10px; color:var(--muted); line-height:1.5; background:#FBF8F1; padding:9px 11px; border-radius:11px}
 .res-foot a{color:var(--denim); font-weight:600; text-decoration:none}
+/* ---------- v7.12: OCR 인식 오류 카드 (합계 검산 불일치 · 중복 사진) ---------- */
+.ocr-error-card{padding:0; overflow:hidden; border:1.5px solid rgba(156,42,21,.45); box-shadow:0 10px 26px -14px rgba(156,42,21,.45)}
+.ocr-error-card[hidden]{display:none}
+.ocr-err-head{display:flex; align-items:center; gap:9px; padding:13px 14px; background:linear-gradient(135deg,#F6D5CB,#FDEDE7); border-bottom:1px solid rgba(156,42,21,.2)}
+.ocr-err-ico{width:28px; height:28px; border-radius:50%; background:var(--red); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:800; flex-shrink:0}
+.ocr-err-title{font-size:13.5px; font-weight:800; color:var(--red); flex:1; line-height:1.25}
+.ocr-err-body{padding:13px 14px 12px}
+.ocr-err-sub{font-size:11px; color:var(--red); font-weight:600; line-height:1.45; margin-bottom:9px}
+.ocr-err-meta{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:9px}
+.ocr-err-chip{padding:3px 8px; border-radius:999px; background:#FBE7E0; color:var(--red); font-size:10px; font-weight:700; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.ocr-err-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px 10px; padding:10px 11px; background:#FDF4F0; border-radius:13px; margin-bottom:10px}
+.ocr-err-grid .k{font-size:9.5px; color:#7A3B2E; font-weight:600}
+.ocr-err-grid .v{font-size:13px; font-weight:800; margin-top:1px; word-break:break-all; font-variant-numeric:tabular-nums}
+.ocr-err-grid .v.neg{color:var(--red)}
+.ocr-err-checks{border-top:1px dashed rgba(156,42,21,.25); padding-top:8px; margin-bottom:10px}
+.ocr-err-chk-title{font-size:10.5px; font-weight:800; color:var(--red); margin-bottom:4px}
+.ocr-err-row{display:flex; flex-wrap:wrap; align-items:center; gap:2px 6px; font-size:10.5px; padding:5px 0; line-height:1.35; border-bottom:1px dashed rgba(156,42,21,.14)}
+.ocr-err-row:last-child{border-bottom:0}
+.ocr-err-row .k{flex:1 1 100%; min-width:0; color:#5E2B1E; font-weight:700}
+.ocr-err-row .nums{margin-left:auto; font-weight:700; white-space:nowrap; font-variant-numeric:tabular-nums}
+.ocr-err-row .diff{margin-left:8px; font-weight:800; white-space:nowrap; color:var(--red); font-variant-numeric:tabular-nums}
+.ocr-retake-btn{display:flex; align-items:center; justify-content:center; gap:7px; width:100%; height:48px; border-radius:15px; background:var(--red); color:#fff; font-size:14px; font-weight:700; box-shadow:0 4px 0 #6E1D0E; transition:transform .08s, box-shadow .08s}
+.ocr-retake-btn:active{transform:translateY(2px); box-shadow:0 2px 0 #6E1D0E}
+.ocr-err-foot{margin-top:8px; font-size:10px; color:var(--muted); text-align:center; line-height:1.45}
+.scan-spin{display:inline-block; width:14px; height:14px; margin-right:6px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:spin .9s linear infinite; vertical-align:-2px}
 
 /* ---------- price alert badges (result card + trends) ---------- */
 .pa-badge{display:inline-block; margin-left:4px; padding:1px 6px; border-radius:999px; font-size:8.5px; font-weight:700; white-space:nowrap}
@@ -1169,6 +1194,8 @@ body:not(.demo) .demo-only{display:none !important}
       </div>
 
       <div class="card result-card" id="resultCard" hidden></div>
+      <!-- v7.12(#15): OCR 합계 검산 불일치 / 중복 사진 경고 카드 -->
+      <div class="card ocr-error-card" id="ocrErrorCard" role="alert" hidden></div>
 
       <div class="inv-seg" id="invSeg">
         <button type="button" data-view="unpaid" class="active"><span data-i18n="segUnpaid">미결제·전체</span><span class="inv-seg-count zero" id="segUnpaidCount">0</span></button>
@@ -2037,8 +2064,8 @@ var I18N = {
     sampleBtn: '샘플 영수증으로 체험',
     noteLabel: '메모 (선택)', notePlaceholder: '예: 냉장고 납품분',
     unpaidRuleHint: '등록하면 외상 · 미결제로 저장 → 결제 완료를 누르면 결제수단·결제일이 기록되고 거래처 폴더로 이동합니다.',
-    submitBtn: 'OCR 인식 후 미결제로 등록', submitLoading: '영수증 인식 중…', selectImageFirst: '먼저 영수증 사진을 선택해 주세요.',
-    cashRegisterBtn: '현금 결제 등록', cashLoading: '현금 결제 등록 중…',
+    submitBtn: 'OCR 인식 후 미결제로 등록', submitLoading: '인식 및 검산 중...', selectImageFirst: '먼저 영수증 사진을 선택해 주세요.',
+    cashRegisterBtn: '현금 결제 등록', cashLoading: '인식 및 검산 중...',
     cashRegisterHint: '결제완료 · 현금으로 바로 등록 — 결제일은 영수증 날짜(비어 있으면 오늘)',
     toastCashSaved: '결제완료 · 현금으로 등록되었습니다', cashPayFail: '현금 결제 등록에 실패했습니다.', resSavedPaid: '결제완료로 등록되었습니다',
     resSaved: '미결제로 등록되었습니다', resDup: '중복 의심 — 확인 필요', resNew: '신규', resDupBadge: '중복 의심',
@@ -2046,7 +2073,16 @@ var I18N = {
     dateLabel: '날짜', invNoLabel: '인보이스번호', subtotalLabel: '공급가액', vatLabel: 'VAT 7%', totalLabel: '총액',
     paymentLabel: '결제 · 상태', itemsLabel: '품목', itemsMore: '외 {n}건', resFoot: '지출 통합 · 품목 상세에 자동 적재 · Drive 00_미결제_인보이스/ 저장',
     resFootLink: 'Drive 원본 열기', ocrFailed: '인식에 실패했습니다', toastSaved: '미결제로 등록되었습니다',
-    segUnpaid: '미결제·전체', segVendors: '거래처별 폴더',
+    /* v7.12 — OCR 합계 검산 차단 카드 / 중복 사진 */
+    ocrMismatchTitle: '인식 오류 — 합계가 맞지 않습니다', ocrMismatchToast: '인식 오류 — 합계 검산 불일치로 저장하지 않았습니다',
+    ocrMismatchSub: '시트에 저장하지 않았습니다. 영수증을 다시 찍어 주세요.',
+    ocrMismatchVendor: '거래처', ocrMismatchInvNo: '인보이스번호', ocrMismatchDate: '날짜',
+    ocrMismatchReadTotal: '읽은 합계 (영수증 총액)', ocrMismatchCheckTitle: '검산 내역',
+    ocrChkTotalMissing: '총액 판독 불가', ocrChkSplit: '비과세+과세+VAT+배송-할인', ocrChkSubtotalVat: '공급가+VAT+배송-할인', ocrChkItems: '품목 금액 합계',
+    ocrCalcLabel: '계산 합계', ocrReadLabel: '읽은 합계', ocrDiffLabel: '차이',
+    ocrRetake: '다시 찍기', ocrMismatchMasked: '금액 비공개', ocrMismatchFoot: '금액이 맞지 않으면 저장하지 않습니다. 밝은 곳에서 영수증 전체가 보이게 다시 찍어 주세요.',
+    dupFileTitle: '이미 등록한 사진입니다', dupFileSub: '같은 사진은 다시 올릴 수 없습니다. 새 영수증을 찍어 주세요.', dupFileToast: '이미 등록한 사진 — 중복 차단',
+    dupFileFoot: '중복 등록을 막기 위해 차단되었습니다.', segUnpaid: '미결제·전체', segVendors: '거래처별 폴더',
     unpaidTitle: '미결제 대기함', unpaidSubFmt: '미결제 {n}건 · ฿{amt} / 전체 {total}건',
     wait: '미결제', paid: '결제완료', credit: '외상',
     payBtn: '결제 완료', onlyManagerPay: '결제 처리는 결제 권한이 있는 직원만', paySheetTitle: '결제 완료 처리',
@@ -2276,8 +2312,8 @@ var I18N = {
     sampleBtn: 'ลองด้วยบิลตัวอย่าง',
     noteLabel: 'บันทึกช่วยจำ (ไม่บังคับ)', notePlaceholder: 'เช่น ของส่งรอบเช้า',
     unpaidRuleHint: 'บันทึกเป็น “เครดิต · ยังไม่จ่าย” ก่อน → กดชำระเงินแล้วจึงบันทึกช่องทาง/วันที่ และย้ายเข้าแฟ้มร้านค้า',
-    submitBtn: 'สแกน OCR แล้วบันทึกเป็น “ยังไม่จ่าย”', submitLoading: 'กำลังอ่านบิล…', selectImageFirst: 'กรุณาเลือกรูปบิลก่อน',
-    cashRegisterBtn: 'บันทึกจ่ายเงินสด', cashLoading: 'กำลังบันทึกเงินสด…',
+    submitBtn: 'สแกน OCR แล้วบันทึกเป็น “ยังไม่จ่าย”', submitLoading: 'กำลังตรวจสอบ...', selectImageFirst: 'กรุณาเลือกรูปบิลก่อน',
+    cashRegisterBtn: 'บันทึกจ่ายเงินสด', cashLoading: 'กำลังตรวจสอบ...',
     cashRegisterHint: 'บันทึกเป็น “ชำระแล้ว · เงินสด” ทันที · วันที่ชำระใช้วันที่ในบิล (ถ้าไม่มีใช้ของวันนี้)',
     toastCashSaved: 'บันทึก “ชำระแล้ว · เงินสด” แล้ว', cashPayFail: 'บันทึกจ่ายเงินสดไม่สำเร็จ', resSavedPaid: 'บันทึกเป็นชำระแล้ว',
     resSaved: 'บันทึกเป็นยังไม่จ่ายแล้ว', resDup: 'อาจซ้ำ — ตรวจสอบอีกครั้ง', resNew: 'ใหม่', resDupBadge: 'อาจซ้ำ',
@@ -2285,7 +2321,16 @@ var I18N = {
     dateLabel: 'วันที่', invNoLabel: 'เลขที่บิล', subtotalLabel: 'ยอดก่อน VAT', vatLabel: 'VAT 7%', totalLabel: 'ยอดรวม',
     paymentLabel: 'ชำระ · สถานะ', itemsLabel: 'รายการ', itemsMore: 'และอีก {n} รายการ', resFoot: 'บันทึกใน รวมรายจ่าย · รายการสินค้า · เก็บใน Drive 00_미결제_인보이스/',
     resFootLink: 'เปิดไฟล์ต้นฉบับใน Drive', ocrFailed: 'อ่านบิลไม่สำเร็จ', toastSaved: 'บันทึกเป็นยังไม่จ่ายแล้ว',
-    segUnpaid: 'ยังไม่จ่าย·ทั้งหมด', segVendors: 'แฟ้มตามร้านค้า',
+    /* v7.12 — ตรวจยอดรวมไม่ตรง / รูปซ้ำ */
+    ocrMismatchTitle: 'อ่านบิลผิดพลาด — ยอดรวมไม่ตรงกัน', ocrMismatchToast: 'อ่านบิลผิดพลาด — ยอดรวมไม่ตรง จึงยังไม่บันทึก',
+    ocrMismatchSub: 'ยังไม่ได้บันทึกลงชีต กรุณาถ่ายรูปบิลใหม่',
+    ocrMismatchVendor: 'ร้านค้า', ocrMismatchInvNo: 'เลขที่บิล', ocrMismatchDate: 'วันที่',
+    ocrMismatchReadTotal: 'ยอดที่อ่านได้ (ยอดรวมบิล)', ocrMismatchCheckTitle: 'รายการตรวจสอบยอด',
+    ocrChkTotalMissing: 'อ่านยอดรวมไม่ได้', ocrChkSplit: 'ยกเว้น+เสียภาษี+VAT+ค่าส่ง-ส่วนลด', ocrChkSubtotalVat: 'ยอดก่อน VAT+VAT+ค่าส่ง-ส่วนลด', ocrChkItems: 'รวมยอดรายการสินค้า',
+    ocrCalcLabel: 'ยอดคำนวณ', ocrReadLabel: 'ยอดที่อ่านได้', ocrDiffLabel: 'ผลต่าง',
+    ocrRetake: 'ถ่ายใหม่', ocrMismatchMasked: 'ไม่แสดงยอดเงิน', ocrMismatchFoot: 'ถ้ายอดไม่ตรงจะไม่บันทึก กรุณาถ่ายใหม่โดยให้เห็นบิลทั้งใบในที่แสงพอ',
+    dupFileTitle: 'รูปนี้ถูกบันทึกแล้ว', dupFileSub: 'ไม่สามารถอัปโหลดรูปเดิมซ้ำได้ กรุณาถ่ายบิลใหม่', dupFileToast: 'รูปซ้ำ — ถูกบล็อกแล้ว',
+    dupFileFoot: 'ถูกบล็อกเพื่อป้องกันการบันทึกซ้ำ', segUnpaid: 'ยังไม่จ่าย·ทั้งหมด', segVendors: 'แฟ้มตามร้านค้า',
     unpaidTitle: 'ถังรายการยังไม่จ่าย', unpaidSubFmt: 'ยังไม่จ่าย {n} รายการ · ฿{amt} / ทั้งหมด {total} รายการ',
     wait: 'ค้างชำระ', paid: 'ชำระแล้ว', credit: 'เครดิต',
     payBtn: 'ชำระเงิน', onlyManagerPay: 'ชำระได้เฉพาะพนักงานที่มีสิทธิ์ชำระเงิน', paySheetTitle: 'ยืนยันการชำระเงิน',
@@ -2516,8 +2561,8 @@ var I18N = {
     sampleBtn: 'Try with a sample receipt',
     noteLabel: 'Memo (optional)', notePlaceholder: 'e.g. fridge delivery',
     unpaidRuleHint: 'Saved as credit · unpaid → when you tap payment complete, the method and date are recorded and it moves to the vendor folder.',
-    submitBtn: 'Scan (OCR) and save as unpaid', submitLoading: 'Reading receipt…', selectImageFirst: 'Please choose a receipt photo first.',
-    cashRegisterBtn: 'Register cash payment', cashLoading: 'Registering cash payment…',
+    submitBtn: 'Scan (OCR) and save as unpaid', submitLoading: 'Scanning & verifying...', selectImageFirst: 'Please choose a receipt photo first.',
+    cashRegisterBtn: 'Register cash payment', cashLoading: 'Scanning & verifying...',
     cashRegisterHint: 'Paid · cash — payment date is the receipt date (today if empty)',
     toastCashSaved: 'Saved as paid · cash', cashPayFail: 'Failed to register cash payment.', resSavedPaid: 'Saved as paid',
     resSaved: 'Saved as unpaid', resDup: 'Possible duplicate — needs review', resNew: 'New', resDupBadge: 'Possible duplicate',
@@ -2525,7 +2570,16 @@ var I18N = {
     dateLabel: 'Date', invNoLabel: 'Invoice No.', subtotalLabel: 'Subtotal', vatLabel: 'VAT 7%', totalLabel: 'Total',
     paymentLabel: 'Payment · status', itemsLabel: 'Items', itemsMore: '+{n} more', resFoot: 'Added to expense ledger & item details · saved to Drive unpaid-invoices folder',
     resFootLink: 'Open original in Drive', ocrFailed: 'Recognition failed', toastSaved: 'Saved as unpaid',
-    segUnpaid: 'Unpaid · all', segVendors: 'Vendor folders',
+    /* v7.12 — OCR total mismatch / duplicate photo */
+    ocrMismatchTitle: 'Recognition error — totals do not match', ocrMismatchToast: 'Recognition error — totals did not match, not saved',
+    ocrMismatchSub: 'Not saved to the sheet. Please retake the receipt.',
+    ocrMismatchVendor: 'Vendor', ocrMismatchInvNo: 'Invoice No.', ocrMismatchDate: 'Date',
+    ocrMismatchReadTotal: 'Read total (receipt total)', ocrMismatchCheckTitle: 'Check details',
+    ocrChkTotalMissing: 'Total unreadable', ocrChkSplit: 'Exempt+Taxable+VAT+Shipping-Discount', ocrChkSubtotalVat: 'Subtotal+VAT+Shipping-Discount', ocrChkItems: 'Line items sum',
+    ocrCalcLabel: 'Calculated', ocrReadLabel: 'Read', ocrDiffLabel: 'Difference',
+    ocrRetake: 'Retake', ocrMismatchMasked: 'Amounts hidden', ocrMismatchFoot: 'Mismatched totals are never saved. Retake with the whole receipt visible in good light.',
+    dupFileTitle: 'This photo was already uploaded', dupFileSub: 'The same photo cannot be uploaded again. Please take a new photo.', dupFileToast: 'Duplicate photo — blocked',
+    dupFileFoot: 'Blocked to prevent a duplicate entry.', segUnpaid: 'Unpaid · all', segVendors: 'Vendor folders',
     unpaidTitle: 'Unpaid inbox', unpaidSubFmt: '{n} unpaid · ฿{amt} / {total} total',
     wait: 'Unpaid', paid: 'Paid', credit: 'Credit',
     payBtn: 'Mark paid', onlyManagerPay: 'Only staff with payment permission can process payments', paySheetTitle: 'Complete payment',
@@ -2826,8 +2880,58 @@ function jobLabel(v) {
 }
 function natLabel(v) { var s = String(v || ''); if (state.lang === 'en') return EN_NAT_MAP[s] || enFree(s); return state.lang === 'th' ? (TH_NAT_MAP[s] || thClean(s)) : s; }
 function shiftLabel(v) { var s = String(v || ''); if (state.lang === 'en') return EN_SHIFT_MAP[s] || enFree(s); return state.lang === 'th' ? (TH_SHIFT_MAP[s] || thClean(s)) : s; }
+/* v7.12(#16) — 태국어 법인명 → 널리 알려진 영문 브랜드명(Freshket 등). 공백·성조 부호 차이/오타 허용 */
+var VENDOR_BRAND_RULES = [
+  { brand: 'Freshket', en: /freshk[ie]*t|fresh\s+ket|polar\s*bear/i, th: /เฟรชเก็ต/, thAnd: ['โพล', 'ชัน'] },
+  { brand: 'Siam Food', en: /siam\s+food/i, th: /สยามฟู?ด|ไซแอมฟู้ด|สยามฟู้ด/ },
+  { brand: 'Makro', en: /cp\s*axtra|^makro\b/i, th: /แม็คโคร|แมคโคร|ซีพี\s*แอ็กซ์ตร้า/ },
+  { brand: 'ThaiNamthip', en: /thai\s*namthip/i, th: /ไทยน้ำทิพย์/ },
+  { brand: 'OfficeMate', en: /officemate/i, th: /ออฟฟิศเมท|ออฟฟิสเมท/ },
+  { brand: 'Kingdom', en: /^kingdom\b/i, th: /คิงดอม/ },
+  { brand: 'Jidubang', en: /jidubang/i, th: /จี๊ดุบัง|จีดุบัง/ },
+  { brand: 'Delish Foods', en: /delish/i },
+  { brand: 'Villa Market', en: /villa\s+market/i, th: /วิลล่า\s*มาร์เก็ต/ },
+  { brand: 'BakeSome', en: /bakesome/i },
+  { brand: 'Global Food', en: /global\s+food/i },
+  { brand: 'Shopee', en: /shopee/i, th: /ช้อปปี้/ },
+  { brand: 'True Internet', en: /true\s*internet/i, th: /ทรูอินเทอร์เน็ต/ },
+  { brand: 'Grab', en: /^grab\b/i },
+  { brand: 'LINE MAN', en: /line\s*man/i }
+];
+function vendorBrandOf(v) {
+  var raw = String(v == null ? '' : v).trim();
+  if (!raw) return '';
+  var hasTh = /[\u0E00-\u0E7F]/.test(raw);
+  var thRaw = raw.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+  var thNorm = thRaw.replace(/[\u0E47-\u0E4E]/g, '');
+  var thVars = thNorm === thRaw ? [thRaw] : [thRaw, thNorm];
+  for (var i = 0; i < VENDOR_BRAND_RULES.length; i++) {
+    var r = VENDOR_BRAND_RULES[i];
+    if (hasTh) {
+      var hit = false;
+      for (var a = 0; a < thVars.length && !hit; a++) { if (r.th && r.th.test(thVars[a])) hit = true; }
+      if (!hit && r.thAnd) {
+        for (var b = 0; b < thVars.length && !hit; b++) {
+          var allHit = true;
+          for (var j = 0; j < r.thAnd.length; j++) { if (thVars[b].indexOf(r.thAnd[j]) < 0) { allHit = false; break; } }
+          if (allHit) hit = true;
+        }
+      }
+      if (hit) return r.brand;
+    } else if (r.en && r.en.test(raw)) {
+      return r.brand;
+    }
+  }
+  return '';
+}
+function vendorDisplayName(v) {
+  var raw = String(v == null ? '' : v).trim();
+  return vendorBrandOf(raw) || raw;
+}
 function vendorLabel(v) {
   var s = String(v == null ? '' : v);
+  var brand = vendorBrandOf(s);
+  if (brand) return brand;
   if (state.lang === 'en') return EN_VENDOR_MAP[s] !== undefined ? EN_VENDOR_MAP[s] : enFree(s);
   if (state.lang !== 'th') return s;
   return TH_VENDOR_MAP[s] !== undefined ? TH_VENDOR_MAP[s] : thClean(s);
@@ -2932,13 +3036,13 @@ var state = {
   lang: 'ko',
   tab: 'invoice',
   summary: null,
-  source: 'demo',
+  source: (typeof IS_DEMO !== 'undefined' && IS_DEMO) ? 'demo' : 'live',
   auth: { token: '', staff: null, deviceId: '' },
   loginBusy: false,
   pin: { busy: false },
   invoice: {
     base64: '', mimeType: 'image/jpeg', fileName: '', previewUrl: '', note: '',
-    loading: false, result: null, error: '', view: 'unpaid', list: [], expandedVendor: '', cashBusy: false,
+    loading: false, inFlight: false, result: null, ocrError: null, error: '', view: 'unpaid', list: [], expandedVendor: '', cashBusy: false,
     paySheet: { open: false, row: null, vendor: '', amount: 0, method: '현금', date: '', busy: false }, vendorSheet: { open: false, vendor: '' },
     selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' }
   },
@@ -3096,6 +3200,7 @@ function setLang(lang) {
   var ars = document.querySelectorAll('[data-i18n-aria]');
   for (var a = 0; a < ars.length; a++) ars[a].setAttribute('aria-label', t(ars[a].getAttribute('data-i18n-aria')));
   $('modeText').textContent = state.source === 'live' ? t('modeLive') : t('modeDemo');
+  applySourcePill();
   renderUserStrip();
   applyPermissionUI();
   renderAttendance();
@@ -3104,6 +3209,7 @@ function setLang(lang) {
   applyReportLabels();
   renderPriceTrends();
   renderResult();
+  renderOcrError();
   renderInvoices();
   renderApprovalSheet();
   renderLoginTexts();
@@ -3161,6 +3267,18 @@ function showLogin() {
   state.tab = 'invoice';
   state.att.me = null; state.att.logs = []; state.att.allLogs = []; state.att.busy = false; state.att.pending = ''; state.att.seq = (state.att.seq || 0) + 1;
   state.invoice.list = []; state.invoice.result = null; state.invoice.view = 'unpaid'; state.invoice.expandedVendor = ''; state.invoice.cashBusy = false;
+  // v7.12 — 로그아웃 시 선택 사진·OCR 오류 카드·진행 상태 초기화 (다른 계정에 이전 화면이 남지 않게)
+  state.invoice.base64 = ''; state.invoice.previewUrl = ''; state.invoice.fileName = '';
+  state.invoice.ocrError = null; state.invoice.inFlight = false; state.invoice.loading = false;
+  if ($('previewWrap')) $('previewWrap').hidden = true;
+  if ($('dropzone')) $('dropzone').style.display = '';
+  if ($('previewImg')) $('previewImg').removeAttribute('src');
+  if ($('fileInput')) $('fileInput').value = '';
+  if ($('invoiceNote')) $('invoiceNote').value = '';
+  if ($('formError')) $('formError').hidden = true;
+  if ($('ocrErrorCard')) { $('ocrErrorCard').hidden = true; $('ocrErrorCard').innerHTML = ''; }
+  if ($('submitBtn')) $('submitBtn').disabled = true;
+  if ($('cashRegisterBtn')) $('cashRegisterBtn').disabled = true;
   state.invoice.vendorSheet = { open: false, vendor: '' };
   state.invoice.selected = {}; state.invoice.approval = { open: false, lang: '', view: 'msg', text: '' };
   document.body.classList.remove('apr-form-open');
@@ -3245,6 +3363,7 @@ function enterApp(session, token, restore) {
   document.body.classList.remove('logged-out');
   $('loginScreen').hidden = true;
   $('userStrip').hidden = false;
+  applySourcePill();
   applyRoleUI();
   renderUserStrip();
   // 기본 탭: owner=리포트 / 인보이스 권한 직원=인보이스 / 일반 직원=출퇴근
@@ -3905,6 +4024,7 @@ function setInvoiceFile(base64, mimeType, fileName, previewUrl) {
   state.invoice.fileName = fileName || 'receipt.jpg';
   state.invoice.previewUrl = previewUrl || '';
   state.invoice.result = null;
+  state.invoice.ocrError = null;
   state.invoice.error = '';
   var wrap = $('previewWrap'), dz = $('dropzone');
   if (state.invoice.previewUrl) {
@@ -3915,10 +4035,29 @@ function setInvoiceFile(base64, mimeType, fileName, previewUrl) {
   }
   state.invoice.cashBusy = false;
   $('resultCard').hidden = true;
+  if ($('ocrErrorCard')) $('ocrErrorCard').hidden = true;
   $('formError').hidden = true;
-  $('submitBtn').disabled = !state.invoice.base64 || state.invoice.loading;
+  $('submitBtn').disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
   var cashBtn = $('cashRegisterBtn');
-  if (cashBtn) cashBtn.disabled = !state.invoice.base64 || state.invoice.loading;
+  if (cashBtn) cashBtn.disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
+}
+/* v7.12(#15): 성공 후 선택 파일·미리보기 초기화 (실수로 같은 사진 재등록 방지) */
+function clearInvoiceSelection() {
+  state.invoice.base64 = '';
+  state.invoice.fileName = '';
+  state.invoice.previewUrl = '';
+  state.invoice.mimeType = 'image/jpeg';
+  var wrap = $('previewWrap'), dz = $('dropzone'), img = $('previewImg');
+  if (img) img.removeAttribute('src');
+  if (wrap) wrap.hidden = true;
+  if (dz) dz.style.display = '';
+  var fi = $('fileInput');
+  if (fi) fi.value = '';
+  var noteEl = $('invoiceNote');
+  if (noteEl) noteEl.value = '';
+  $('submitBtn').disabled = true;
+  var cashBtn = $('cashRegisterBtn');
+  if (cashBtn) cashBtn.disabled = true;
 }
 function onFilePicked(ev) {
   var f = ev.target.files && ev.target.files[0];
@@ -3935,14 +4074,14 @@ function setInvoiceLoading(loading, cashMode) {
   state.invoice.loading = loading;
   var btn = $('submitBtn');
   btn.classList.toggle('loading', loading && !cashMode);
-  btn.disabled = loading || !state.invoice.base64;
-  $('submitText').textContent = (loading && !cashMode) ? t('submitLoading') : t('submitBtn');
+  btn.disabled = loading || state.invoice.inFlight || !state.invoice.base64;
+  if ($('submitText')) $('submitText').innerHTML = (loading && !cashMode) ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('submitLoading'))) : esc(t('submitBtn'));
   var cashBtn = $('cashRegisterBtn');
   if (cashBtn) {
     cashBtn.classList.toggle('loading', loading && !!cashMode);
-    cashBtn.disabled = loading || !state.invoice.base64;
+    cashBtn.disabled = loading || state.invoice.inFlight || !state.invoice.base64;
     var ct = $('cashRegisterText');
-    if (ct) ct.textContent = (loading && cashMode) ? t('cashLoading') : t('cashRegisterBtn');
+    if (ct) ct.innerHTML = (loading && cashMode) ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('cashLoading'))) : esc(t('cashRegisterBtn'));
   }
 }
 /* v7.6: 결제일은 영수증 날짜, 비어 있으면 오늘 방콕 날짜(YYYY-MM-DD) */
@@ -3954,15 +4093,20 @@ function receiptDateOrToday(d) {
 function submitInvoice(mode) {
   var cashMode = (mode === 'cash');
   if (!state.invoice.base64) { showToast(t('selectImageFirst')); return; }
-  if (state.invoice.loading) return;
+  if (state.invoice.loading || state.invoice.inFlight) return;   // v7.12(#15): 요청 완료 전 재클릭·재호출 완전 차단
   if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
   if (cashMode && !can('invoicePay')) { showToast(t('onlyManagerPay')); return; }
   $('formError').hidden = true;
+  state.invoice.ocrError = null;
+  if ($('ocrErrorCard')) { $('ocrErrorCard').hidden = true; $('ocrErrorCard').innerHTML = ''; }
+  state.invoice.inFlight = true;
   setInvoiceLoading(true, cashMode);
   var note = ($('invoiceNote').value || '').trim();
   Bridge.uploadInvoice(state.auth.token, state.invoice.base64, state.invoice.mimeType, state.invoice.fileName, note).then(function (res) {
     if (res && res.ok) {
       state.invoice.result = res;
+      state.invoice.inFlight = false;
+      clearInvoiceSelection();   // 성공 후 파일·미리보기 초기화
       if (cashMode) {
         // v7.6: OCR 저장 직후 같은 인보이스 행을 결제수단 현금 · 지급상태 결제완료로 등록
         state.invoice.cashBusy = true;
@@ -3978,9 +4122,22 @@ function submitInvoice(mode) {
       loadInvoices();
       setTimeout(function () { card2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     } else if (res && (res.errorCode === 'INVALID_SESSION' || res.errorCode === 'NO_SESSION')) {
+      state.invoice.inFlight = false;
       setInvoiceLoading(false);
       handleSessionExpired();
+    } else if (res && (res.errorCode === 'OCR_MISMATCH' || res.errorCode === 'DUPLICATE_FILE')) {
+      // v7.12(#15): 합계 검산 불일치 / 같은 사진 재전송 — 시트에 저장하지 않고 빨간 경고 카드로 차단
+      state.invoice.inFlight = false;
+      setInvoiceLoading(false);
+      state.invoice.result = null;
+      $('resultCard').hidden = true;
+      state.invoice.ocrError = res;
+      renderOcrError();
+      var ec = $('ocrErrorCard');
+      if (ec) { ec.hidden = false; setTimeout(function () { ec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
+      showToast(res.errorCode === 'DUPLICATE_FILE' ? t('dupFileToast') : t('ocrMismatchToast'));
     } else {
+      state.invoice.inFlight = false;
       setInvoiceLoading(false);
       state.invoice.error = (res && (res.error || res.message)) ? (res.error || res.message) : t('ocrFailed');
       $('formError').textContent = t('ocrFailed') + ': ' + state.invoice.error;
@@ -3988,11 +4145,74 @@ function submitInvoice(mode) {
       showToast(t('ocrFailed'));
     }
   }, function (err) {
+    state.invoice.inFlight = false;
     setInvoiceLoading(false);
     $('formError').textContent = t('ocrFailed') + ': ' + String(err && err.message || err);
     $('formError').hidden = false;
     showToast(t('ocrFailed'));
   });
+}
+/* v7.12(#15): 인식 오류(OCR_MISMATCH) · 중복 사진(DUPLICATE_FILE) 빨간 경고 카드 */
+function ocrCheckLabel(code) {
+  if (code === 'total_missing') return t('ocrChkTotalMissing');
+  if (code === 'split_sum') return t('ocrChkSplit');
+  if (code === 'subtotal_vat_sum') return t('ocrChkSubtotalVat');
+  if (code === 'items_sum') return t('ocrChkItems');
+  return String(code || '');
+}
+function renderOcrError() {
+  var card = $('ocrErrorCard');
+  if (!card) return;
+  var err = state.invoice.ocrError;
+  if (!err) { card.hidden = true; card.innerHTML = ''; return; }
+  var dupMode = (err.errorCode === 'DUPLICATE_FILE');
+  var ext = err.extracted || {};
+  var masked = !!err.amountsHidden || dupMode;
+  var vendor = vendorDisplayName(ext.vendorNormalized || ext.vendorEnglish || ext.vendorOriginal || '');
+  var invNo = rawFree(ext.invoiceNumber || '');
+  var meta = '';
+  if (vendor) meta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchVendor')) + ' ' + esc(vendor) + '</span>';
+  if (invNo) meta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchInvNo')) + ' ' + esc(invNo) + '</span>';
+  if (ext.date) meta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchDate')) + ' ' + esc(ext.date) + '</span>';
+  var body = '';
+  if (dupMode) {
+    var ex = err.existing || {};
+    var exMeta = '';
+    if (ex.vendorNormalized || ex.vendorOriginal) exMeta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchVendor')) + ' ' + esc(vendorDisplayName(ex.vendorNormalized || ex.vendorOriginal)) + '</span>';
+    if (ex.invoiceNumber) exMeta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchInvNo')) + ' ' + esc(rawFree(ex.invoiceNumber)) + '</span>';
+    body = '<div class="ocr-err-sub">' + esc(t('dupFileSub')) + '</div>' +
+      (exMeta ? '<div class="ocr-err-meta">' + exMeta + '</div>' : '') +
+      '<div class="ocr-err-foot">' + esc(t('dupFileFoot')) + '</div>';
+  } else {
+    var readTotal = (ext.total != null && ext.total !== '') ? thb(Number(ext.total) || 0) : '—';
+    var checks = (err.mismatchDetails || []).map(function (m) {
+      var nums;
+      if (!masked && !m.amountsHidden) {
+        nums = '<span class="nums">' + esc(t('ocrCalcLabel')) + ' ' + fmt2(m.computed) + ' · ' + esc(t('ocrReadLabel')) + ' ' + fmt2(m.printed) + '</span>' +
+          '<span class="diff">' + (m.diff > 0 ? '+' : '') + fmt2(m.diff) + '</span>';
+      } else {
+        nums = '<span class="nums">' + esc(t('ocrMismatchMasked')) + '</span>';
+      }
+      return '<div class="ocr-err-row"><span class="k">' + esc(ocrCheckLabel(m.code)) + '</span>' + nums + '</div>';
+    }).join('');
+    body = '<div class="ocr-err-sub">' + esc(t('ocrMismatchSub')) + '</div>' +
+      (meta ? '<div class="ocr-err-meta">' + meta + '</div>' : '') +
+      '<div class="ocr-err-grid"><div><div class="k">' + esc(t('ocrMismatchReadTotal')) + '</div><div class="v neg">' + esc(masked ? t('ocrMismatchMasked') : readTotal) + '</div></div></div>' +
+      (checks ? ('<div class="ocr-err-checks"><div class="ocr-err-chk-title">' + esc(t('ocrMismatchCheckTitle')) + '</div>' + checks + '</div>') : '') +
+      '<div class="ocr-err-foot">' + esc(t('ocrMismatchFoot')) + '</div>';
+  }
+  card.innerHTML = '<div class="ocr-err-head"><div class="ocr-err-ico" aria-hidden="true">!</div>' +
+      '<div class="ocr-err-title">' + esc(dupMode ? t('dupFileTitle') : t('ocrMismatchTitle')) + '</div></div>' +
+    '<div class="ocr-err-body">' + body +
+      '<button type="button" class="ocr-retake-btn" id="ocrRetakeBtn">' + esc(t('ocrRetake')) + '</button>' +
+    '</div>';
+}
+function retakeFromOcrError() {
+  state.invoice.ocrError = null;
+  var card = $('ocrErrorCard');
+  if (card) { card.hidden = true; card.innerHTML = ''; }
+  var fi = $('fileInput');
+  if (fi) { fi.value = ''; fi.click(); }
 }
 /* v7.6: OCR 결과 화면의 인보이스를 현금 결제완료로 등록 (markInvoicePaid 기존 API 경로) */
 function registerResultCash(fromUpload) {
@@ -4276,6 +4496,8 @@ function renderApprovalBar() {
 }
 function approvalVendorName(lang, inv) {
   var v = String(inv.vendorNormalized || inv.vendorOriginal || '—');
+  var brand = vendorBrandOf(v);
+  if (brand) v = brand;
   if (lang === 'en') return enFree(v) || v;
   if (lang !== 'th') return v;
   return TH_VENDOR_MAP[v] !== undefined ? TH_VENDOR_MAP[v] : thClean(v);
@@ -4727,7 +4949,8 @@ function renderInvoices() {
   // ---- vendor folders
   var groups = {};
   paid.forEach(function (inv) {
-    var v = inv.vendorNormalized || inv.vendorOriginal || (state.lang === 'ko' ? '기타' : (state.lang === 'en' ? 'Other' : 'อื่นๆ'));
+    var rawV = inv.vendorNormalized || inv.vendorOriginal || (state.lang === 'ko' ? '기타' : (state.lang === 'en' ? 'Other' : 'อื่นๆ'));
+    var v = vendorBrandOf(rawV) || rawV;
     if (!groups[v]) groups[v] = { vendor: v, count: 0, total: 0, lastPaid: '', items: [] };
     groups[v].count++;
     groups[v].total += Number(inv.total) || 0;
@@ -4925,15 +5148,20 @@ function applyReportLabels() {
     dl.innerHTML = '<span>' + esc(lab(1)) + '</span><span>' + esc(lab(mid)) + '</span><span>' + esc(lab(r.day)) + '</span>';
   }
 }
+/** v7.12 — 상단 LIVE/데모 배지: IS_DEMO 빌드가 아니면(=실서버 PWA) 리포트 권한이 없는 직원도 항상 LIVE로 표시 */
+function applySourcePill() {
+  state.source = (typeof IS_DEMO !== 'undefined' && IS_DEMO) ? 'demo' : 'live';
+  var pill = $('modePill');
+  if (pill) pill.classList.toggle('live', state.source === 'live');
+  document.body.classList.toggle('demo', state.source !== 'live');
+  var mt = $('modeText');
+  if (mt) mt.textContent = state.source === 'live' ? t('modeLive') : t('modeDemo');
+}
 function setSummary(sum) {
   if (sum && sum.kpi) {
     state.summary = sum;
-    state.source = (sum.source === 'live' && !IS_DEMO) ? 'live' : 'demo';
   }
-  var pill = $('modePill');
-  pill.classList.toggle('live', state.source === 'live');
-  document.body.classList.toggle('demo', IS_DEMO || state.source !== 'live');
-  $('modeText').textContent = state.source === 'live' ? t('modeLive') : t('modeDemo');
+  applySourcePill();
   renderReport();
   if (state.report.exec && state.report.exec.open) renderExecReport();
 }
@@ -4947,6 +5175,7 @@ function loadSummary() {
   }, function () { /* keep */ });
 }
 function renderReport() {
+  applySourcePill();
   applyReportLabels();
   var s = state.summary;
   if (!s || !s.kpi) return;
@@ -7106,6 +7335,10 @@ function bindEvents() {
   });
   $('submitBtn').addEventListener('click', function () { submitInvoice('unpaid'); });
   $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
+  if ($('ocrErrorCard')) $('ocrErrorCard').addEventListener('click', function (ev) {
+    var tgt = ev.target;
+    if (tgt && tgt.closest && tgt.closest('#ocrRetakeBtn')) retakeFromOcrError();
+  });
   $('resultCard').addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
     if (b && !b.disabled) registerResultCash(false);
