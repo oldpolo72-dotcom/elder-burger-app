@@ -263,6 +263,32 @@ input[type="date"]::-webkit-datetime-edit{max-width:100%; overflow:hidden}
 .ocr-err-row .diff{margin-left:8px; font-weight:800; white-space:nowrap; color:var(--red); font-variant-numeric:tabular-nums}
 .ocr-retake-btn{display:flex; align-items:center; justify-content:center; gap:7px; width:100%; height:48px; border-radius:15px; background:var(--red); color:#fff; font-size:14px; font-weight:700; box-shadow:0 4px 0 #6E1D0E; transition:transform .08s, box-shadow .08s}
 .ocr-retake-btn:active{transform:translateY(2px); box-shadow:0 2px 0 #6E1D0E}
+/* v7.14(#18): 판매주문서·견적서 경고 카드 버튼 (취소 / 그래도 등록) */
+.ocr-doc-actions{display:flex; gap:8px}
+.ocr-doc-actions .ocr-cancel-btn{flex:1; display:flex; align-items:center; justify-content:center; height:48px; border-radius:15px; background:var(--sand); color:var(--muted); font-size:14px; font-weight:700}
+.ocr-doc-actions .ocr-force-btn{flex:1.5; display:flex; align-items:center; justify-content:center; height:48px; border-radius:15px; background:var(--denim); color:#fff; font-size:14px; font-weight:700; box-shadow:0 4px 0 var(--denim-deep); transition:transform .08s, box-shadow .08s}
+.ocr-doc-actions .ocr-force-btn:active{transform:translateY(2px); box-shadow:0 2px 0 var(--denim-deep)}
+.ocr-doc-actions .ocr-force-btn:disabled{opacity:.5; box-shadow:none; transform:none}
+.ocr-doc-type{display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:rgba(156,42,21,.08); color:var(--red); font-size:10px; font-weight:800; margin-bottom:9px}
+/* v7.14(#18): 점주 전용 인보이스 수정·삭제 버튼 (목록 카드 · 거래처 시트) */
+.inv-own-actions{display:flex; gap:5px; margin-top:6px}
+.inv-act-btn{height:26px; padding:0 10px; border-radius:8px; background:var(--sand); color:var(--denim); font-size:10px; font-weight:700; white-space:nowrap}
+.inv-act-btn:active{opacity:.7}
+.inv-act-btn.danger{background:var(--red-bg); color:var(--red)}
+.vd-actions{display:flex; gap:6px; margin-top:8px}
+html[lang="my"] .inv-act-btn{white-space:normal; height:auto; min-height:26px; line-height:1.3; padding:3px 8px}
+/* v7.14(#18): 인보이스 편집·삭제 확인 시트 */
+.inv-edit-hint{font-size:10px; color:var(--muted); line-height:1.45; margin:2px 2px 0}
+.inv-del-title{color:var(--red)}
+.inv-del-card{background:var(--cream); border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-top:10px}
+.inv-del-card .row{display:flex; justify-content:space-between; align-items:baseline; gap:10px; font-size:11.5px; padding:3px 0}
+.inv-del-card .k{color:var(--muted); font-weight:600; white-space:nowrap}
+.inv-del-card .v{font-weight:700; text-align:right; word-break:break-word}
+.inv-del-card .v.amt{color:var(--red); font-size:15px; font-variant-numeric:tabular-nums}
+.inv-del-notes{font-size:10.5px; color:var(--muted); line-height:1.55; margin:9px 2px 2px}
+.sheet .btn-danger{flex:2; height:48px; margin-top:0; border-radius:14px; background:var(--red); color:#fff; font-size:14px; font-weight:700; box-shadow:0 3px 0 #6E1D0E}
+.sheet .btn-danger:active{transform:translateY(2px); box-shadow:0 1px 0 #6E1D0E}
+.sheet .btn-danger:disabled{opacity:.45; box-shadow:none; transform:none}
 .ocr-err-foot{margin-top:8px; font-size:10px; color:var(--muted); text-align:center; line-height:1.45}
 .scan-spin{display:inline-block; width:14px; height:14px; margin-right:6px; border:2px solid rgba(255,255,255,.45); border-top-color:#fff; border-radius:50%; animation:spin .9s linear infinite; vertical-align:-2px}
 
@@ -1648,6 +1674,63 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
     <div class="vd-sheet-list" id="vendorSheetList"></div>
   </div>
 
+  <!-- ================= v7.14(#18): INVOICE EDIT SHEET (점주 전용) ================= -->
+  <div class="sheet-backdrop" id="invEditBackdrop" hidden></div>
+  <div class="sheet tall" id="invEditSheet" hidden role="dialog" aria-modal="true" aria-labelledby="invEditTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title" id="invEditTitle" data-i18n="invEditTitle">인보이스 수정</div>
+    <div class="sheet-vendor" id="invEditSub">—</div>
+    <div style="margin-top:10px">
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="invEditDate">날짜</div><input id="ieDate" class="text-input" type="date"></div>
+        <div class="field"><div class="field-label" data-i18n="invEditInvNo">인보이스번호</div><input id="ieInvoiceNo" class="text-input" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false"></div>
+      </div>
+      <div class="field"><div class="field-label" data-i18n="invEditVendorOrig">거래처명 (원본)</div><input id="ieVendorOrig" class="text-input" type="text" autocapitalize="none" spellcheck="false"></div>
+      <div class="field"><div class="field-label" data-i18n="invEditVendorNorm">거래처명 (정규화)</div><input id="ieVendorNorm" class="text-input" type="text" autocapitalize="none" spellcheck="false" data-i18n-ph="invEditVendorNormPh" placeholder="예: Freshket, Global Food"></div>
+      <div class="field"><div class="field-label" data-i18n="invEditCategory">카테고리</div><select id="ieCategory" class="sel-input"></select></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="invEditSubtotal">공급가액</div><input id="ieSubtotal" class="text-input" type="number" inputmode="decimal" step="0.01" min="0"></div>
+        <div class="field"><div class="field-label" data-i18n="invEditVat">VAT</div><input id="ieVat" class="text-input" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      </div>
+      <div class="field"><div class="field-label" data-i18n="invEditTotal">총액 (THB)</div><input id="ieTotal" class="text-input" type="number" inputmode="decimal" step="0.01" min="0"></div>
+      <div class="field-row">
+        <div class="field"><div class="field-label" data-i18n="invEditPayMethod">결제수단</div>
+          <select id="iePayMethod" class="sel-input"><option value="외상" data-i18n="credit">외상</option><option value="현금" data-i18n="pay_cash">현금</option><option value="계좌이체" data-i18n="pay_transfer">계좌이체</option></select></div>
+        <div class="field"><div class="field-label" data-i18n="invEditStatus">결제상태</div>
+          <select id="ieStatus" class="sel-input"><option value="미결제" data-i18n="wait">미결제</option><option value="결제완료" data-i18n="paid">결제완료</option></select></div>
+      </div>
+      <div class="field"><div class="field-label" data-i18n="invEditMemo">메모</div><input id="ieMemo" class="text-input" type="text" data-i18n-ph="invEditMemoPh" placeholder="메모 (선택)"></div>
+      <div class="inv-edit-hint" data-i18n="invEditHint">금액을 바꾸면 총액에 맞춰 공급가·VAT를 시트 수식대로 다시 계산합니다. 수정 이력은 비고에 남습니다.</div>
+      <div class="form-error" id="invEditError" hidden></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn-ghost" id="invEditCancel" data-i18n="cancel">취소</button>
+        <button type="button" class="btn-primary" id="invEditSave"><span id="invEditSaveText" data-i18n="save">저장</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= v7.14(#18): INVOICE DELETE CONFIRM SHEET (점주 전용 · 2단계 확인) ================= -->
+  <div class="sheet-backdrop" id="invDelBackdrop" hidden></div>
+  <div class="sheet" id="invDelSheet" hidden role="dialog" aria-modal="true" aria-labelledby="invDelTitle">
+    <div class="sheet-grip"></div>
+    <div class="sheet-title inv-del-title" id="invDelTitle" data-i18n="invDelTitle">인보이스 삭제 확인</div>
+    <div class="sheet-vendor" id="invDelSub" data-i18n="invDelSub">아래 인보이스를 삭제합니다. 되돌릴 수 없습니다.</div>
+    <div class="inv-del-card" id="invDelSummary"></div>
+    <div class="inv-del-notes">
+      <div>· <span data-i18n="invDelNoteItems">연결된 품목 상세 행도 함께 삭제됩니다</span></div>
+      <div>· <span data-i18n="invDelNoteDrive">Drive 원본 사진은 휴지통으로 이동합니다</span></div>
+    </div>
+    <div style="margin-top:8px">
+      <div class="toggle-row"><span class="toggle-label" data-i18n="invDelOptItems">품목 상세 함께 삭제</span><button type="button" class="toggle-btn on" id="invDelItems">Y</button></div>
+      <div class="toggle-row"><span class="toggle-label" data-i18n="invDelOptDrive">Drive 사진 휴지통으로</span><button type="button" class="toggle-btn on" id="invDelDrive">Y</button></div>
+    </div>
+    <div class="form-error" id="invDelError" hidden></div>
+    <div class="sheet-actions">
+      <button type="button" class="btn-ghost" id="invDelCancel" data-i18n="cancel">취소</button>
+      <button type="button" class="btn-danger" id="invDelConfirm"><span id="invDelConfirmText" data-i18n="invDelConfirm">삭제 확인</span></button>
+    </div>
+  </div>
+
   <!-- ================= STAFF FORM SHEET ================= -->
   <div class="sheet-backdrop" id="staffBackdrop" hidden></div>
   <div class="sheet tall" id="staffSheet" hidden>
@@ -2007,9 +2090,11 @@ var Bridge = {
   changePin: function (token, currentPin, newPin) { return gsRun('changePin', token, currentPin, newPin); },
   getMyAttendance: function (token) { return gsRun('getMyAttendance', token); },
   checkAttendance: function (token, action, lat, lng, deviceId, note) { return gsRun('checkAttendance', token, action, lat, lng, deviceId, note); },
-  uploadInvoice: function (token, base64, mimeType, fileName, note) { return gsRun('uploadInvoice', token, base64, mimeType, fileName, note); },
+  uploadInvoice: function (token, base64, mimeType, fileName, note, allowSaleOrder) { return gsRun('uploadInvoice', token, base64, mimeType, fileName, note, allowSaleOrder === true); },
   markInvoicePaid: function (token, rowOrInv, payMethod, paidDate) { return gsRun('markInvoicePaid', token, rowOrInv, payMethod, paidDate); },
   getInvoices: function (token) { return gsRun('getInvoices', token); },
+  updateInvoice: function (token, payload) { return gsRun('updateInvoice', token, payload); },
+  deleteInvoice: function (token, payload) { return gsRun('deleteInvoice', token, payload); },
   getPriceTrends: function (token) { return gsRun('getPriceTrends', token); },
   getSummary: function (token) { return gsRun('getDashboardSummary', token); },
   getStaffAdminData: function (token) { return gsRun('getStaffAdminData', token); },
@@ -2104,6 +2189,27 @@ var I18N = {
     ocrRetake: '다시 찍기', ocrMismatchMasked: '금액 비공개', ocrMismatchFoot: '금액이 맞지 않으면 저장하지 않습니다. 밝은 곳에서 영수증 전체가 보이게 다시 찍어 주세요.',
     dupFileTitle: '이미 등록한 사진입니다', dupFileSub: '같은 사진은 다시 올릴 수 없습니다. 새 영수증을 찍어 주세요.', dupFileToast: '이미 등록한 사진 — 중복 차단',
     dupFileFoot: '중복 등록을 막기 위해 차단되었습니다.', segUnpaid: '미결제·전체', segVendors: '거래처별 폴더',
+    /* v7.14 — 판매주문서·견적서 경고 / 같은 거래처+번호 중복 / 인보이스 수정·삭제 (점주 전용) */
+    docTypeTitleSale: '판매주문서입니다 — 최종 영수증이 아닙니다', docTypeTitleQuote: '견적서입니다 — 최종 영수증이 아닙니다',
+    docTypeSaleSub: '최종 영수증/세금계산서가 아닌 판매주문서입니다. 실제 출고 중량에 따라 최종 영수증 금액이 달라질 수 있습니다.',
+    docTypeQuoteSub: '최종 영수증/세금계산서가 아닌 견적서입니다. 실제 거래 금액과 달라질 수 있습니다.',
+    docTypeFoot: '최종 영수증이 오면 다시 등록하고, 주문서를 먼저 기록해 두려면 "그래도 등록"을 눌러 주세요.',
+    docTypeForceBtn: '그래도 등록', docTypeCancelBtn: '취소', docTypeToast: '판매주문서·견적서 — 최종 영수증인지 확인해 주세요',
+    docTypeChip: '문서 유형', docTypeTaxInvoice: '세금계산서', docTypeReceipt: '영수증', docTypeSaleOrder: '판매주문서', docTypeQuotation: '견적서', docTypeDeliveryNote: '배송서', docTypeUnknown: '기타 서류',
+    dupInvTitle: '이미 등록된 인보이스입니다', dupInvSub: '같은 거래처·같은 인보이스번호가 이미 등록되어 있습니다.',
+    dupInvFoot: '기존 인보이스를 수정하거나 삭제한 뒤 다시 등록해 주세요.', dupInvRowFmt: '기존 행 {row}', dupInvToast: '이미 등록된 인보이스 — 중복 차단',
+    invEditBtn: '수정', invDelBtn: '삭제', invEditTitle: '인보이스 수정',
+    invEditDate: '날짜', invEditInvNo: '인보이스번호', invEditVendorOrig: '거래처명 (원본)', invEditVendorNorm: '거래처명 (정규화)', invEditVendorNormPh: '예: Freshket, Global Food',
+    invEditCategory: '카테고리', invEditSubtotal: '공급가액', invEditVat: 'VAT', invEditTotal: '총액 (THB)', invEditPayMethod: '결제수단', invEditStatus: '결제상태', invEditMemo: '메모', invEditMemoPh: '메모 (선택)',
+    invEditHint: '금액을 바꾸면 총액에 맞춰 공급가·VAT를 시트 수식대로 다시 계산합니다. 수정 이력은 비고에 남습니다.',
+    invEditSaving: '저장 중…', invEditSaved: '인보이스를 수정했습니다', invEditFail: '인보이스 수정에 실패했습니다',
+    invEditErrTotal: '총액은 0보다 커야 합니다.', invEditErrDate: '날짜를 입력해 주세요.', invEditErrInvNo: '인보이스번호를 입력해 주세요.', invEditErrVendor: '거래처명을 입력해 주세요.',
+    invEditRowMismatch: '행의 인보이스번호가 일치하지 않아 수정하지 않았습니다. 목록을 새로고침합니다.',
+    invDelTitle: '인보이스 삭제 확인', invDelSub: '아래 인보이스를 삭제합니다. 되돌릴 수 없습니다.',
+    invDelNoteItems: '연결된 품목 상세 행도 함께 삭제됩니다', invDelNoteDrive: 'Drive 원본 사진은 휴지통으로 이동합니다',
+    invDelOptItems: '품목 상세 함께 삭제', invDelOptDrive: 'Drive 사진 휴지통으로', invDelConfirm: '삭제 확인', invDelBusy: '삭제 중…',
+    invDelDone: '인보이스를 삭제했습니다 (품목 {n}행)', invDelFail: '인보이스 삭제에 실패했습니다', invDelRowMismatch: '행의 인보이스번호가 일치하지 않아 삭제하지 않았습니다.',
+    invOwnerOnly: '점주만 수정·삭제할 수 있습니다',
     unpaidTitle: '미결제 대기함', unpaidSubFmt: '미결제 {n}건 · ฿{amt} / 전체 {total}건',
     wait: '미결제', paid: '결제완료', credit: '외상',
     payBtn: '결제 완료', onlyManagerPay: '결제 처리는 결제 권한이 있는 직원만', paySheetTitle: '결제 완료 처리',
@@ -2352,6 +2458,27 @@ var I18N = {
     ocrRetake: 'ถ่ายใหม่', ocrMismatchMasked: 'ไม่แสดงยอดเงิน', ocrMismatchFoot: 'ถ้ายอดไม่ตรงจะไม่บันทึก กรุณาถ่ายใหม่โดยให้เห็นบิลทั้งใบในที่แสงพอ',
     dupFileTitle: 'รูปนี้ถูกบันทึกแล้ว', dupFileSub: 'ไม่สามารถอัปโหลดรูปเดิมซ้ำได้ กรุณาถ่ายบิลใหม่', dupFileToast: 'รูปซ้ำ — ถูกบล็อกแล้ว',
     dupFileFoot: 'ถูกบล็อกเพื่อป้องกันการบันทึกซ้ำ', segUnpaid: 'ยังไม่จ่าย·ทั้งหมด', segVendors: 'แฟ้มตามร้านค้า',
+    /* v7.14 — ใบสั่งขาย·ใบเสนอราคา / บิลซ้ำ / แก้ไข·ลบบิล (เจ้าของร้าน) */
+    docTypeTitleSale: 'นี่คือใบสั่งขาย — ไม่ใช่ใบเสร็จฉบับสุดท้าย', docTypeTitleQuote: 'นี่คือใบเสนอราคา — ไม่ใช่ใบเสร็จฉบับสุดท้าย',
+    docTypeSaleSub: 'เป็นใบสั่งขาย ไม่ใช่ใบเสร็จ/ใบกำกับภาษีฉบับสุดท้าย · ยอดในใบเสร็จจริงอาจต่างออกไปตามน้ำหนักที่ส่งจริง',
+    docTypeQuoteSub: 'เป็นใบเสนอราคา ไม่ใช่ใบเสร็จ/ใบกำกับภาษีฉบับสุดท้าย · ยอดจริงอาจต่างออกไป',
+    docTypeFoot: 'เมื่อได้ใบเสร็จจริงแล้วค่อยลงใหม่ · หากต้องการบันทึกใบสั่งขายไว้ก่อนให้กด "บันทึกอยู่ดี"',
+    docTypeForceBtn: 'บันทึกอยู่ดี', docTypeCancelBtn: 'ยกเลิก', docTypeToast: 'ใบสั่งขาย·ใบเสนอราคา — กรุณาตรวจว่าเป็นใบเสร็จสุดท้ายหรือไม่',
+    docTypeChip: 'ประเภทเอกสาร', docTypeTaxInvoice: 'ใบกำกับภาษี', docTypeReceipt: 'ใบเสร็จรับเงิน', docTypeSaleOrder: 'ใบสั่งขาย', docTypeQuotation: 'ใบเสนอราคา', docTypeDeliveryNote: 'ใบส่งของ', docTypeUnknown: 'เอกสารอื่น',
+    dupInvTitle: 'บิลนี้ถูกบันทึกไว้แล้ว', dupInvSub: 'ร้านค้าเดียวกันและเลขที่บิลเดียวกันถูกบันทึกไว้แล้ว',
+    dupInvFoot: 'กรุณาแก้ไขหรือลบบิลเดิมก่อน แล้วจึงบันทึกใหม่', dupInvRowFmt: 'แถวเดิม {row}', dupInvToast: 'บิลซ้ำ — ถูกบล็อกแล้ว',
+    invEditBtn: 'แก้ไข', invDelBtn: 'ลบ', invEditTitle: 'แก้ไขบิล',
+    invEditDate: 'วันที่', invEditInvNo: 'เลขที่บิล', invEditVendorOrig: 'ชื่อร้านค้า (ต้นฉบับ)', invEditVendorNorm: 'ชื่อร้านค้า (ปกติ)', invEditVendorNormPh: 'เช่น Freshket, Global Food',
+    invEditCategory: 'หมวดหมู่', invEditSubtotal: 'ยอดก่อน VAT', invEditVat: 'VAT', invEditTotal: 'ยอดรวม (THB)', invEditPayMethod: 'ช่องทางชำระ', invEditStatus: 'สถานะการชำระ', invEditMemo: 'หมายเหตุ', invEditMemoPh: 'หมายเหตุ (ไม่บังคับ)',
+    invEditHint: 'เมื่อเปลี่ยนยอดรวม ระบบจะคำนวณยอดก่อน VAT และ VAT ใหม่ให้ตรงกับยอดรวมตามสูตรในชีต · ประวัติการแก้ไขจะถูกบันทึกในหมายเหตุ',
+    invEditSaving: 'กำลังบันทึก…', invEditSaved: 'แก้ไขบิลเรียบร้อย', invEditFail: 'แก้ไขบิลไม่สำเร็จ',
+    invEditErrTotal: 'ยอดรวมต้องมากกว่า 0', invEditErrDate: 'กรุณากรอกวันที่', invEditErrInvNo: 'กรุณากรอกเลขที่บิล', invEditErrVendor: 'กรุณากรอกชื่อร้านค้า',
+    invEditRowMismatch: 'เลขที่บิลในแถวไม่ตรงกัน จึงไม่ได้แก้ไข กำลังโหลดรายการใหม่',
+    invDelTitle: 'ยืนยันการลบบิล', invDelSub: 'กำลังจะลบบิลด้านล่างนี้ ไม่สามารถย้อนกลับได้',
+    invDelNoteItems: 'รายการสินค้าที่เกี่ยวข้องจะถูกลบด้วย', invDelNoteDrive: 'รูปต้นฉบับใน Drive จะถูกย้ายไปถังขยะ',
+    invDelOptItems: 'ลบรายการสินค้าด้วย', invDelOptDrive: 'ย้ายรูปใน Drive ไปถังขยะ', invDelConfirm: 'ยืนยันการลบ', invDelBusy: 'กำลังลบ…',
+    invDelDone: 'ลบบิลเรียบร้อย (รายการสินค้า {n} แถว)', invDelFail: 'ลบบิลไม่สำเร็จ', invDelRowMismatch: 'เลขที่บิลในแถวไม่ตรงกัน จึงไม่ได้ลบ',
+    invOwnerOnly: 'เฉพาะเจ้าของร้านเท่านั้นที่แก้ไข·ลบได้',
     unpaidTitle: 'ถังรายการยังไม่จ่าย', unpaidSubFmt: 'ยังไม่จ่าย {n} รายการ · ฿{amt} / ทั้งหมด {total} รายการ',
     wait: 'ค้างชำระ', paid: 'ชำระแล้ว', credit: 'เครดิต',
     payBtn: 'ชำระเงิน', onlyManagerPay: 'ชำระได้เฉพาะพนักงานที่มีสิทธิ์ชำระเงิน', paySheetTitle: 'ยืนยันการชำระเงิน',
@@ -2601,6 +2728,27 @@ var I18N = {
     ocrRetake: 'Retake', ocrMismatchMasked: 'Amounts hidden', ocrMismatchFoot: 'Mismatched totals are never saved. Retake with the whole receipt visible in good light.',
     dupFileTitle: 'This photo was already uploaded', dupFileSub: 'The same photo cannot be uploaded again. Please take a new photo.', dupFileToast: 'Duplicate photo — blocked',
     dupFileFoot: 'Blocked to prevent a duplicate entry.', segUnpaid: 'Unpaid · all', segVendors: 'Vendor folders',
+    /* v7.14 — sale order / quotation warning · duplicate invoice · edit & delete (owner only) */
+    docTypeTitleSale: 'This is a sale order — not a final receipt', docTypeTitleQuote: 'This is a quotation — not a final receipt',
+    docTypeSaleSub: 'This is a sale order, not a final receipt/tax invoice. The final receipt amount may differ depending on the actual delivered weight.',
+    docTypeQuoteSub: 'This is a quotation, not a final receipt/tax invoice. The actual amount may differ.',
+    docTypeFoot: 'Register the final receipt when it arrives. To record the order now anyway, tap "Register anyway".',
+    docTypeForceBtn: 'Register anyway', docTypeCancelBtn: 'Cancel', docTypeToast: 'Sale order / quotation — please check whether it is the final receipt',
+    docTypeChip: 'Document type', docTypeTaxInvoice: 'Tax invoice', docTypeReceipt: 'Receipt', docTypeSaleOrder: 'Sale order', docTypeQuotation: 'Quotation', docTypeDeliveryNote: 'Delivery note', docTypeUnknown: 'Other document',
+    dupInvTitle: 'This invoice is already registered', dupInvSub: 'The same vendor and invoice number are already registered.',
+    dupInvFoot: 'Please edit or delete the existing invoice, then register again.', dupInvRowFmt: 'Existing row {row}', dupInvToast: 'Duplicate invoice — blocked',
+    invEditBtn: 'Edit', invDelBtn: 'Delete', invEditTitle: 'Edit invoice',
+    invEditDate: 'Date', invEditInvNo: 'Invoice No.', invEditVendorOrig: 'Vendor (as printed)', invEditVendorNorm: 'Vendor (normalized)', invEditVendorNormPh: 'e.g. Freshket, Global Food',
+    invEditCategory: 'Category', invEditSubtotal: 'Subtotal', invEditVat: 'VAT', invEditTotal: 'Total (THB)', invEditPayMethod: 'Payment method', invEditStatus: 'Payment status', invEditMemo: 'Memo', invEditMemoPh: 'Memo (optional)',
+    invEditHint: 'Changing the total recalculates subtotal and VAT to match it using the sheet formulas. The edit history is saved in the memo.',
+    invEditSaving: 'Saving…', invEditSaved: 'Invoice updated', invEditFail: 'Failed to update the invoice',
+    invEditErrTotal: 'Total must be greater than 0.', invEditErrDate: 'Please enter a date.', invEditErrInvNo: 'Please enter the invoice number.', invEditErrVendor: 'Please enter the vendor name.',
+    invEditRowMismatch: 'The invoice number in that row did not match, so nothing was changed. Reloading the list.',
+    invDelTitle: 'Confirm invoice deletion', invDelSub: 'The invoice below will be deleted. This cannot be undone.',
+    invDelNoteItems: 'Linked item detail rows are deleted too', invDelNoteDrive: 'The original photo in Drive is moved to the trash',
+    invDelOptItems: 'Delete item details too', invDelOptDrive: 'Move Drive photo to trash', invDelConfirm: 'Confirm delete', invDelBusy: 'Deleting…',
+    invDelDone: 'Invoice deleted ({n} item rows)', invDelFail: 'Failed to delete the invoice', invDelRowMismatch: 'The invoice number in that row did not match, so nothing was deleted.',
+    invOwnerOnly: 'Only the owner can edit or delete',
     unpaidTitle: 'Unpaid inbox', unpaidSubFmt: '{n} unpaid · ฿{amt} / {total} total',
     wait: 'Unpaid', paid: 'Paid', credit: 'Credit',
     payBtn: 'Mark paid', onlyManagerPay: 'Only staff with payment permission can process payments', paySheetTitle: 'Complete payment',
@@ -2917,6 +3065,29 @@ var I18N = {
     dupFileSub: 'တူညီသောဓာတ်ပုံကို ထပ်တင်၍မရပါ။ ဘေလ်အသစ်ကို ရိုက်ပါ။',
     dupFileToast: 'မှတ်တမ်းတင်ပြီးသား ဓာတ်ပုံ — ထပ်တင်ခြင်း ပိတ်ထားသည်',
     dupFileFoot: 'ထပ်မံမှတ်တမ်းတင်ခြင်း မဖြစ်စေရန် ကာကွယ်ထားသည်။',
+    /* v7.14 — ရောင်းချရန် အမိန့်စာ/ဈေးနှုန်းကမ်းလှမ်းစာ · ထပ်ဘေလ် · ဘေလ် ပြင်ဆင်/ဖျက် (ဆိုင်ပိုင်ရှင်) */
+    docTypeTitleSale: 'ဤသည် ရောင်းချရန် အမိန့်စာ — နောက်ဆုံးဘေလ် မဟုတ်ပါ',
+    docTypeTitleQuote: 'ဤသည် ဈေးနှုန်းကမ်းလှမ်းစာ — နောက်ဆုံးဘေလ် မဟုတ်ပါ',
+    docTypeSaleSub: 'နောက်ဆုံးဘေလ်/အခွန်ဘေလ် မဟုတ်ဘဲ ရောင်းချရန် အမိန့်စာ ဖြစ်သည်။ အမှန်တကယ် ပို့ဆောင်သည့် အလေးချိန်အပေါ်မူတည်၍ နောက်ဆုံးဘေလ်ငွေ ကွဲပြားနိုင်သည်။',
+    docTypeQuoteSub: 'နောက်ဆုံးဘေလ်/အခွန်ဘေလ် မဟုတ်ဘဲ ဈေးနှုန်းကမ်းလှမ်းစာ ဖြစ်သည်။ အမှန်တကယ်ငွေပမာဏ ကွဲပြားနိုင်သည်။',
+    docTypeFoot: 'နောက်ဆုံးဘေလ် ရလာသောအခါ ပြန်တင်ပါ။ အမိန့်စာကို အခုပဲ မှတ်တမ်းတင်လိုလျှင် "ပါသော်လည်း မှတ်တမ်းတင်ရန်" ကို နှိပ်ပါ။',
+    docTypeForceBtn: 'ပါသော်လည်း မှတ်တမ်းတင်ရန်', docTypeCancelBtn: 'ပယ်ဖျက်',
+    docTypeToast: 'ရောင်းချရန် အမိန့်စာ/ဈေးနှုန်းကမ်းလှမ်းစာ — နောက်ဆုံးဘေလ် ဟုတ်မဟုတ် စစ်ဆေးပါ',
+    docTypeChip: 'စာရွက်အမျိုးအစား', docTypeTaxInvoice: 'အခွန်ဘေလ်', docTypeReceipt: 'ဘေလ်/ပြေစာ', docTypeSaleOrder: 'ရောင်းချရန် အမိန့်စာ', docTypeQuotation: 'ဈေးနှုန်းကမ်းလှမ်းစာ', docTypeDeliveryNote: 'ပို့ဆောင်စာ', docTypeUnknown: 'အခြားစာရွက်',
+    dupInvTitle: 'ဤဘေလ်ကို မှတ်တမ်းတင်ပြီးဖြစ်သည်', dupInvSub: 'တူညီသော ကုန်သည်ဆိုင်နှင့် ဘေလ်နံပါတ် မှတ်တမ်းတင်ပြီးဖြစ်သည်။',
+    dupInvFoot: 'ရှိပြီးသား ဘေလ်ကို ပြင်ဆင် သို့မဟုတ် ဖျက်ပြီးမှ ပြန်တင်ပါ။', dupInvRowFmt: 'မူလအတန်း {row}', dupInvToast: 'ထပ်နေသောဘေလ် — ပိတ်ထားသည်',
+    invEditBtn: 'ပြင်ရန်', invDelBtn: 'ဖျက်ရန်', invEditTitle: 'ဘေလ် ပြင်ဆင်ရန်',
+    invEditDate: 'ရက်စွဲ', invEditInvNo: 'ဘေလ်နံပါတ်', invEditVendorOrig: 'ကုန်သည်ဆိုင် (မူရင်း)', invEditVendorNorm: 'ကုန်သည်ဆိုင် (စံပြ)', invEditVendorNormPh: 'ဥပမာ Freshket, Global Food',
+    invEditCategory: 'အမျိုးအစား', invEditSubtotal: 'VAT မပါ ငွေပမာဏ', invEditVat: 'VAT', invEditTotal: 'စုစုပေါင်း (THB)', invEditPayMethod: 'ငွေပေးချေနည်း', invEditStatus: 'ပေးချေမှုအခြေအနေ', invEditMemo: 'မှတ်ချက်', invEditMemoPh: 'မှတ်ချက် (ရွေးချယ်နိုင်သည်)',
+    invEditHint: 'စုစုပေါင်းပြောင်းလျှင် စာရင်းရှိဖော်မြူလာအတိုင်း VAT မပါငွေနှင့် VAT ကို ပြန်တွက်ပေးမည်။ ပြင်ဆင်မှုမှတ်တမ်းကို မှတ်ချက်တွင် သိမ်းထားမည်။',
+    invEditSaving: 'သိမ်းနေသည်…', invEditSaved: 'ဘေလ် ပြင်ဆင်ပြီးပါပြီ', invEditFail: 'ဘေလ် ပြင်ဆင်၍ မရပါ',
+    invEditErrTotal: 'စုစုပေါင်းသည် 0 ထက်ကြီးရမည်။', invEditErrDate: 'ရက်စွဲ ထည့်ပါ။', invEditErrInvNo: 'ဘေလ်နံပါတ် ထည့်ပါ။', invEditErrVendor: 'ကုန်သည်ဆိုင်အမည် ထည့်ပါ။',
+    invEditRowMismatch: 'အတန်းရှိ ဘေလ်နံပါတ် မကိုက်ညီသဖြင့် မပြင်ပါ။ စာရင်းကို ပြန်ဖွင့်နေသည်။',
+    invDelTitle: 'ဘေလ် ဖျက်ခြင်း အတည်ပြုချက်', invDelSub: 'အောက်ပါဘေလ်ကို ဖျက်မည်။ ပြန်မရနိုင်ပါ။',
+    invDelNoteItems: 'ဆက်စပ်ထားသော ပစ္စည်းအသေးစိတ် အတန်းများကိုလည်း ဖျက်မည်', invDelNoteDrive: 'Drive မူရင်းဓာတ်ပုံကို အမှိုက်ပုံးသို့ ရွှေ့မည်',
+    invDelOptItems: 'ပစ္စည်းအသေးစိတ်ပါ ဖျက်ရန်', invDelOptDrive: 'Drive ဓာတ်ပုံကို အမှိုက်ပုံးသို့ ရွှေ့ရန်', invDelConfirm: 'ဖျက်ရန် အတည်ပြုပါ', invDelBusy: 'ဖျက်နေသည်…',
+    invDelDone: 'ဘေလ် ဖျက်ပြီးပါပြီ (ပစ္စည်းအတန်း {n})', invDelFail: 'ဘေလ် ဖျက်၍ မရပါ', invDelRowMismatch: 'အတန်းရှိ ဘေလ်နံပါတ် မကိုက်ညီသဖြင့် မဖျက်ပါ',
+    invOwnerOnly: 'ဆိုင်ပိုင်ရှင်သာ ပြင်ဆင်/ဖျက်နိုင်သည်',
     segUnpaid: 'မပေးရသေး·အားလုံး',
     segVendors: 'ကုန်သည်ဆိုင် ဖိုဒါများ',
     unpaidTitle: 'မပေးရသေးသော ဘေလ်များ',
@@ -3774,7 +3945,10 @@ var state = {
     base64: '', mimeType: 'image/jpeg', fileName: '', previewUrl: '', note: '',
     loading: false, inFlight: false, result: null, ocrError: null, error: '', view: 'unpaid', list: [], expandedVendor: '', cashBusy: false,
     paySheet: { open: false, row: null, vendor: '', amount: 0, method: '현금', date: '', busy: false }, vendorSheet: { open: false, vendor: '' },
-    selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' }
+    selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' },
+    edit: { open: false, row: null, busy: false, source: null, orig: { invoiceNumber: '' } },
+    del: { open: false, row: null, busy: false, items: true, drive: true, inv: null },
+    docMode: ''
   },
   att: {
     me: null, leave: null, logs: [], allLogs: [], fixes: [],
@@ -3964,6 +4138,8 @@ function setLang(lang) {
   renderExpenseDetail();
   renderOrdering();
   renderFixActionOptions();
+  refreshInvoiceEditLang();
+  refreshInvoiceDeleteLang();
   updateClock();
 }
 function renderLoginTexts() {
@@ -4051,6 +4227,10 @@ function showLogin() {
   closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet(); closeNoticeView(); closeSickSheet(); closeAttFixSheet(); closeAttOvAdminSheet();
   $('resultCard').hidden = true;
   closePaySheet();
+  closeInvoiceEdit();
+  closeInvoiceDelete();
+  state.invoice.docMode = '';
+  state.invoice.ocrError = null;
   closePinSheet();
   renderPinBanner();
   renderLoginTexts();
@@ -4829,7 +5009,7 @@ function receiptDateOrToday(d) {
   var m = s.match(/^(\d{4}-\d{2}-\d{2})/);
   return m ? m[1] : todayBangkok();
 }
-function submitInvoice(mode) {
+function submitInvoice(mode, allowSaleOrder) {
   var cashMode = (mode === 'cash');
   if (!state.invoice.base64) { showToast(t('selectImageFirst')); return; }
   if (state.invoice.loading || state.invoice.inFlight) return;   // v7.12(#15): 요청 완료 전 재클릭·재호출 완전 차단
@@ -4841,7 +5021,10 @@ function submitInvoice(mode) {
   state.invoice.inFlight = true;
   setInvoiceLoading(true, cashMode);
   var note = ($('invoiceNote').value || '').trim();
-  Bridge.uploadInvoice(state.auth.token, state.invoice.base64, state.invoice.mimeType, state.invoice.fileName, note).then(function (res) {
+  // v7.14(#18): 판매주문서·견적서 경고에서 "그래도 등록" → 6번째 인자 allowSaleOrder=true 로 재요청
+  var upArgs = [state.auth.token, state.invoice.base64, state.invoice.mimeType, state.invoice.fileName, note];
+  if (allowSaleOrder) upArgs.push(true);
+  Bridge.uploadInvoice.apply(null, upArgs).then(function (res) {
     if (res && res.ok) {
       state.invoice.result = res;
       state.invoice.inFlight = false;
@@ -4864,17 +5047,18 @@ function submitInvoice(mode) {
       state.invoice.inFlight = false;
       setInvoiceLoading(false);
       handleSessionExpired();
-    } else if (res && (res.errorCode === 'OCR_MISMATCH' || res.errorCode === 'DUPLICATE_FILE')) {
-      // v7.12(#15): 합계 검산 불일치 / 같은 사진 재전송 — 시트에 저장하지 않고 빨간 경고 카드로 차단
+    } else if (res && (res.errorCode === 'OCR_MISMATCH' || res.errorCode === 'DUPLICATE_FILE' || res.errorCode === 'DUPLICATE_INVOICE' || res.errorCode === 'DOC_TYPE_WARNING')) {
+      // v7.12(#15): 합계 검산 불일치 / 같은 사진 재전송 · v7.14(#18): 판매주문서·견적서 / 같은 거래처+번호 중복 — 시트에 저장하지 않고 빨간 경고 카드로 차단
       state.invoice.inFlight = false;
       setInvoiceLoading(false);
       state.invoice.result = null;
       $('resultCard').hidden = true;
       state.invoice.ocrError = res;
+      state.invoice.docMode = (res.errorCode === 'DOC_TYPE_WARNING') ? (cashMode ? 'cash' : 'unpaid') : '';
       renderOcrError();
       var ec = $('ocrErrorCard');
       if (ec) { ec.hidden = false; setTimeout(function () { ec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
-      showToast(res.errorCode === 'DUPLICATE_FILE' ? t('dupFileToast') : t('ocrMismatchToast'));
+      showToast(res.errorCode === 'DUPLICATE_FILE' ? t('dupFileToast') : (res.errorCode === 'DUPLICATE_INVOICE' ? t('dupInvToast') : (res.errorCode === 'DOC_TYPE_WARNING' ? t('docTypeToast') : t('ocrMismatchToast'))));
     } else {
       state.invoice.inFlight = false;
       setInvoiceLoading(false);
@@ -4891,7 +5075,8 @@ function submitInvoice(mode) {
     showToast(t('ocrFailed'));
   });
 }
-/* v7.12(#15): 인식 오류(OCR_MISMATCH) · 중복 사진(DUPLICATE_FILE) 빨간 경고 카드 */
+/* v7.12(#15): 인식 오류(OCR_MISMATCH) · 중복 사진(DUPLICATE_FILE) 빨간 경고 카드
+ * v7.14(#18): 판매주문서·견적서 경고(DOC_TYPE_WARNING) · 같은 거래처+번호 중복(DUPLICATE_INVOICE) 추가 */
 function ocrCheckLabel(code) {
   if (code === 'total_missing') return t('ocrChkTotalMissing');
   if (code === 'split_sum') return t('ocrChkSplit');
@@ -4899,14 +5084,25 @@ function ocrCheckLabel(code) {
   if (code === 'items_sum') return t('ocrChkItems');
   return String(code || '');
 }
+function docTypeLabel(code) {
+  var c = String(code || '').toUpperCase();
+  if (c === 'TAX_INVOICE') return t('docTypeTaxInvoice');
+  if (c === 'RECEIPT') return t('docTypeReceipt');
+  if (c === 'SALE_ORDER') return t('docTypeSaleOrder');
+  if (c === 'QUOTATION') return t('docTypeQuotation');
+  if (c === 'DELIVERY_NOTE') return t('docTypeDeliveryNote');
+  return t('docTypeUnknown');
+}
 function renderOcrError() {
   var card = $('ocrErrorCard');
   if (!card) return;
   var err = state.invoice.ocrError;
   if (!err) { card.hidden = true; card.innerHTML = ''; return; }
   var dupMode = (err.errorCode === 'DUPLICATE_FILE');
+  var dupInvMode = (err.errorCode === 'DUPLICATE_INVOICE');
+  var docMode = (err.errorCode === 'DOC_TYPE_WARNING');
   var ext = err.extracted || {};
-  var masked = !!err.amountsHidden || dupMode;
+  var masked = !!err.amountsHidden || dupMode || dupInvMode;
   var vendor = vendorDisplayName(ext.vendorNormalized || ext.vendorEnglish || ext.vendorOriginal || '');
   var invNo = rawFree(ext.invoiceNumber || '');
   var meta = '';
@@ -4914,7 +5110,10 @@ function renderOcrError() {
   if (invNo) meta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchInvNo')) + ' ' + esc(invNo) + '</span>';
   if (ext.date) meta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchDate')) + ' ' + esc(ext.date) + '</span>';
   var body = '';
+  var title = t('ocrMismatchTitle');
+  var actions = '<button type="button" class="ocr-retake-btn" id="ocrRetakeBtn">' + esc(t('ocrRetake')) + '</button>';
   if (dupMode) {
+    title = t('dupFileTitle');
     var ex = err.existing || {};
     var exMeta = '';
     if (ex.vendorNormalized || ex.vendorOriginal) exMeta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchVendor')) + ' ' + esc(vendorDisplayName(ex.vendorNormalized || ex.vendorOriginal)) + '</span>';
@@ -4922,6 +5121,32 @@ function renderOcrError() {
     body = '<div class="ocr-err-sub">' + esc(t('dupFileSub')) + '</div>' +
       (exMeta ? '<div class="ocr-err-meta">' + exMeta + '</div>' : '') +
       '<div class="ocr-err-foot">' + esc(t('dupFileFoot')) + '</div>';
+  } else if (dupInvMode) {
+    title = t('dupInvTitle');
+    var exI = err.existing || {};
+    var exIMeta = '';
+    if (exI.vendorNormalized || exI.vendorOriginal) exIMeta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchVendor')) + ' ' + esc(vendorDisplayName(exI.vendorNormalized || exI.vendorOriginal)) + '</span>';
+    if (exI.invoiceNumber) exIMeta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchInvNo')) + ' ' + esc(rawFree(exI.invoiceNumber)) + '</span>';
+    if (exI.date) exIMeta += '<span class="ocr-err-chip">' + esc(t('ocrMismatchDate')) + ' ' + esc(exI.date) + '</span>';
+    if (exI.row != null && exI.row !== '') exIMeta += '<span class="ocr-err-chip">' + esc(t('dupInvRowFmt', { row: exI.row })) + '</span>';
+    body = '<div class="ocr-err-sub">' + esc(t('dupInvSub')) + '</div>' +
+      (exIMeta ? '<div class="ocr-err-meta">' + exIMeta + '</div>' : '') +
+      '<div class="ocr-err-foot">' + esc(t('dupInvFoot')) + '</div>';
+  } else if (docMode) {
+    var dt = String(err.documentType || 'SALE_ORDER').toUpperCase();
+    var isQuote = (dt === 'QUOTATION');
+    title = t(isQuote ? 'docTypeTitleQuote' : 'docTypeTitleSale');
+    var docChip = '<span class="ocr-doc-type">' + esc(t('docTypeChip')) + ' · ' + esc(docTypeLabel(dt)) + '</span>';
+    var docTotal = '';
+    if (!masked && ext.total != null && ext.total !== '') docTotal = '<span class="ocr-err-chip">' + esc(t('totalLabel')) + ' ' + esc(thb(Number(ext.total) || 0)) + '</span>';
+    body = docChip +
+      '<div class="ocr-err-sub">' + esc(t(isQuote ? 'docTypeQuoteSub' : 'docTypeSaleSub')) + '</div>' +
+      ((meta || docTotal) ? '<div class="ocr-err-meta">' + meta + docTotal + '</div>' : '') +
+      '<div class="ocr-err-foot">' + esc(t('docTypeFoot')) + '</div>';
+    actions = '<div class="ocr-doc-actions">' +
+      '<button type="button" class="ocr-cancel-btn" id="ocrDocCancelBtn">' + esc(t('docTypeCancelBtn')) + '</button>' +
+      '<button type="button" class="ocr-force-btn" id="ocrDocForceBtn">' + esc(t('docTypeForceBtn')) + '</button>' +
+      '</div>';
   } else {
     var readTotal = (ext.total != null && ext.total !== '') ? thb(Number(ext.total) || 0) : '—';
     var checks = (err.mismatchDetails || []).map(function (m) {
@@ -4941,10 +5166,24 @@ function renderOcrError() {
       '<div class="ocr-err-foot">' + esc(t('ocrMismatchFoot')) + '</div>';
   }
   card.innerHTML = '<div class="ocr-err-head"><div class="ocr-err-ico" aria-hidden="true">!</div>' +
-      '<div class="ocr-err-title">' + esc(dupMode ? t('dupFileTitle') : t('ocrMismatchTitle')) + '</div></div>' +
-    '<div class="ocr-err-body">' + body +
-      '<button type="button" class="ocr-retake-btn" id="ocrRetakeBtn">' + esc(t('ocrRetake')) + '</button>' +
-    '</div>';
+      '<div class="ocr-err-title">' + esc(title) + '</div></div>' +
+    '<div class="ocr-err-body">' + body + actions + '</div>';
+}
+/* v7.14(#18): 판매주문서·견적서 경고 — "그래도 등록"(allowSaleOrder=true 재요청) / "취소" */
+function forceRegisterSaleOrder() {
+  var err = state.invoice.ocrError;
+  if (!err || err.errorCode !== 'DOC_TYPE_WARNING' || state.invoice.inFlight) return;
+  if (!state.invoice.base64) { showToast(t('selectImageFirst')); return; }
+  var mode = (state.invoice.docMode === 'cash' && can('invoicePay')) ? 'cash' : 'unpaid';
+  var b = $('ocrDocForceBtn'); if (b) b.disabled = true;
+  submitInvoice(mode, true);
+}
+function cancelDocWarning() {
+  state.invoice.ocrError = null;
+  state.invoice.docMode = '';
+  var card = $('ocrErrorCard');
+  if (card) { card.hidden = true; card.innerHTML = ''; }
+  var fe = $('formError'); if (fe) fe.hidden = true;
 }
 function retakeFromOcrError() {
   state.invoice.ocrError = null;
@@ -5650,7 +5889,15 @@ function invoiceRowHtml(inv, compact) {
   return '<div class="inv-item' + (compact ? ' compact' : '') + (selectable ? ' selectable' : '') + '">' + checkHtml + invoiceThumbHtml(inv) +
     '<div class="inv-main"><div class="inv-vendor">' + title + (compact ? '' : orig) + '</div>' +
     '<div class="inv-meta">' + esc(metaBits.filter(Boolean).join(' · ')) + '</div>' +
-    '<div class="inv-tags">' + invBadgesHtml(inv) + '</div></div>' + right + '</div>';
+    '<div class="inv-tags">' + invBadgesHtml(inv) + '</div>' + invOwnerActionsHtml(inv) + '</div>' + right + '</div>';
+}
+/* v7.14(#18) — 점주 권한일 때만 목록 카드·거래처 시트에 수정·삭제 버튼 노출 (부직원 화면 비노출) */
+function invOwnerActionsHtml(inv) {
+  if (!isOwner()) return '';
+  return '<div class="inv-own-actions">' +
+    '<button type="button" class="inv-act-btn" data-inv-edit="' + esc(inv.row) + '">' + esc(t('invEditBtn')) + '</button>' +
+    '<button type="button" class="inv-act-btn danger" data-inv-del="' + esc(inv.row) + '">' + esc(t('invDelBtn')) + '</button>' +
+    '</div>';
 }
 function renderInvoices() {
   var list = state.invoice.list || [];
@@ -5765,7 +6012,11 @@ function vendorSheetItemsHtml(g) {
       '<div class="vd-item-top"><span class="vd-date">' + esc(inv.date || '—') + '</span>' +
       '<span class="vd-amount">' + esc(thb(inv.total)) + '</span></div>' +
       '<div class="vd-invno">' + esc(rawFree(inv.invoiceNumber) || '—') + '</div>' +
-      '<div class="vd-grid">' + rows + '</div></div>';
+      '<div class="vd-grid">' + rows + '</div>' +
+      (isOwner() ? ('<div class="vd-actions">' +
+        '<button type="button" class="inv-act-btn" data-inv-edit="' + esc(inv.row) + '">' + esc(t('invEditBtn')) + '</button>' +
+        '<button type="button" class="inv-act-btn danger" data-inv-del="' + esc(inv.row) + '">' + esc(t('invDelBtn')) + '</button>' +
+        '</div>') : '') + '</div>';
   }).join('');
 }
 function renderVendorSheet(groups) {
@@ -5795,6 +6046,195 @@ function closeVendorSheet() {
   state.invoice.vendorSheet = { open: false, vendor: '' };
   state.invoice.expandedVendor = '';
   renderInvoices();
+}
+
+/* ---------------- v7.14(#18): 인보이스 수정·삭제 (점주 전용 · 삭제는 2단계 확인) ---------------- */
+var INV_CAT_FALLBACK = ['식재료-육류', '식재료-채소/과일', '식재료-소스/유제품', '음료/주류', '포장/소모품', '위생/청소', '장비/수리', '임대료', '공과금/통신', '급여/SSO', '광고/인플루언서', '법무/회계', '배달수수료', '기타'];
+function findInvoiceByRow(row) {
+  var list = state.invoice.list || [];
+  for (var i = 0; i < list.length; i++) { if (String(list[i].row) === String(row)) return list[i]; }
+  return null;
+}
+function invCategoryOptions(current) {
+  var names = INV_CAT_FALLBACK.slice();
+  var cats = (state.summary && state.summary.categories) || [];
+  cats.forEach(function (c) { var n = String((c && c.name) || '').trim(); if (n && names.indexOf(n) < 0) names.push(n); });
+  if (current && names.indexOf(current) < 0) names.push(current);
+  return names;
+}
+function fillInvCategorySelect(current) {
+  var sel = $('ieCategory'); if (!sel) return;
+  var names = invCategoryOptions(current);
+  sel.innerHTML = names.map(function (n) {
+    return '<option value="' + esc(n) + '"' + (n === current ? ' selected' : '') + '>' + esc(categoryLabel(n)) + '</option>';
+  }).join('');
+  if (current && sel.value !== current) sel.value = current;
+}
+function openInvoiceEdit(row) {
+  if (!isOwner()) { showToast(t('invOwnerOnly')); return; }
+  var inv = findInvoiceByRow(row);
+  if (!inv) return;
+  var ed = state.invoice.edit || (state.invoice.edit = {});
+  ed.open = true; ed.row = inv.row; ed.busy = false; ed.source = inv;
+  ed.orig = { invoiceNumber: inv.invoiceNumber || '' };
+  $('invEditSub').textContent = (vendorLabel(inv.vendorNormalized || inv.vendorOriginal || '') || '—') + ' · ' + (inv.date || '—') + ' · ' + (rawFree(inv.invoiceNumber) || '—');
+  $('ieDate').value = inv.date || '';
+  $('ieInvoiceNo').value = inv.invoiceNumber || '';
+  $('ieVendorOrig').value = inv.vendorOriginal || '';
+  $('ieVendorNorm').value = inv.vendorNormalized || '';
+  fillInvCategorySelect(inv.category || '기타');
+  $('ieSubtotal').value = (inv.subtotal != null && inv.subtotal !== '' && !inv.amountsHidden) ? Number(inv.subtotal).toFixed(2) : '';
+  $('ieVat').value = (inv.vat != null && inv.vat !== '' && !inv.amountsHidden) ? Number(inv.vat).toFixed(2) : '';
+  $('ieTotal').value = (inv.total != null && inv.total !== '' && !inv.amountsHidden) ? Number(inv.total).toFixed(2) : '';
+  var pm = String(inv.paymentMethod || '').trim();
+  $('iePayMethod').value = (pm === '현금' || pm === '계좌이체') ? pm : '외상';
+  $('ieStatus').value = isPaidStatus(inv.payStatus) ? '결제완료' : '미결제';
+  $('ieMemo').value = inv.memo || '';
+  $('invEditError').hidden = true;
+  $('invEditSave').disabled = false;
+  $('invEditSaveText').textContent = t('save');
+  $('invEditSheet').hidden = false; $('invEditBackdrop').hidden = false;
+  $('invEditSheet').scrollTop = 0;
+}
+function closeInvoiceEdit() {
+  var sh = $('invEditSheet'); if (!sh) return;
+  sh.hidden = true;
+  if ($('invEditBackdrop')) $('invEditBackdrop').hidden = true;
+  if (state.invoice.edit) { state.invoice.edit.open = false; state.invoice.edit.busy = false; }
+}
+function refreshInvoiceEditLang() {
+  var ed = state.invoice.edit;
+  if (!ed || !ed.open) return;
+  var sel = $('ieCategory');
+  if (sel) fillInvCategorySelect(sel.value || '기타');
+  if ($('invEditSaveText')) $('invEditSaveText').textContent = ed.busy ? t('invEditSaving') : t('save');
+}
+function submitInvoiceEdit() {
+  var ed = state.invoice.edit;
+  if (!ed || !ed.open || ed.busy) return;
+  if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  var errEl = $('invEditError');
+  var fail = function (msg) { if (errEl) { errEl.textContent = msg; errEl.hidden = false; } };
+  var date = ($('ieDate').value || '').trim();
+  var invNo = ($('ieInvoiceNo').value || '').trim();
+  var vOrig = ($('ieVendorOrig').value || '').trim();
+  var vNorm = ($('ieVendorNorm').value || '').trim();
+  var cat = $('ieCategory').value || '';
+  var total = Number($('ieTotal').value);
+  var subRaw = $('ieSubtotal').value; var vatRaw = $('ieVat').value;
+  if (!date) return fail(t('invEditErrDate'));
+  if (!invNo) return fail(t('invEditErrInvNo'));
+  if (!vOrig) return fail(t('invEditErrVendor'));
+  if (!(total > 0)) return fail(t('invEditErrTotal'));
+  var payload = {
+    row: ed.row, expectedInvoiceNumber: ed.orig.invoiceNumber, invoiceNumber: invNo,
+    date: date, vendorOriginal: vOrig, vendorNormalized: vNorm || vOrig, category: cat,
+    subtotal: (subRaw !== '' && isFinite(Number(subRaw))) ? Number(subRaw) : undefined,
+    vat: (vatRaw !== '' && isFinite(Number(vatRaw))) ? Number(vatRaw) : undefined,
+    total: total, paymentMethod: $('iePayMethod').value, status: $('ieStatus').value, memo: $('ieMemo').value || ''
+  };
+  errEl.hidden = true;
+  ed.busy = true;
+  $('invEditSave').disabled = true;
+  $('invEditSaveText').textContent = t('invEditSaving');
+  Bridge.updateInvoice(state.auth.token, payload).then(function (res) {
+    ed.busy = false;
+    if ($('invEditSave')) $('invEditSave').disabled = false;
+    if ($('invEditSaveText')) $('invEditSaveText').textContent = t('save');
+    if (res && res.ok) {
+      closeInvoiceEdit();
+      showToast(t('invEditSaved'));
+      loadInvoices();
+    } else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) {
+      closeInvoiceEdit(); handleSessionExpired();
+    } else if (res && res.error === 'FORBIDDEN') {
+      closeInvoiceEdit(); showToast(t('invOwnerOnly'));
+    } else if (res && res.error === 'ROW_MISMATCH') {
+      fail(t('invEditRowMismatch'));
+      loadInvoices();
+    } else {
+      fail((res && (res.message || res.error)) ? (res.message || res.error) : t('invEditFail'));
+    }
+  }, function (err) {
+    ed.busy = false;
+    if ($('invEditSave')) $('invEditSave').disabled = false;
+    if ($('invEditSaveText')) $('invEditSaveText').textContent = t('save');
+    fail(String(err && err.message || err) || t('invEditFail'));
+  });
+}
+function renderInvoiceDeleteSummary(inv) {
+  var box = $('invDelSummary'); if (!box) return;
+  var amount = (inv.total != null && inv.total !== '' && !inv.amountsHidden) ? thb(inv.total) : '—';
+  box.innerHTML =
+    '<div class="row"><span class="k">' + esc(t('invNoLabel')) + '</span><span class="v">' + esc(rawFree(inv.invoiceNumber) || '—') + '</span></div>' +
+    '<div class="row"><span class="k">' + esc(t('ocrMismatchVendor')) + '</span><span class="v">' + esc(vendorLabel(inv.vendorNormalized || inv.vendorOriginal || '—')) + '</span></div>' +
+    '<div class="row"><span class="k">' + esc(t('dateLabel')) + '</span><span class="v">' + esc(inv.date || '—') + '</span></div>' +
+    '<div class="row"><span class="k">' + esc(t('totalLabel')) + '</span><span class="v amt">' + esc(amount) + '</span></div>';
+}
+function refreshInvoiceDeleteLang() {
+  var dl = state.invoice.del;
+  if (!dl || !dl.open || !dl.inv) return;
+  renderInvoiceDeleteSummary(dl.inv);
+  if (!dl.busy && $('invDelConfirmText')) $('invDelConfirmText').textContent = t('invDelConfirm');
+}
+function openInvoiceDelete(row) {
+  if (!isOwner()) { showToast(t('invOwnerOnly')); return; }
+  var inv = findInvoiceByRow(row);
+  if (!inv) return;
+  var dl = state.invoice.del || (state.invoice.del = {});
+  dl.open = true; dl.row = inv.row; dl.busy = false; dl.inv = inv; dl.items = true; dl.drive = true;
+  setToggle($('invDelItems'), true);
+  setToggle($('invDelDrive'), true);
+  $('invDelError').hidden = true;
+  renderInvoiceDeleteSummary(inv);
+  $('invDelConfirm').disabled = false;
+  $('invDelConfirmText').textContent = t('invDelConfirm');
+  $('invDelSheet').hidden = false; $('invDelBackdrop').hidden = false;
+}
+function closeInvoiceDelete() {
+  var sh = $('invDelSheet'); if (!sh) return;
+  sh.hidden = true;
+  if ($('invDelBackdrop')) $('invDelBackdrop').hidden = true;
+  if (state.invoice.del) { state.invoice.del.open = false; state.invoice.del.busy = false; }
+}
+function submitInvoiceDelete() {
+  var dl = state.invoice.del;
+  if (!dl || !dl.open || dl.busy) return;
+  if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  var inv = dl.inv || {};
+  dl.busy = true;
+  $('invDelConfirm').disabled = true;
+  $('invDelConfirmText').textContent = t('invDelBusy');
+  $('invDelError').hidden = true;
+  var payload = { row: dl.row, invoiceNumber: inv.invoiceNumber || '', deleteItems: !!dl.items, trashDriveFile: !!dl.drive };
+  Bridge.deleteInvoice(state.auth.token, payload).then(function (res) {
+    dl.busy = false;
+    if ($('invDelConfirm')) $('invDelConfirm').disabled = false;
+    if ($('invDelConfirmText')) $('invDelConfirmText').textContent = t('invDelConfirm');
+    if (res && res.ok) {
+      closeInvoiceDelete();
+      showToast(t('invDelDone', { n: res.deletedItemsCount || 0 }));
+      loadInvoices();
+    } else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) {
+      closeInvoiceDelete(); handleSessionExpired();
+    } else if (res && res.error === 'FORBIDDEN') {
+      closeInvoiceDelete(); showToast(t('invOwnerOnly'));
+    } else if (res && res.error === 'ROW_MISMATCH') {
+      var e1 = $('invDelError'); e1.textContent = t('invDelRowMismatch'); e1.hidden = false;
+      loadInvoices();
+    } else {
+      var e2 = $('invDelError');
+      e2.textContent = (res && (res.message || res.error)) ? (res.message || res.error) : t('invDelFail');
+      e2.hidden = false;
+    }
+  }, function (err) {
+    dl.busy = false;
+    if ($('invDelConfirm')) $('invDelConfirm').disabled = false;
+    if ($('invDelConfirmText')) $('invDelConfirmText').textContent = t('invDelConfirm');
+    var e3 = $('invDelError');
+    e3.textContent = String(err && err.message || err) || t('invDelFail');
+    e3.hidden = false;
+  });
 }
 
 /* ---------------- pay sheet ---------------- */
@@ -8140,7 +8580,10 @@ function bindEvents() {
   $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
   if ($('ocrErrorCard')) $('ocrErrorCard').addEventListener('click', function (ev) {
     var tgt = ev.target;
-    if (tgt && tgt.closest && tgt.closest('#ocrRetakeBtn')) retakeFromOcrError();
+    if (!tgt || !tgt.closest) return;
+    if (tgt.closest('#ocrRetakeBtn')) retakeFromOcrError();
+    else if (tgt.closest('#ocrDocForceBtn')) forceRegisterSaleOrder();
+    else if (tgt.closest('#ocrDocCancelBtn')) cancelDocWarning();
   });
   $('resultCard').addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
@@ -8160,7 +8603,35 @@ function bindEvents() {
   }
   $('invList').addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.btn-pay') : null;
-    if (btn) openPaySheet(btn.getAttribute('data-row'));
+    if (btn) { openPaySheet(btn.getAttribute('data-row')); return; }
+    var edBtn = ev.target.closest ? ev.target.closest('[data-inv-edit]') : null;
+    if (edBtn) { openInvoiceEdit(edBtn.getAttribute('data-inv-edit')); return; }
+    var dlBtn = ev.target.closest ? ev.target.closest('[data-inv-del]') : null;
+    if (dlBtn) { openInvoiceDelete(dlBtn.getAttribute('data-inv-del')); return; }
+  });
+  // v7.14(#18): 거래처 시트 목록에서도 수정·삭제
+  if ($('vendorSheetList')) $('vendorSheetList').addEventListener('click', function (ev) {
+    var edBtn = ev.target.closest ? ev.target.closest('[data-inv-edit]') : null;
+    if (edBtn) { openInvoiceEdit(edBtn.getAttribute('data-inv-edit')); return; }
+    var dlBtn = ev.target.closest ? ev.target.closest('[data-inv-del]') : null;
+    if (dlBtn) { openInvoiceDelete(dlBtn.getAttribute('data-inv-del')); return; }
+  });
+  // v7.14(#18): 인보이스 수정 시트 · 삭제 확인 시트
+  if ($('invEditCancel')) $('invEditCancel').addEventListener('click', closeInvoiceEdit);
+  if ($('invEditBackdrop')) $('invEditBackdrop').addEventListener('click', closeInvoiceEdit);
+  if ($('invEditSave')) $('invEditSave').addEventListener('click', submitInvoiceEdit);
+  if ($('invDelCancel')) $('invDelCancel').addEventListener('click', closeInvoiceDelete);
+  if ($('invDelBackdrop')) $('invDelBackdrop').addEventListener('click', closeInvoiceDelete);
+  if ($('invDelConfirm')) $('invDelConfirm').addEventListener('click', submitInvoiceDelete);
+  if ($('invDelItems')) $('invDelItems').addEventListener('click', function () {
+    if (!state.invoice.del || state.invoice.del.busy) return;
+    state.invoice.del.items = !state.invoice.del.items;
+    setToggle(this, state.invoice.del.items);
+  });
+  if ($('invDelDrive')) $('invDelDrive').addEventListener('click', function () {
+    if (!state.invoice.del || state.invoice.del.busy) return;
+    state.invoice.del.drive = !state.invoice.del.drive;
+    setToggle(this, state.invoice.del.drive);
   });
   $('invList').addEventListener('change', function (ev) {
     var cb = ev.target && ev.target.closest ? ev.target.closest('.inv-check') : null;
@@ -8216,6 +8687,8 @@ function bindEvents() {
     if (ev.key === 'Escape' && state.report.exec && state.report.exec.open) closeExecReport();
     else if (ev.key === 'Escape' && state.invoice.approval && state.invoice.approval.open) closeApprovalSheet();
     else if (ev.key === 'Escape' && state.invoice.vendorSheet && state.invoice.vendorSheet.open) closeVendorSheet();
+    else if (ev.key === 'Escape' && state.invoice.del && state.invoice.del.open) closeInvoiceDelete();
+    else if (ev.key === 'Escape' && state.invoice.edit && state.invoice.edit.open) closeInvoiceEdit();
   });
   // pay sheet
   $('payCancel').addEventListener('click', closePaySheet);
