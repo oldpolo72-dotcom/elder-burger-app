@@ -33,7 +33,7 @@
 html,body{height:100%}
 body{
   background:#E7E1D5; color:var(--ink);
-  font-family:'Kanit','NotoThai','Noto Sans Thai','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  font-family:'Kanit','NotoThai','NotoMyanmar','Noto Sans Thai','Noto Sans CJK KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
   -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
 }
 button,input,select{font-family:inherit;color:inherit}
@@ -728,6 +728,25 @@ body:not(.demo) .demo-only{display:none !important}
 .nv-body{font-size:13px; line-height:1.7; white-space:pre-wrap; word-break:break-word; margin-top:11px; color:var(--ink)}
 .nv-link{display:inline-block; margin-top:12px; font-size:12px; font-weight:700; color:var(--denim); text-decoration:none}
 .nv-link[hidden]{display:none}
+/* ---------- v7.15(#19): 공지 첨부 이미지 인라인 미리보기 + 확대 라이트박스 ---------- */
+.notice-img-wrap{position:relative; margin-top:8px; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:var(--cream); max-width:100%}
+.notice-img-wrap[hidden]{display:none !important}
+.notice-img{display:block; width:100%; max-height:320px; height:auto; object-fit:contain; background:#fff; cursor:zoom-in; -webkit-tap-highlight-color:transparent}
+.notice-item .notice-img-wrap .notice-img{max-height:200px}
+.notice-img-cap{display:block; font-size:9.5px; font-weight:600; color:var(--muted); padding:4px 8px 5px; background:var(--paper); border-top:1px solid var(--line); text-align:center}
+.notice-img-hint{font-size:9.5px; color:var(--muted); line-height:1.45; margin-top:5px}
+.notice-img-hint[hidden]{display:none !important}
+.nv-img{margin-top:0}
+.nv-img .notice-img-wrap{margin-top:12px}
+.nv-img .notice-img{max-height:62vh}
+.notice-drive-hint{font-size:9.5px; line-height:1.45; color:#7A4A10; background:#FBF4E4; border:1px solid #EBD9AE; border-radius:8px; padding:6px 8px; margin-top:-6px; margin-bottom:10px}
+.notice-drive-hint[hidden]{display:none !important}
+.img-lightbox{position:fixed; inset:0; z-index:120; background:rgba(12,12,12,.95); display:flex; align-items:center; justify-content:center}
+.img-lightbox[hidden]{display:none !important}
+.img-lightbox-stage{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:54px 8px 20px}
+.img-lightbox-img{max-width:100%; max-height:100%; width:auto; height:auto; object-fit:contain; border-radius:4px; background:#fff; box-shadow:0 10px 34px rgba(0,0,0,.55)}
+.img-lightbox-close{position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; z-index:2; height:38px; padding:0 16px; border-radius:999px; background:rgba(255,255,255,.95); color:#1D1B19; font-size:12.5px; font-weight:800; box-shadow:0 2px 8px rgba(0,0,0,.4)}
+body.img-lightbox-open{overflow:hidden}
 .pay-select-row{display:grid; grid-template-columns:1.2fr 1fr; gap:8px; margin-bottom:10px}
 /* payslip overlay (direct child of body, outside #app) */
 .ps-overlay{position:fixed; inset:0; z-index:95; background:rgba(29,27,25,.55); overflow-y:auto; padding:18px 12px 44px; display:flex; flex-direction:column; align-items:center}
@@ -761,8 +780,8 @@ body:not(.demo) .demo-only{display:none !important}
 .exec-overlay[hidden]{display:none !important}
 .exec-shell{max-width:760px; margin:0 auto}
 .exec-toolbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px}
-.exec-langseg{display:flex; gap:2px; padding:3px; border-radius:999px; background:#fff; flex:1 1 150px; min-width:0; box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.exec-langseg button{flex:1; min-height:32px; padding:6px 6px; border-radius:999px; font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; line-height:1.2}
+.exec-langseg{display:flex; flex-wrap:wrap; gap:2px; padding:3px; border-radius:16px; background:#fff; flex:1 1 100%; min-width:0; box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.exec-langseg button{flex:1 1 auto; min-height:32px; padding:6px 6px; border-radius:999px; font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; line-height:1.2}
 .exec-langseg button.active{background:var(--denim); color:#fff}
 .exec-tool-btn{height:38px; padding:0 12px; border-radius:11px; background:#fff; color:var(--ink); font-size:11.5px; font-weight:700; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .exec-tool-btn.primary{background:var(--denim); color:#fff}
@@ -783,7 +802,7 @@ body:not(.demo) .demo-only{display:none !important}
 .ex-kpi.deficit .ex-kpi-v{color:#9C2A15}
 .ex-note-line{font-size:8px; color:#7A4A10; margin-top:1px; line-height:1.35}
 .ex-sec-title{font-size:10px; font-weight:800; color:#1B365D; margin:8px 0 4px; padding-top:6px; border-top:1px solid #D8DEE6; display:flex; justify-content:space-between; align-items:baseline; gap:8px}
-.ex-sec-sub{font-size:8px; font-weight:600; color:#555; white-space:nowrap}
+.ex-sec-sub{font-size:8px; font-weight:600; color:#555; white-space:normal; text-align:right; line-height:1.35}
 .ex-tbl{width:100%; border-collapse:collapse; table-layout:fixed; font-size:8.4px}
 .ex-tbl th,.ex-tbl td{border:1px solid #C9D2DC; padding:2.5px 4px; vertical-align:middle; word-break:break-word}
 .ex-tbl th{background:#E9EEF4; color:#1B365D; font-weight:800; font-size:8.2px}
@@ -800,6 +819,21 @@ body:not(.demo) .demo-only{display:none !important}
 .ex-check{margin:0; padding-left:16px; font-size:8.8px; line-height:1.5; color:#111}
 .ex-check li{margin:1.5px 0}
 .ex-foot{font-size:7.8px; color:#555; border-top:1px solid #D8DEE6; margin-top:8px; padding-top:5px; line-height:1.45}
+/* v7.15(#21): 당월분·이월분 분리 + 당월 매출 대비 비중 */
+.ex-kpi-sub3{font-size:8.4px; font-weight:800; margin-top:2px; line-height:1.4; color:#1B365D}
+.ex-kpi-sub3 .ex-split-cur{color:#1E6B34}
+.ex-kpi-sub3 .ex-split-carry{color:#9C6A10}
+.ex-tbl.ex-tbl-pnl{font-size:8.2px}
+.ex-tbl.ex-tbl-pnl th{font-size:7.9px; line-height:1.25}
+.ex-tbl.ex-tbl-pnl td.num.zero{color:#8A98A8}
+.ex-tbl td.num.cur{font-weight:700}
+.ex-tbl-note{font-size:7.6px; color:#555; line-height:1.4; margin-top:3px}
+@media (max-width:430px){
+  .ex-tbl.ex-tbl-pnl{font-size:7.3px}
+  .ex-tbl.ex-tbl-pnl th{font-size:7.1px}
+  .ex-tbl.ex-tbl-pnl th, .ex-tbl.ex-tbl-pnl td{padding:2px 2px}
+  .ex-kpi-sub3{font-size:7.8px}
+}
 .ex-empty{color:#666; font-size:8.6px; padding:5px 2px}
 @media print{
   @page{size:A4; margin:12mm}
@@ -1815,6 +1849,7 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
       <div class="field"><div class="field-label" data-i18n="noticeBodyKo">본문 (한국어)</div><textarea id="nfBodyKo" class="text-area"></textarea></div>
       <div class="field"><div class="field-label" data-i18n="noticeBodyTh">본문 (태국어)</div><textarea id="nfBodyTh" class="text-area"></textarea></div>
       <div class="field"><div class="field-label" data-i18n="noticeLink">첨부링크 (URL)</div><input id="nfLink" class="text-input" type="url" inputmode="url" autocapitalize="none" spellcheck="false" placeholder="https://"></div>
+      <div class="notice-drive-hint" id="nfLinkHint" hidden data-i18n="noticeDriveShareHint">Drive 링크입니다. 직원들이 이미지를 보려면 Drive에서 ‘링크가 있는 모든 사용자 보기’로 공유해야 합니다.</div>
       <div class="form-error" id="noticeError" hidden></div>
       <div class="sheet-actions">
         <button type="button" class="btn-ghost" id="noticeCancel" data-i18n="cancel">취소</button>
@@ -1901,6 +1936,7 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
     <div class="nv-title" id="noticeViewTitle"></div>
     <div class="nv-meta" id="noticeViewMeta"></div>
     <div class="nv-body" id="noticeViewBody"></div>
+    <div class="nv-img" id="noticeViewImg"></div>
     <a class="nv-link" id="noticeViewLink" target="_blank" rel="noopener" hidden></a>
     <div class="sheet-actions">
       <button type="button" class="btn-ghost" id="noticeViewClose" data-i18n="noticeViewClose">닫기</button>
@@ -2010,6 +2046,12 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
     <button type="button" id="psPrintBtn" class="primary" data-i18n="payPrint">인쇄 / PDF 저장</button>
   </div>
   <div class="ps-doc" id="psDoc"></div>
+</div>
+
+<!-- ================= v7.15(#19): 공지 첨부 이미지 확대 라이트박스 ================= -->
+<div class="img-lightbox" id="imgLightbox" hidden role="dialog" aria-modal="true" aria-label="이미지 확대" data-i18n-aria="imgLightboxLabel">
+  <button type="button" class="img-lightbox-close" id="imgLightboxClose" data-i18n="imgLightboxClose">닫기</button>
+  <div class="img-lightbox-stage" id="imgLightboxStage"><img class="img-lightbox-img" id="imgLightboxImg" src="" alt=""></div>
 </div>
 
 <script>
@@ -2293,6 +2335,9 @@ var I18N = {
     noticeTitleKo: '제목 (한국어)', noticeTitleTh: '제목 (태국어)', noticeBodyKo: '본문 (한국어)', noticeBodyTh: '본문 (태국어)',
     noticeLink: '첨부링크 (URL)', noticeEmptyAdmin: '등록된 공지·매뉴얼이 없습니다.',
     noticeViewClose: '닫기', noticeViewNoTitle: '(제목 없음)', noticeViewEmpty: '내용이 없습니다.',
+    noticeImgAlt: '첨부 이미지', noticeImgTapHint: '탭하면 크게 볼 수 있습니다', noticeImgFailHint: '이미지를 바로 불러오지 못했습니다. 아래 링크로 열어 보세요.',
+    noticeDriveShareHint: 'Drive 링크입니다. 직원들이 이미지를 보려면 Drive에서 ‘링크가 있는 모든 사용자 보기’로 공유해야 합니다.',
+    imgLightboxClose: '닫기', imgLightboxLabel: '이미지 확대',
     /* holidays */
     staffHolidayTitle: '지정 공휴일', holidayAdd: '공휴일 추가', holidayFormTitle: '지정 공휴일',
     holidayDate: '날짜', holidayNameKo: '명칭 (한국어)', holidayNameTh: '명칭 (태국어)', holidayNameEn: '명칭 (영어)', holidayNote: '비고',
@@ -2559,6 +2604,9 @@ var I18N = {
     noticeTitleKo: 'หัวข้อ (ภาษาเกาหลี)', noticeTitleTh: 'หัวข้อ (ภาษาไทย)', noticeBodyKo: 'เนื้อหา (ภาษาเกาหลี)', noticeBodyTh: 'เนื้อหา (ภาษาไทย)',
     noticeLink: 'ลิงก์แนบ (URL)', noticeEmptyAdmin: 'ยังไม่มีประกาศหรือคู่มือ',
     noticeViewClose: 'ปิด', noticeViewNoTitle: '(ไม่มีหัวข้อ)', noticeViewEmpty: 'ไม่มีเนื้อหา',
+    noticeImgAlt: 'รูปภาพแนบ', noticeImgTapHint: 'แตะเพื่อดูขนาดใหญ่', noticeImgFailHint: 'ไม่สามารถแสดงรูปภาพได้ กรุณาเปิดผ่านลิงก์ด้านล่าง',
+    noticeDriveShareHint: 'ลิงก์ Drive — เพื่อให้พนักงานเห็นรูปได้ ต้องแชร์ใน Drive เป็น "ผู้ที่มีลิงก์สามารถดูได้"',
+    imgLightboxClose: 'ปิด', imgLightboxLabel: 'ขยายรูปภาพ',
     /* holidays */
     staffHolidayTitle: 'วันหยุดกำหนด', holidayAdd: 'เพิ่มวันหยุด', holidayFormTitle: 'วันหยุดกำหนด',
     holidayDate: 'วันที่', holidayNameKo: 'ชื่อ (ภาษาเกาหลี)', holidayNameTh: 'ชื่อ (ภาษาไทย)', holidayNameEn: 'ชื่อ (ภาษาอังกฤษ)', holidayNote: 'หมายเหตุ',
@@ -2832,6 +2880,9 @@ var I18N = {
     noticeTitleKo: 'Title (Korean)', noticeTitleTh: 'Title (Thai)', noticeBodyKo: 'Body (Korean)', noticeBodyTh: 'Body (Thai)',
     noticeLink: 'Attachment link (URL)', noticeEmptyAdmin: 'No notices or manuals yet.',
     noticeViewClose: 'Close', noticeViewNoTitle: '(No title)', noticeViewEmpty: 'No content.',
+    noticeImgAlt: 'Attached image', noticeImgTapHint: 'Tap to enlarge', noticeImgFailHint: 'Could not load the image. Please open it with the link below.',
+    noticeDriveShareHint: 'This is a Drive link. For staff to see the image, share it in Drive as "Anyone with the link can view".',
+    imgLightboxClose: 'Close', imgLightboxLabel: 'Image preview',
     /* holidays */
     staffHolidayTitle: 'Designated holidays', holidayAdd: 'Add holiday', holidayFormTitle: 'Designated holiday',
     holidayDate: 'Date', holidayNameKo: 'Name (Korean)', holidayNameTh: 'Name (Thai)', holidayNameEn: 'Name (English)', holidayNote: 'Note',
@@ -3352,6 +3403,12 @@ var I18N = {
     noticeViewClose: 'ပိတ်ရန်',
     noticeViewNoTitle: '(ခေါင်းစဉ်မရှိ)',
     noticeViewEmpty: 'အကြောင်းအရာ မရှိပါ။',
+    noticeImgAlt: 'ပူးတွဲပုံ',
+    noticeImgTapHint: 'ပိုကြီးစေရန် နှိပ်ပါ',
+    noticeImgFailHint: 'ပုံကို ဖွင့်၍မရပါ။ အောက်ပါလင့်ခ်မှ ဖွင့်ကြည့်ပါ။',
+    noticeDriveShareHint: 'Drive လင့်ခ် ဖြစ်သည်။ ဝန်ထမ်းများ ပုံကို မြင်နိုင်ရန် Drive တွင် "လင့်ခ်ရှိသူအားလုံး ကြည့်နိုင်ရန်" ဖြင့် မျှဝေပါ။',
+    imgLightboxClose: 'ပိတ်ရန်',
+    imgLightboxLabel: 'ပုံ ချဲ့ကြည့်ရန်',
     staffHolidayTitle: 'သတ်မှတ်ရုံးပိတ်ရက်များ',
     holidayAdd: 'ရုံးပိတ်ရက် ထည့်ရန်',
     holidayFormTitle: 'သတ်မှတ်ရုံးပိတ်ရက်',
@@ -5838,10 +5895,48 @@ function loadInvoices() {
     else if (res && res.error === 'FORBIDDEN') { state.invoice.list = []; renderInvoices(); }
   }, function () { /* keep */ });
 }
-function driveThumbUrl(link) {
+function driveThumbUrl(link, size) {
   var m = String(link || '').match(/\/d\/([a-zA-Z0-9_-]{10,})/) || String(link || '').match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
   if (!m) return '';
-  return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w160';
+  return 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=' + (size || 'w160');
+}
+/* v7.15(#19) — 공지 첨부링크(Drive 파일 URL / 일반 이미지 URL) → 인라인 미리보기 이미지 URL */
+function noticeImageUrl(link) {
+  var s = String(link || '').trim();
+  if (!s) return '';
+  var u = driveThumbUrl(s, 'w1200');
+  if (u) return u;
+  if (/^https?:\/\//i.test(s) && /\.(png|jpe?g|gif|webp|bmp|svg)(\?|#|$)/i.test(s)) return s;
+  return '';
+}
+function noticeImgHtml(n) {
+  var src = noticeImageUrl(n && n.link);
+  if (!src) return '';
+  return '<div class="notice-img-wrap" data-notice-img-wrap="1" data-src="' + esc(src) + '">' +
+    '<img class="notice-img" src="' + esc(src) + '" alt="' + esc(t('noticeImgAlt')) + '" role="button" tabindex="0" aria-label="' + esc(t('noticeImgTapHint')) + '" loading="lazy" decoding="async" data-notice-img="1" onerror="noticeImgFail(this)">' +
+    '<div class="notice-img-cap">' + esc(t('noticeImgTapHint')) + '</div>' +
+    '</div>' +
+    '<div class="notice-img-hint" hidden>' + esc(t('noticeImgFailHint')) + '</div>';
+}
+function noticeImgFail(img) {
+  if (!img) return;
+  img.style.display = 'none';
+  var wrap = img.parentNode;
+  if (wrap && wrap.classList) wrap.hidden = true;
+  var hint = wrap && wrap.nextElementSibling;
+  if (hint && hint.classList && hint.classList.contains('notice-img-hint')) hint.hidden = false;
+}
+function openNoticeLightbox(src) {
+  var lb = $('imgLightbox'); if (!lb || !src) return;
+  var im = $('imgLightboxImg'); if (im) im.src = src;
+  lb.hidden = false;
+  document.body.classList.add('img-lightbox-open');
+}
+function closeNoticeLightbox() {
+  var lb = $('imgLightbox'); if (!lb || lb.hidden) return;
+  lb.hidden = true;
+  var im = $('imgLightboxImg'); if (im) im.removeAttribute('src');
+  document.body.classList.remove('img-lightbox-open');
 }
 function invoiceThumbHtml(inv) {
   var src = '';
@@ -6546,25 +6641,29 @@ var EXEC_TXT = {
     salesSubNoTarget: '목표 — (미입력) · 달성률 {ach}',
     expK: '총 지출 (집계분)',
     expSub: '결제완료 ฿{paid} · 미결제 ฿{unpaid} ({unpaidN}건)',
+    expSplit: '당월분 ฿{cur} · 이월분 ฿{carry}',
     profitK: '영업 손익 (매출 − 지출)',
     profitPos: '+฿{v} ({label})',
     profitNeg: '-฿{v} ({label})',
     profitSurplus: '흑자', profitDeficit: '적자',
     profitKrw: '≈ ₩{v}',
     profitSub: '매출 ฿{sales} − 지출 ฿{exp}',
+    profitMonth: '당월 기준 손익 {v} (매출 − 당월 지출)',
     pendK: '미결제 / 확인필요',
     pendUnpaid: '미결제 {n}건 · ฿{amt}',
     pendReview: '확인필요 {n}건 · ฿{amt}',
     pendDup: '중복 의심 {n}건 · ฿{amt}',
-    catTitle: '카테고리별 지출 비중',
-    catSub: '인보이스 {n}건 · 지출 합계 ฿{amt}',
-    colCat: '카테고리', colCnt: '건수', colThb: '금액 (THB)', colKrw: '금액 (KRW)', colShare: '지출 비중', colSales: '매출 대비',
+    catTitle: '카테고리별 지출 (당월 · 이월 분리)',
+    catSub: '인보이스 {n}건 · 합계 ฿{amt} · 당월 ฿{cur} · 이월 ฿{carry}',
+    colCat: '카테고리', colCur: '당월분', colCarry: '이월분', colThb: '합계', colCurSales: '당월 %', colSales: '합계 %',
+    catNote: '※ 당월 % = 당월분 ÷ 당월 매출 · 합계 % = 합계 ÷ 당월 매출 (당월 매출 ฿{sales})',
     total: '합계',
+    curLbl: '당월분', carryLbl: '이월분',
     barsTitle: '상위 카테고리 지출 비중',
     checkTitle: '절감 가능 포인트 · 핵심 점검',
-    chkTop: '최대 지출 카테고리: {n1} ฿{a1} (지출의 {s1}, 매출의 {m1}){second}',
-    chkTopSecond: ' · 2위 {n2} ฿{a2} (지출의 {s2}, 매출의 {m2})',
-    chkIng: '식자재 비중 점검: 식자재 ฿{amt} — 지출의 {es} · 매출의 {ss} (35% 이상). 과거 월 이월·외상 후결제 혼입 가능성이 있으니 기간 귀속을 확인하세요.',
+    chkTop: '최대 지출 카테고리: {n1} ฿{a1} (지출의 {s1}, 매출의 {m1} · 당월 ฿{cm1} / 이월 ฿{co1}){second}',
+    chkTopSecond: ' · 2위 {n2} ฿{a2} (지출의 {s2}, 매출의 {m2} · 당월 ฿{cm2} / 이월 ฿{co2})',
+    chkIng: '식자재 비중 점검: 합계 ฿{amt} (지출의 {es} · 매출의 {ss}) — 당월 식자재 ฿{curAmt} (매출의 {curShare}) · 이월 ฿{carryAmt}. 당월 매출 대비 35% 이상이면 단가·수율을 점검하세요.',
     chkAd: '광고/마케팅·기타 비용: ฿{amt} (지출의 {share})',
     chkAdNone: '광고/마케팅·기타 비용: 집계 없음',
     chkReview: '확인필요 {rc}건 ฿{ra} · 중복 의심 {dc}건 ฿{da} — 승인 전 금액·중복 여부를 점검하세요.',
@@ -6573,7 +6672,7 @@ var EXEC_TXT = {
     chkUnpaidNone: '미결제 없음',
     chkNoInv: '인보이스 목록이 없어 절감 포인트를 산출하지 못했습니다 — 확인 전.',
     noInvTable: '인보이스 목록 없음 — 확인 전',
-    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다.'
+    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 인보이스 날짜가 기준월 이전이거나 비고에 전월 거래일·전월분·미납·후결제가 명시된 건으로 자동 분류합니다.'
   },
   th: {
     langMix: 'ไทย+เกาหลี', printBtn: 'พิมพ์ / บันทึก PDF', closeBtn: 'ปิด',
@@ -6587,25 +6686,29 @@ var EXEC_TXT = {
     salesSubNoTarget: 'เป้าหมาย — (ยังไม่กรอก) · บรรลุเป้า {ach}',
     expK: 'รายจ่ายรวม (ตามบัญชี)',
     expSub: 'ชำระแล้ว ฿{paid} · ค้างชำระ ฿{unpaid} ({unpaidN} รายการ)',
+    expSplit: 'เดือนนี้ ฿{cur} · ยกมา ฿{carry}',
     profitK: 'กำไร/ขาดทุนดำเนินงาน (รายได้ − รายจ่าย)',
     profitPos: '+฿{v} ({label})',
     profitNeg: '-฿{v} ({label})',
     profitSurplus: 'กำไร', profitDeficit: 'ขาดทุน',
     profitKrw: '≈ ₩{v}',
     profitSub: 'รายได้ ฿{sales} − รายจ่าย ฿{exp}',
+    profitMonth: 'กำไร/ขาดทุนเฉพาะเดือนนี้ {v} (รายได้ − รายจ่ายเดือนนี้)',
     pendK: 'ค้างชำระ / ต้องตรวจสอบ',
     pendUnpaid: 'ค้างชำระ {n} รายการ · ฿{amt}',
     pendReview: 'ต้องตรวจสอบ {n} รายการ · ฿{amt}',
     pendDup: 'อาจซ้ำ {n} รายการ · ฿{amt}',
-    catTitle: 'สัดส่วนรายจ่ายตามหมวดหมู่',
-    catSub: 'ใบเสร็จ {n} รายการ · รายจ่ายรวม ฿{amt}',
-    colCat: 'หมวดหมู่', colCnt: 'จำนวน', colThb: 'จำนวนเงิน (THB)', colKrw: 'จำนวนเงิน (KRW)', colShare: 'สัดส่วนรายจ่าย', colSales: 'เทียบยอดขาย',
+    catTitle: 'รายจ่ายตามหมวดหมู่ (แยกเดือนนี้ · ยกมา)',
+    catSub: 'ใบเสร็จ {n} รายการ · รวม ฿{amt} · เดือนนี้ ฿{cur} · ยกมา ฿{carry}',
+    colCat: 'หมวดหมู่', colCur: 'เดือนนี้', colCarry: 'ยกมา', colThb: 'รวม', colCurSales: 'เดือนนี้ %', colSales: 'รวม %',
+    catNote: '※ เดือนนี้ % = เดือนนี้ ÷ ยอดขายเดือนนี้ · รวม % = รวม ÷ ยอดขายเดือนนี้ (ยอดขายเดือนนี้ ฿{sales})',
     total: 'รวม',
+    curLbl: 'เดือนนี้', carryLbl: 'ยกมา',
     barsTitle: 'สัดส่วนรายจ่ายหมวดหลัก',
     checkTitle: 'จุดที่ประหยัดได้ · สิ่งที่ควรตรวจสอบ',
-    chkTop: 'หมวดรายจ่ายสูงสุด: {n1} ฿{a1} (สัดส่วนรายจ่าย {s1} · เทียบยอดขาย {m1}){second}',
-    chkTopSecond: ' · อันดับ 2 {n2} ฿{a2} (สัดส่วนรายจ่าย {s2} · เทียบยอดขาย {m2})',
-    chkIng: 'ตรวจสอบสัดส่วนวัตถุดิบ: วัตถุดิบ ฿{amt} — คิดเป็น {es} ของรายจ่าย · {ss} ของยอดขาย (เกิน 35%) อาจมียอดยกมาจากเดือนก่อนหรือซื้อเชื่อมที่จ่ายภายหลัง ควรตรวจสอบช่วงวันที่ของรายการ',
+    chkTop: 'หมวดรายจ่ายสูงสุด: {n1} ฿{a1} (สัดส่วนรายจ่าย {s1} · เทียบยอดขาย {m1} · เดือนนี้ ฿{cm1} / ยกมา ฿{co1}){second}',
+    chkTopSecond: ' · อันดับ 2 {n2} ฿{a2} (สัดส่วนรายจ่าย {s2} · เทียบยอดขาย {m2} · เดือนนี้ ฿{cm2} / ยกมา ฿{co2})',
+    chkIng: 'ตรวจสอบสัดส่วนวัตถุดิบ: รวม ฿{amt} (สัดส่วนรายจ่าย {es} · เทียบยอดขาย {ss}) — วัตถุดิบเดือนนี้ ฿{curAmt} (เทียบยอดขาย {curShare}) · ยกมา ฿{carryAmt} หากเกิน 35% ของยอดขายเดือนนี้ ควรตรวจสอบราคาและอัตราการใช้',
     chkAd: 'ค่าโฆษณา/การตลาดและอื่นๆ: ฿{amt} (สัดส่วนรายจ่าย {share})',
     chkAdNone: 'ค่าโฆษณา/การตลาดและอื่นๆ: ไม่มีรายการ',
     chkReview: 'ต้องตรวจสอบ {rc} รายการ ฿{ra} · อาจซ้ำ {dc} รายการ ฿{da} — ควรตรวจสอบยอดเงินและรายการซ้ำก่อนอนุมัติ',
@@ -6614,7 +6717,7 @@ var EXEC_TXT = {
     chkUnpaidNone: 'ไม่มียอดค้างชำระ',
     chkNoInv: 'ยังไม่มีรายการใบเสร็จ จึงยังคำนวณจุดประหยัดไม่ได้ — รอตรวจสอบ',
     noInvTable: 'ยังไม่มีรายการใบเสร็จ — รอตรวจสอบ',
-    foot: 'รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด'
+    foot: 'รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมา (รายการก่อนเดือนนี้ · ของเดือนก่อน · ซื้อเชื่อชำระภายหลัง) แยกอัตโนมัติตามวันที่และหมายเหตุ'
   },
   mix: {
     langMix: '혼용(한·태) / ไทย+เกาหลี', printBtn: '인쇄 / PDF 저장 · พิมพ์ / บันทึก PDF', closeBtn: '닫기 / ปิด',
@@ -6628,25 +6731,29 @@ var EXEC_TXT = {
     salesSubNoTarget: '목표 — (미입력) / เป้าหมาย — (ยังไม่กรอก) · 달성률 / บรรลุเป้า {ach}',
     expK: '총 지출 (집계분) / รายจ่ายรวม (ตามบัญชี)',
     expSub: '결제완료 ฿{paid} / ชำระแล้ว · 미결제 ฿{unpaid} ({unpaidN}건 / รายการ)',
+    expSplit: '당월분 / เดือนนี้ ฿{cur} · 이월분 / ยกมา ฿{carry}',
     profitK: '영업 손익 / กำไร/ขาดทุนดำเนินงาน (매출 − 지출 / รายได้ − รายจ่าย)',
     profitPos: '+฿{v} ({label})',
     profitNeg: '-฿{v} ({label})',
     profitSurplus: '흑자 / กำไร', profitDeficit: '적자 / ขาดทุน',
     profitKrw: '≈ ₩{v}',
     profitSub: '매출 ฿{sales} / รายได้ − 지출 ฿{exp} / รายจ่าย',
+    profitMonth: '당월 기준 손익 / กำไรเฉพาะเดือนนี้ {v} (매출 − 당월 지출 / รายได้ − รายจ่ายเดือนนี้)',
     pendK: '미결제 / 확인필요 / ค้างชำระ / ต้องตรวจสอบ',
     pendUnpaid: '미결제 {n}건 · ฿{amt} / ค้างชำระ {n} รายการ',
     pendReview: '확인필요 {n}건 · ฿{amt} / ต้องตรวจสอบ {n} รายการ',
     pendDup: '중복 의심 {n}건 · ฿{amt} / อาจซ้ำ {n} รายการ',
-    catTitle: '카테고리별 지출 비중 / สัดส่วนรายจ่ายตามหมวดหมู่',
-    catSub: '인보이스 {n}건 / ใบเสร็จ · 지출 합계 / รายจ่ายรวม ฿{amt}',
-    colCat: '카테고리 / หมวดหมู่', colCnt: '건수 / จำนวน', colThb: '금액 (THB) / จำนวนเงิน', colKrw: '금액 (KRW) / จำนวนเงิน', colShare: '지출 비중 / สัดส่วนรายจ่าย', colSales: '매출 대비 / เทียบยอดขาย',
+    catTitle: '카테고리별 지출 (당월 · 이월 분리) / รายจ่ายตามหมวดหมู่ (แยกเดือนนี้ · ยกมา)',
+    catSub: '인보이스 {n}건 / ใบเสร็จ · 합계 / รวม ฿{amt} · 당월 / เดือนนี้ ฿{cur} · 이월 / ยกมา ฿{carry}',
+    colCat: '카테고리 / หมวดหมู่', colCur: '당월분 / เดือนนี้', colCarry: '이월분 / ยกมา', colThb: '합계 / รวม', colCurSales: '당월 % / เดือนนี้ %', colSales: '합계 % / รวม %',
+    catNote: '※ 당월 % = 당월분 ÷ 당월 매출 · 합계 % = 합계 ÷ 당월 매출 / เดือนนี้ % = เดือนนี้ ÷ ยอดขายเดือนนี้ · รวม % = รวม ÷ ยอดขายเดือนนี้ (당월 매출 / ยอดขายเดือนนี้ ฿{sales})',
     total: '합계 / รวม',
+    curLbl: '당월분 / เดือนนี้', carryLbl: '이월분 / ยกมา',
     barsTitle: '상위 카테고리 지출 비중 / สัดส่วนรายจ่ายหมวดหลัก',
     checkTitle: '절감 가능 포인트 · 핵심 점검 / จุดที่ประหยัดได้ · สิ่งที่ควรตรวจสอบ',
-    chkTop: '최대 지출 카테고리 / หมวดรายจ่ายสูงสุด: {n1} ฿{a1} (지출의 {s1} / สัดส่วนรายจ่าย · 매출의 {m1} / เทียบยอดขาย){second}',
-    chkTopSecond: ' · 2위 / อันดับ 2 {n2} ฿{a2} (지출의 {s2} / สัดส่วนรายจ่าย · 매출의 {m2} / เทียบยอดขาย)',
-    chkIng: '식자재 비중 점검 / ตรวจสอบสัดส่วนวัตถุดิบ: ฿{amt} — 지출의 {es} / ของรายจ่าย · 매출의 {ss} / ของยอดขาย (35% 이상 / เกิน 35%). 과거 월 이월·외상 후결제 혼입 가능성 / อาจมียอดยกมาจากเดือนก่อนหรือซื้อเชื่อมที่จ่ายภายหลัง',
+    chkTop: '최대 지출 카테고리 / หมวดรายจ่ายสูงสุด: {n1} ฿{a1} (지출의 {s1} / สัดส่วนรายจ่าย · 매출의 {m1} / เทียบยอดขาย · 당월 ฿{cm1} / เดือนนี้ · 이월 ฿{co1} / ยกมา){second}',
+    chkTopSecond: ' · 2위 / อันดับ 2 {n2} ฿{a2} (지출의 {s2} / สัดส่วนรายจ่าย · 매출의 {m2} / เทียบยอดขาย · 당월 ฿{cm2} / เดือนนี้ · 이월 ฿{co2} / ยกมา)',
+    chkIng: '식자재 비중 점검 / ตรวจสอบสัดส่วนวัตถุดิบ: 합계 ฿{amt} (지출의 {es} / ของรายจ่าย · 매출의 {ss} / ของยอดขาย) — 당월 식자재 ฿{curAmt} (매출의 {curShare}) · 이월 ฿{carryAmt} / วัตถุดิบเดือนนี้และยอดยกมา ตามตัวเลขข้างต้น',
     chkAd: '광고/마케팅·기타 비용 / ค่าโฆษณา/การตลาดและอื่นๆ: ฿{amt} (지출의 {share} / สัดส่วนรายจ่าย)',
     chkAdNone: '광고/마케팅·기타 비용 / ค่าโฆษณา/การตลาดและอื่นๆ: 집계 없음 / ไม่มีรายการ',
     chkReview: '확인필요 {rc}건 ฿{ra} · 중복 의심 {dc}건 ฿{da} / ต้องตรวจสอบ {rc} รายการ · อาจซ้ำ {dc} รายการ — 승인 전 금액·중복 여부 점검 / ตรวจสอบยอดเงินและรายการซ้ำก่อนอนุมัติ',
@@ -6655,7 +6762,7 @@ var EXEC_TXT = {
     chkUnpaidNone: '미결제 없음 / ไม่มียอดค้างชำระ',
     chkNoInv: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
     noInvTable: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
-    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. / รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด'
+    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 날짜·비고 기준 자동 분류. / รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมาแยกอัตโนมัติตามวันที่และหมายเหตุ'
   },
   en: {
     langMix: 'Korean+Thai', printBtn: 'Print / Save PDF', closeBtn: 'Close',
@@ -6669,25 +6776,29 @@ var EXEC_TXT = {
     salesSubNoTarget: 'Target — (not entered) · achievement {ach}',
     expK: 'Total expenses (recorded)',
     expSub: 'Paid ฿{paid} · unpaid ฿{unpaid} ({unpaidN} items)',
+    expSplit: 'This month ฿{cur} · Carryover ฿{carry}',
     profitK: 'Operating profit (sales − expenses)',
     profitPos: '+฿{v} ({label})',
     profitNeg: '-฿{v} ({label})',
     profitSurplus: 'Surplus', profitDeficit: 'Deficit',
     profitKrw: '≈ ₩{v}',
     profitSub: 'Sales ฿{sales} − expenses ฿{exp}',
+    profitMonth: 'This-month profit {v} (sales − this-month expenses)',
     pendK: 'Unpaid / needs review',
     pendUnpaid: '{n} unpaid · ฿{amt}',
     pendReview: '{n} need review · ฿{amt}',
     pendDup: '{n} possible duplicate · ฿{amt}',
-    catTitle: 'Expense share by category',
-    catSub: '{n} invoices · total expenses ฿{amt}',
-    colCat: 'Category', colCnt: 'Items', colThb: 'Amount (THB)', colKrw: 'Amount (KRW)', colShare: 'Share of expenses', colSales: 'vs sales',
+    catTitle: 'Expenses by category (this month · carryover)',
+    catSub: '{n} invoices · total ฿{amt} · this month ฿{cur} · carryover ฿{carry}',
+    colCat: 'Category', colCur: 'This month', colCarry: 'Carryover', colThb: 'Total', colCurSales: 'Month %', colSales: 'Total %',
+    catNote: '※ Month % = this month ÷ this-month sales · Total % = total ÷ this-month sales (this-month sales ฿{sales})',
     total: 'Total',
+    curLbl: 'This month', carryLbl: 'Carryover',
     barsTitle: 'Top expense categories',
     checkTitle: 'Savings points · key checks',
-    chkTop: 'Largest expense category: {n1} ฿{a1} ({s1} of expenses, {m1} of sales){second}',
-    chkTopSecond: ' · 2nd {n2} ฿{a2} ({s2} of expenses, {m2} of sales)',
-    chkIng: 'Check ingredients share: ingredients ฿{amt} — {es} of expenses · {ss} of sales (35% or more). Carried-over items or credit purchases paid later may be mixed in; please check period attribution.',
+    chkTop: 'Largest expense category: {n1} ฿{a1} ({s1} of expenses, {m1} of sales · this month ฿{cm1} / carryover ฿{co1}){second}',
+    chkTopSecond: ' · 2nd {n2} ฿{a2} ({s2} of expenses, {m2} of sales · this month ฿{cm2} / carryover ฿{co2})',
+    chkIng: 'Check ingredients share: total ฿{amt} ({es} of expenses · {ss} of sales) — this-month ingredients ฿{curAmt} ({curShare} of sales) · carryover ฿{carryAmt}. If this month is 35% of sales or more, check unit prices and yield.',
     chkAd: 'Ads/marketing & other: ฿{amt} ({share} of expenses)',
     chkAdNone: 'Ads/marketing & other: none recorded',
     chkReview: '{rc} need review ฿{ra} · {dc} possible duplicate ฿{da} — check amounts and duplicates before approval.',
@@ -6696,7 +6807,7 @@ var EXEC_TXT = {
     chkUnpaidNone: 'No unpaid items',
     chkNoInv: 'No invoice list — cannot compute savings points yet (pending check).',
     noInvTable: 'No invoice list — pending check',
-    foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded.'
+    foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded. Carryover items (prior-period · previous-month · unpaid or later-paid credit) are classified automatically from the date and memo.'
   },
   my: {
     langMix: 'ကိုရီးယား+ထိုင်း', printBtn: 'ပရင့်ထုတ် / PDF သိမ်း', closeBtn: 'ပိတ်ရန်',
@@ -6710,25 +6821,29 @@ var EXEC_TXT = {
     salesSubNoTarget: 'ပစ်မှတ် — (မထည့်ရသေး) · ပြည့်မီမှုနှုန်း {ach}',
     expK: 'စုစုပေါင်း အသုံးစရိတ် (စာရင်းတင်ပြီး)',
     expSub: 'ပေးချေပြီး ฿{paid} · မပေးရသေး ฿{unpaid} ({unpaidN} ခု)',
+    expSplit: 'ယခုလ ฿{cur} · ယခင်လမှ ကျန်ခဲ့သော ฿{carry}',
     profitK: 'လုပ်ငန်းအမြတ်အစွန်း (ရောင်းရငွေ − အသုံးစရိတ်)',
     profitPos: '+฿{v} ({label})',
     profitNeg: '-฿{v} ({label})',
     profitSurplus: 'အမြတ်', profitDeficit: 'အရှုံး',
     profitKrw: '≈ ₩{v}',
     profitSub: 'ရောင်းရငွေ ฿{sales} − အသုံးစရိတ် ฿{exp}',
+    profitMonth: 'ယခုလအခြေခံ အမြတ်အစွန်း {v} (ရောင်းရငွေ − ယခုလ အသုံးစရိတ်)',
     pendK: 'မပေးရသေး / စစ်ဆေးရန်လို',
     pendUnpaid: 'မပေးရသေး {n} ခု · ฿{amt}',
     pendReview: 'စစ်ဆေးရန်လို {n} ခု · ฿{amt}',
     pendDup: 'ထပ်နေနိုင်သည် {n} ခု · ฿{amt}',
-    catTitle: 'အမျိုးအစားအလိုက် အသုံးစရိတ် အချိုး',
-    catSub: 'ဘေလ် {n} ခု · အသုံးစရိတ် စုစုပေါင်း ฿{amt}',
-    colCat: 'အမျိုးအစား', colCnt: 'အရေအတွက်', colThb: 'ငွေပမာဏ (THB)', colKrw: 'ငွေပမာဏ (KRW)', colShare: 'အသုံးစရိတ်အချိုး', colSales: 'ရောင်းရငွေနှင့်',
+    catTitle: 'အမျိုးအစားအလိုက် အသုံးစရိတ် (ယခုလ · ယခင်လမှ ကျန်ခဲ့သော)',
+    catSub: 'ဘေလ် {n} ခု · စုစုပေါင်း ฿{amt} · ယခုလ ฿{cur} · ကျန်ခဲ့သော ฿{carry}',
+    colCat: 'အမျိုးအစား', colCur: 'ယခုလ', colCarry: 'ကျန်ခဲ့သော', colThb: 'စုစုပေါင်း', colCurSales: 'ယခုလ %', colSales: 'စုစုပေါင်း %',
+    catNote: '※ ယခုလ % = ယခုလ ÷ ယခုလ ရောင်းရငွေ · စုစုပေါင်း % = စုစုပေါင်း ÷ ယခုလ ရောင်းရငွေ (ယခုလ ရောင်းရငွေ ฿{sales})',
     total: 'စုစုပေါင်း',
+    curLbl: 'ယခုလ', carryLbl: 'ကျန်ခဲ့သော',
     barsTitle: 'အဓိက အသုံးစရိတ်အမျိုးအစားများ အချိုး',
     checkTitle: 'ချွေတာနိုင်သည့်အချက် · အဓိကစစ်ဆေးရန်',
-    chkTop: 'အများဆုံး အသုံးစရိတ်အမျိုးအစား: {n1} ฿{a1} (အသုံးစရိတ်၏ {s1} · ရောင်းရငွေ၏ {m1}){second}',
-    chkTopSecond: ' · ဒုတိယ {n2} ฿{a2} (အသုံးစရိတ်၏ {s2} · ရောင်းရငွေ၏ {m2})',
-    chkIng: 'ကုန်ကြမ်းအချိုးကို စစ်ဆေးပါ: ကုန်ကြမ်း ฿{amt} — အသုံးစရိတ်၏ {es} · ရောင်းရငွေ၏ {ss} (35% နှင့်အထက်)။ ယခင်လမှ ကျန်ခဲ့သော သို့မဟုတ် အကြွေးဖြင့်ဝယ်၍ နောက်မှပေးချေသည့် ပစ္စည်းများ ရောနှောနိုင်သဖြင့် ကာလသတ်မှတ်မှုကို စစ်ဆေးပါ။',
+    chkTop: 'အများဆုံး အသုံးစရိတ်အမျိုးအစား: {n1} ฿{a1} (အသုံးစရိတ်၏ {s1} · ရောင်းရငွေ၏ {m1} · ယခုလ ฿{cm1} / ကျန်ခဲ့သော ฿{co1}){second}',
+    chkTopSecond: ' · ဒုတိယ {n2} ฿{a2} (အသုံးစရိတ်၏ {s2} · ရောင်းရငွေ၏ {m2} · ယခုလ ฿{cm2} / ကျန်ခဲ့သော ฿{co2})',
+    chkIng: 'ကုန်ကြမ်းအချိုးကို စစ်ဆေးပါ: စုစုပေါင်း ฿{amt} (အသုံးစရိတ်၏ {es} · ရောင်းရငွေ၏ {ss}) — ယခုလ ကုန်ကြမ်း ฿{curAmt} (ရောင်းရငွေ၏ {curShare}) · ကျန်ခဲ့သော ฿{carryAmt}. ယခုလ ရောင်းရငွေ၏ 35% နှင့်အထက်ဆိုလျှင် စျေးနှုန်းနှင့် အထွက်နှုန်းကို စစ်ဆေးပါ။',
     chkAd: 'ကြော်ငြာ/မားကတ်တင်းနှင့် အခြား: ฿{amt} (အသုံးစရိတ်၏ {share})',
     chkAdNone: 'ကြော်ငြာ/မားကတ်တင်းနှင့် အခြား: စာရင်းမရှိ',
     chkReview: 'စစ်ဆေးရန်လို {rc} ခု ฿{ra} · ထပ်နေနိုင်သည် {dc} ခု ฿{da} — အတည်ပြုမီ ငွေပမာဏ·ထပ်နေမှုကို စစ်ဆေးပါ။',
@@ -6737,7 +6852,7 @@ var EXEC_TXT = {
     chkUnpaidNone: 'မပေးရသေး မရှိ',
     chkNoInv: 'ဘေလ်စာရင်း မရှိသဖြင့် ချွေတာနိုင်သည့်အချက်များကို တွက်၍မရပါ — စစ်ဆေးရန်ကျန်သေး။',
     noInvTable: 'ဘေလ်စာရင်း မရှိ — စစ်ဆေးရန်ကျန်သေး',
-    foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။'
+    foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။ ယခင်လမှ ကျန်ခဲ့သော ပစ္စည်းများကို ရက်စွဲနှင့် မှတ်ချက်များအရ အလိုအလျောက် ခွဲခြားထားပါသည်။'
   }
 };
 function execFill(tpl, map) { return apFill(tpl, map); }
@@ -6763,6 +6878,68 @@ function execExpenseNote(s) {
   }
   return '';
 }
+/* v7.15(#21) — 지출 귀속월(당월분/이월분) 판별 — Code.gs classifyExpenseMonth_ 와 동일 규칙 */
+function prevMonthYm(ym) {
+  var y = Number(String(ym).slice(0, 4)), m = Number(String(ym).slice(5, 7));
+  if (!(y && m)) return '';
+  m -= 1; if (m < 1) { m = 12; y -= 1; }
+  return y + '-' + (m < 10 ? '0' : '') + m;
+}
+function ymForMonthNum(mm, reportMonth) {
+  var ry = Number(String(reportMonth).slice(0, 4)), rmon = Number(String(reportMonth).slice(5, 7));
+  var y = Number(mm) > rmon ? ry - 1 : ry;
+  return y + '-' + (Number(mm) < 10 ? '0' : '') + Number(mm);
+}
+function classifyExpenseMonth(inv, reportMonth) {
+  inv = inv || {};
+  var rm = String(reportMonth || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(rm)) rm = todayBangkok().slice(0, 7);
+  var ry = Number(rm.slice(0, 4)), rmon = Number(rm.slice(5, 7));
+  function carry(acc, reason) { return { isCarryover: true, accrualMonth: acc, reason: reason }; }
+  function current() { return { isCarryover: false, accrualMonth: rm, reason: 'current' }; }
+  var dateStr = String(inv.date == null ? '' : inv.date).trim().slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr) && dateStr.slice(0, 7) < rm) return carry(dateStr.slice(0, 7), 'date');
+  var memo = String(inv.memo || '');
+  if (!memo) return current();
+  var m;
+  // 1) 20XX년 M월(분)
+  var reYM = /(20\d{2})\s*년\s*(\d{1,2})\s*월/g;
+  while ((m = reYM.exec(memo))) {
+    var mm1 = Number(m[2]);
+    if (mm1 < 1 || mm1 > 12) continue;
+    var ymv = m[1] + '-' + (mm1 < 10 ? '0' : '') + mm1;
+    if (ymv < rm) return carry(ymv, 'memo-month');
+  }
+  // 1b) 연도만 (2025년 …)
+  var reY = /(20\d{2})\s*년/g;
+  while ((m = reY.exec(memo))) { if (Number(m[1]) < ry) return carry(m[1] + '-12', 'memo-year'); }
+  // 2) M월분 (연도 없음)
+  var reMB = /(?:^|[^\d])(\d{1,2})\s*월\s*분/g;
+  while ((m = reMB.exec(memo))) { var mmb = Number(m[1]); if (mmb >= 1 && mmb <= 12 && mmb !== rmon) return carry(ymForMonthNum(mmb, rm), 'memo-month'); }
+  // 3) 거래일 명시 — (11/16 납품 후결제) · (11/09 거래분) · 12/04 거래분
+  var reTx = /(\d{1,2})\s*\/\s*(\d{1,2})[^()\n]{0,24}?(?:거래분|납품|후결제)/g;
+  while ((m = reTx.exec(memo))) {
+    var tmm = Number(m[1]), tdd = Number(m[2]);
+    if (!(tmm >= 1 && tmm <= 12 && tdd >= 1 && tdd <= 31)) continue;
+    if (tmm !== rmon) return carry(ymForMonthNum(tmm, rm), 'memo-txdate');
+  }
+  // 4) N~M월 미납 · 전월 미납 · 이월
+  var reRng = /(\d{1,2})\s*[~～\-–]\s*(\d{1,2})\s*월\s*미납/;
+  if ((m = reRng.exec(memo))) {
+    var ra = Number(m[1]), rb = Number(m[2]);
+    var pm = (rb < rmon) ? rb : (ra < rmon ? ra : (rmon === 1 ? 12 : rmon - 1));
+    return carry(ymForMonthNum(pm, rm), 'memo-carry');
+  }
+  if (/전월\s*미납|이월/.test(memo)) return carry(prevMonthYm(rm), 'memo-carry');
+  // 5) 청구기간 범위 — 10/28–11/28 · 28/10–28/11
+  var rePrd = /(\d{1,2})\s*\/\s*(\d{1,2})\s*[~～–—\-]\s*(\d{1,2})\s*\/\s*(\d{1,2})/g;
+  while ((m = rePrd.exec(memo))) {
+    var n1 = Number(m[1]), n2 = Number(m[2]), n3 = Number(m[3]), n4 = Number(m[4]);
+    var mEnd = (n1 > 12) ? n4 : n3;
+    if (mEnd >= 1 && mEnd <= 12 && mEnd !== rmon) return carry(ymForMonthNum(mEnd, rm), 'memo-period');
+  }
+  return current();
+}
 function buildExecModel() {
   var s = state.summary || {};
   var k = s.kpi || null;
@@ -6778,15 +6955,23 @@ function buildExecModel() {
   var target = k ? execNumOrNull(k.cumTarget) : null;
   var ach = k ? execNumOrNull(k.achievement) : null;
   if (ach == null && totalSales != null && target != null && target > 0) ach = totalSales / target;
-  var catMap = {}, cats = [], invTotal = 0, reviewAmt = 0, reviewCount = 0, dupAmt = 0, dupCount = 0, unpaidAmt = 0, unpaidCount = 0;
+  // v7.15(#21) — 보고서 기준월 (summary.month → asOf → 방콕 오늘)
+  var reportMonth = String(s.month || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(reportMonth)) reportMonth = /^\d{4}-\d{2}/.test(String(s.asOf || '')) ? String(s.asOf).slice(0, 7) : todayBangkok().slice(0, 7);
+  var catMap = {}, cats = [], invTotal = 0, curTotal = 0, carryTotal = 0, curCount = 0, carryCount = 0;
+  var reviewAmt = 0, reviewCount = 0, dupAmt = 0, dupCount = 0, unpaidAmt = 0, unpaidCount = 0;
   for (var i = 0; i < invs.length; i++) {
     var x = invs[i];
     var amt = execNumOrNull(x.total) || 0;
     invTotal += amt;
+    var cls = classifyExpenseMonth(x, reportMonth);
+    var isCarry = !!cls.isCarryover;
+    if (isCarry) { carryTotal += amt; carryCount += 1; } else { curTotal += amt; curCount += 1; }
     var cName = String(x.category || '').trim() || '기타';
-    if (!catMap[cName]) { catMap[cName] = { name: cName, count: 0, amount: 0 }; cats.push(catMap[cName]); }
-    catMap[cName].count += 1;
-    catMap[cName].amount += amt;
+    if (!catMap[cName]) { catMap[cName] = { name: cName, count: 0, amount: 0, curAmount: 0, carryAmount: 0, curCount: 0, carryCount: 0 }; cats.push(catMap[cName]); }
+    var cm = catMap[cName];
+    cm.count += 1; cm.amount += amt;
+    if (isCarry) { cm.carryAmount += amt; cm.carryCount += 1; } else { cm.curAmount += amt; cm.curCount += 1; }
     if (String(x.review || '').trim() === '확인필요') { reviewCount += 1; reviewAmt += amt; }
     if (execIsDup(x)) { dupCount += 1; dupAmt += amt; }
     if (!isPaidStatus(x.payStatus)) { unpaidCount += 1; unpaidAmt += amt; }
@@ -6796,6 +6981,8 @@ function buildExecModel() {
   cats.forEach(function (c) {
     c.shareExp = (baseExp && baseExp > 0) ? (c.amount / baseExp) : null;
     c.shareSales = (totalSales != null && totalSales > 0) ? (c.amount / totalSales) : null;
+    c.curShareSales = (totalSales != null && totalSales > 0) ? (c.curAmount / totalSales) : null;
+    c.carryShareSales = (totalSales != null && totalSales > 0) ? (c.carryAmount / totalSales) : null;
   });
   var uAmt, uCount, rAmt, rCount, dAmt, dCount;
   if (hasInv) {
@@ -6808,9 +6995,14 @@ function buildExecModel() {
   }
   var paidAmt = (totalExpense != null && uAmt != null) ? Math.round((totalExpense - uAmt) * 100) / 100 : null;
   if (paidAmt != null && paidAmt < 0) paidAmt = null;
+  // v7.15(#21) 당월 기준 손익 = 당월 매출 − 당월 지출 (이월분 제외)
+  var curNetProfit = (hasInv && totalSales != null) ? Math.round((totalSales - curTotal) * 100) / 100 : null;
   return {
-    s: s, k: k, fx: fx, month: s.month || '', asOf: s.asOf || '', store: s.store || '', hasInv: hasInv, invoiceCount: invs.length,
-    totalSales: totalSales, totalExpense: totalExpense, netProfit: netProfit, target: target, achievement: ach,
+    s: s, k: k, fx: fx, month: s.month || '', asOf: s.asOf || '', store: s.store || '', reportMonth: reportMonth,
+    hasInv: hasInv, invoiceCount: invs.length,
+    totalSales: totalSales, totalExpense: totalExpense, netProfit: netProfit, curNetProfit: curNetProfit,
+    curTotal: hasInv ? curTotal : null, carryTotal: hasInv ? carryTotal : null, curCount: curCount, carryCount: carryCount,
+    target: target, achievement: ach,
     paidAmt: paidAmt, unpaidAmt: uAmt, unpaidCount: uCount, reviewAmt: rAmt, reviewCount: rCount, dupAmt: dAmt, dupCount: dCount,
     invTotal: invTotal, categories: cats, expenseNote: execExpenseNote(s)
   };
@@ -6824,23 +7016,25 @@ function execChecklist(lang, D, m) {
     var second = c2 ? execFill(D.chkTopSecond, {
       n2: execCatLabel(lang, c2.name), a2: fmt2(c2.amount),
       s2: c2.shareExp == null ? D.dash : pct(c2.shareExp),
-      m2: c2.shareSales == null ? D.dash : pct(c2.shareSales)
+      m2: c2.shareSales == null ? D.dash : pct(c2.shareSales),
+      cm2: fmt2(c2.curAmount), co2: fmt2(c2.carryAmount)
     }) : '';
     out.push(execFill(D.chkTop, {
       n1: execCatLabel(lang, c1.name), a1: fmt2(c1.amount),
       s1: c1.shareExp == null ? D.dash : pct(c1.shareExp),
       m1: c1.shareSales == null ? D.dash : pct(c1.shareSales),
+      cm1: fmt2(c1.curAmount), co1: fmt2(c1.carryAmount),
       second: second
     }));
-    var ingAmt = 0;
-    cats.forEach(function (c) { if (String(c.name).indexOf('식재료') === 0) ingAmt += c.amount; });
+    var ingAmt = 0, ingCur = 0, ingCarry = 0;
+    cats.forEach(function (c) { if (String(c.name).indexOf('식재료') === 0) { ingAmt += c.amount; ingCur += c.curAmount; ingCarry += c.carryAmount; } });
     var ingExp = m.invTotal > 0 ? ingAmt / m.invTotal : null;
     var ingSales = (m.totalSales != null && m.totalSales > 0) ? ingAmt / m.totalSales : null;
-    if ((ingExp != null && ingExp >= 0.35) || (ingSales != null && ingSales >= 0.35)) {
+    var ingCurSales = (m.totalSales != null && m.totalSales > 0) ? ingCur / m.totalSales : null;
+    if ((ingExp != null && ingExp >= 0.35) || (ingSales != null && ingSales >= 0.35) || (ingCurSales != null && ingCurSales >= 0.35)) {
       out.push(execFill(D.chkIng, {
-        amt: fmt2(ingAmt),
-        es: ingExp == null ? D.dash : pct(ingExp),
-        ss: ingSales == null ? D.dash : pct(ingSales)
+        amt: fmt2(ingAmt), es: ingExp == null ? D.dash : pct(ingExp), ss: ingSales == null ? D.dash : pct(ingSales),
+        curAmt: fmt2(ingCur), curShare: ingCurSales == null ? D.dash : pct(ingCurSales), carryAmt: fmt2(ingCarry)
       }));
     }
     var adAmt = 0;
@@ -6867,7 +7061,6 @@ function buildExecReportHtml(lang, D, m) {
   var dash = D.dash;
   function amt(v) { return v == null ? dash : thb(v); }
   function krwOf(v) { return v == null ? dash : krw(Math.round(v * fx)); }
-  function krwNum(v) { return v == null ? dash : fmt0(Math.round(v * fx)); }
   var h = '';
   var metaLines = [
     execFill(D.period, { month: m.month || dash, asOf: m.asOf || dash }),
@@ -6885,13 +7078,22 @@ function buildExecReportHtml(lang, D, m) {
   var expSub = (m.totalExpense != null && m.paidAmt != null && m.unpaidAmt != null)
     ? execFill(D.expSub, { paid: fmt2(m.paidAmt), unpaid: fmt2(m.unpaidAmt), unpaidN: (m.unpaidCount != null ? m.unpaidCount : 0) })
     : dash;
-  var profitCls = 'ex-kpi', profitVal = dash, profitKrw = dash, profitSub = dash;
+  // v7.15(#21) 총 지출 — 당월분/이월분 분리 줄
+  var expSplit = (m.curTotal != null && m.carryTotal != null)
+    ? execFill(D.expSplit, { cur: fmt2(m.curTotal), carry: fmt2(m.carryTotal) })
+    : dash;
+  var profitCls = 'ex-kpi', profitVal = dash, profitKrw = dash, profitSub = dash, profitMonth = dash;
   if (m.netProfit != null) {
     var isPos = m.netProfit >= 0;
     profitCls = 'ex-kpi ' + (isPos ? 'surplus' : 'deficit');
     profitVal = execFill(isPos ? D.profitPos : D.profitNeg, { v: fmt2(Math.abs(m.netProfit)), label: isPos ? D.profitSurplus : D.profitDeficit });
     profitKrw = execFill(D.profitKrw, { v: fmt0(Math.round(Math.abs(m.netProfit) * fx)) });
     if (m.totalSales != null && m.totalExpense != null) profitSub = execFill(D.profitSub, { sales: fmt2(m.totalSales), exp: fmt2(m.totalExpense) });
+  }
+  // v7.15(#21) 당월 기준 손익 (매출 − 당월 지출)
+  if (m.curNetProfit != null) {
+    var cPos = m.curNetProfit >= 0;
+    profitMonth = execFill(D.profitMonth, { v: (cPos ? '+฿' : '-฿') + fmt2(Math.abs(m.curNetProfit)) });
   }
   var pendUnpaid = (m.unpaidCount != null && m.unpaidAmt != null) ? execFill(D.pendUnpaid, { n: m.unpaidCount, amt: fmt2(m.unpaidAmt) }) : dash;
   var pendReview = (m.reviewCount != null) ? execFill(D.pendReview, { n: m.reviewCount, amt: m.reviewAmt != null ? fmt2(m.reviewAmt) : dash }) : dash;
@@ -6906,36 +7108,44 @@ function buildExecReportHtml(lang, D, m) {
       '<div class="ex-kpi-v">' + esc(amt(m.totalExpense)) + '</div>' +
       '<div class="ex-kpi-sub">' + esc(krwOf(m.totalExpense)) + '</div>' +
       '<div class="ex-kpi-sub2">' + esc(expSub) + '</div>' +
+      '<div class="ex-kpi-sub3 ex-split-line" id="execExpSplit">' + esc(expSplit) + '</div>' +
       (m.expenseNote ? '<div class="ex-note-line">' + esc(m.expenseNote) + '</div>' : '') + '</div>' +
     '<div class="' + profitCls + '" data-k="profit"><div class="ex-kpi-k">' + esc(D.profitK) + '</div>' +
       '<div class="ex-kpi-v">' + esc(profitVal) + '</div>' +
       '<div class="ex-kpi-sub">' + esc(profitKrw) + '</div>' +
-      '<div class="ex-kpi-sub2">' + esc(profitSub) + '</div></div>' +
+      '<div class="ex-kpi-sub2">' + esc(profitSub) + '</div>' +
+      '<div class="ex-kpi-sub3" id="execProfitMonth">' + esc(profitMonth) + '</div></div>' +
     '<div class="ex-kpi" data-k="pending"><div class="ex-kpi-k">' + esc(D.pendK) + '</div>' +
       '<div class="ex-kpi-v" style="font-size:12px">' + esc(pendUnpaid) + '</div>' +
       '<div class="ex-kpi-sub">' + esc(pendReview) + '</div>' +
       '<div class="ex-kpi-sub2">' + esc(pendDup) + '</div></div>' +
     '</div>';
 
-  var catSubTxt = m.hasInv ? execFill(D.catSub, { n: m.invoiceCount, amt: fmt2(m.invTotal) }) : D.noInvTable;
+  var catSubTxt = m.hasInv ? execFill(D.catSub, { n: m.invoiceCount, amt: fmt2(m.invTotal), cur: fmt2(m.curTotal || 0), carry: fmt2(m.carryTotal || 0) }) : D.noInvTable;
   h += '<div class="ex-sec-title"><span>' + esc(D.catTitle) + '</span><span class="ex-sec-sub" id="execCatSub">' + esc(catSubTxt) + '</span></div>';
   if (!m.hasInv) {
     h += '<div class="ex-empty" id="execCatEmpty">' + esc(D.noInvTable) + '</div>';
   } else {
-    h += '<table class="ex-tbl" id="execCatTable"><colgroup><col style="width:27%"><col style="width:8%"><col style="width:17%"><col style="width:17%"><col style="width:14%"><col style="width:17%"></colgroup>' +
-      '<thead><tr><th>' + esc(D.colCat) + '</th><th>' + esc(D.colCnt) + '</th><th>' + esc(D.colThb) + '</th><th>' + esc(D.colKrw) + '</th><th>' + esc(D.colShare) + '</th><th>' + esc(D.colSales) + '</th></tr></thead><tbody>';
+    h += '<table class="ex-tbl ex-tbl-pnl" id="execCatTable"><colgroup><col style="width:23%"><col style="width:16.5%"><col style="width:15.5%"><col style="width:16.5%"><col style="width:14.25%"><col style="width:14.25%"></colgroup>' +
+      '<thead><tr><th>' + esc(D.colCat) + '</th><th>' + esc(D.colCur) + '</th><th>' + esc(D.colCarry) + '</th><th>' + esc(D.colThb) + '</th><th>' + esc(D.colCurSales) + '</th><th>' + esc(D.colSales) + '</th></tr></thead><tbody>';
     m.categories.forEach(function (c) {
-      h += '<tr><td class="cat">' + esc(execCatLabel(lang, c.name)) + '</td><td class="ctr">' + esc(String(c.count)) + '</td>' +
-        '<td class="num">' + esc(fmt2(c.amount)) + '</td><td class="num">' + esc(krwNum(c.amount)) + '</td>' +
-        '<td class="num">' + esc(c.shareExp == null ? dash : pct(c.shareExp)) + '</td>' +
+      h += '<tr><td class="cat">' + esc(execCatLabel(lang, c.name)) + '</td>' +
+        '<td class="num' + (c.curAmount ? ' cur' : ' zero') + '">' + esc(fmt2(c.curAmount)) + '</td>' +
+        '<td class="num' + (c.carryAmount ? '' : ' zero') + '">' + esc(fmt2(c.carryAmount)) + '</td>' +
+        '<td class="num">' + esc(fmt2(c.amount)) + '</td>' +
+        '<td class="num">' + esc(c.curShareSales == null ? dash : pct(c.curShareSales)) + '</td>' +
         '<td class="num">' + esc(c.shareSales == null ? dash : pct(c.shareSales)) + '</td></tr>';
     });
-    var totCount = m.categories.reduce(function (a, c) { return a + c.count; }, 0);
+    var totCurShare = (m.totalSales != null && m.totalSales > 0) ? pct((m.curTotal || 0) / m.totalSales) : dash;
     var totSalesShare = (m.totalSales != null && m.totalSales > 0) ? pct(m.invTotal / m.totalSales) : dash;
-    h += '<tr class="total"><td class="cat">' + esc(D.total) + '</td><td class="ctr">' + esc(String(totCount)) + '</td>' +
-      '<td class="num">' + esc(fmt2(m.invTotal)) + '</td><td class="num">' + esc(krwNum(m.invTotal)) + '</td>' +
-      '<td class="num">' + esc(pct(1)) + '</td><td class="num">' + esc(totSalesShare) + '</td></tr>' +
-      '</tbody></table>';
+    h += '<tr class="total"><td class="cat">' + esc(D.total) + '</td>' +
+      '<td class="num">' + esc(fmt2(m.curTotal || 0)) + '</td>' +
+      '<td class="num">' + esc(fmt2(m.carryTotal || 0)) + '</td>' +
+      '<td class="num">' + esc(fmt2(m.invTotal)) + '</td>' +
+      '<td class="num">' + esc(totCurShare) + '</td>' +
+      '<td class="num">' + esc(totSalesShare) + '</td></tr>' +
+      '</tbody></table>' +
+      '<div class="ex-tbl-note" id="execCatNote">' + esc(execFill(D.catNote, { sales: m.totalSales != null ? fmt2(m.totalSales) : dash })) + '</div>';
     var top = m.categories.slice(0, 5);
     if (top.length) {
       var maxShare = top[0].shareExp || 1;
@@ -7088,6 +7298,7 @@ function noticeBody(n) {
   if (state.lang === 'en' || state.lang === 'my') return String(n.bodyEn || n.bodyTh || '');
   return String(n.bodyKo || n.bodyTh || '');
 }
+function noticePinned(n) { return !!n && (n.effectivePinned !== undefined ? !!n.effectivePinned : !!n.pinned); }
 function renderNotices() {
   var card = $('noticeCard'); if (!card) return;
   var list = state.notices.list || [];
@@ -7106,6 +7317,12 @@ function renderNotices() {
   cats.forEach(function (c) { fh += '<button type="button" class="filter-chip' + (flt === c ? ' active' : '') + '" data-filter="' + esc(c) + '">' + esc(noticeCatLabel(c)) + '</button>'; });
   $('noticeFilter').innerHTML = fh;
   var items = list.filter(function (n) { return flt === 'ALL' || String(n.category || '').trim() === flt; });
+  // v7.15(#20) — effectivePinned 기준 정렬(근무표는 종료일이 지나면 자동으로 고정 해제되어 아래로 내려감)
+  items = items.slice().sort(function (a, b) {
+    var pa = noticePinned(a), pb = noticePinned(b);
+    if (pa !== pb) return pa ? -1 : 1;
+    return String(b.date || '').localeCompare(String(a.date || '')) || ((a.row || 0) - (b.row || 0));
+  });
   if (!items.length) { $('noticeList').innerHTML = '<div class="inv-empty">' + esc(t('noticeEmpty')) + '</div>'; return; }
   $('noticeList').innerHTML = items.map(function (n) {
     var title = noticeTitle(n) || '—';
@@ -7116,11 +7333,12 @@ function renderNotices() {
       '<div class="notice-item-top">' +
         '<span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '">' + esc(typeLbl) + '</span>' +
         (n.category ? '<span class="chip">' + esc(noticeCatLabel(n.category)) + '</span>' : '') +
-        (n.pinned ? '<span class="chip ok" style="margin-left:auto">' + esc(t('noticePinnedTag')) + '</span>' : '') +
+        (noticePinned(n) ? '<span class="chip ok" style="margin-left:auto">' + esc(t('noticePinnedTag')) + '</span>' : '') +
       '</div>' +
       '<div class="notice-item-title" style="margin-top:6px">' + esc(title) + '</div>' +
       '<div class="notice-item-meta">' + esc([n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '</div>' +
       (body ? '<div class="notice-item-text">' + esc(body) + '</div>' : '') +
+      noticeImgHtml(n) +
       link +
     '</div>';
   }).join('');
@@ -7408,7 +7626,7 @@ function renderAdminNotices() {
     var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
     return '<div class="admin-row notice-admin-row" data-row="' + esc(n.row) + '" data-id="' + esc(n.id) + '">' +
       '<div class="admin-row-main notice-row-main" role="button" tabindex="0" aria-haspopup="dialog"><div class="notice-row-txt">' +
-        '<div class="admin-row-title">' + (n.pinned ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '</div>' +
+        '<div class="admin-row-title">' + (noticePinned(n) ? '[' + esc(t('noticePinnedTag')) + '] ' : '') + esc(title) + '</div>' +
         '<div class="admin-row-sub">' + esc([typeLbl, noticeCatLabel(n.category), n.date, rawFree(n.author)].filter(Boolean).join(' · ')) + '</div>' +
       '</div><span class="notice-row-chev" aria-hidden="true">›</span></div>' +
       '<div class="admin-row-actions">' +
@@ -7435,6 +7653,7 @@ function openNoticeView(n) {
 }
 function closeNoticeView() {
   var sh = $('noticeViewSheet'); if (!sh) return;
+  closeNoticeLightbox();
   sh.hidden = true; $('noticeViewBackdrop').hidden = true;
   state.notices.view = { open: false, id: '' };
 }
@@ -7447,11 +7666,13 @@ function renderNoticeView() {
   var typeLbl = n.type === 'MANUAL' ? t('noticeTypeManual') : t('noticeTypeNotice');
   var chips = '<span class="chip ' + (n.type === 'MANUAL' ? 'on' : 'warn') + '">' + esc(typeLbl) + '</span>';
   if (n.category) chips += '<span class="chip">' + esc(noticeCatLabel(n.category)) + '</span>';
-  if (n.pinned) chips += '<span class="chip ok">' + esc(t('noticePinnedTag')) + '</span>';
+  if (noticePinned(n)) chips += '<span class="chip ok">' + esc(t('noticePinnedTag')) + '</span>';
   $('noticeViewChips').innerHTML = chips;
   $('noticeViewTitle').textContent = noticeTitle(n) || t('noticeViewNoTitle');
   $('noticeViewMeta').textContent = [n.date, rawFree(n.author)].filter(Boolean).join(' · ');
   $('noticeViewBody').textContent = noticeBody(n) || t('noticeViewEmpty');
+  var nvImg = $('noticeViewImg');
+  if (nvImg) nvImg.innerHTML = noticeImgHtml(n);
   var lk = $('noticeViewLink');
   if (n.link && /^https?:\/\//i.test(n.link)) {
     lk.href = n.link; lk.textContent = t('noticeOpenLink'); lk.hidden = false;
@@ -7676,10 +7897,18 @@ function openNoticeSheet(n) {
   $('nfBodyKo').value = n ? (n.bodyKo || '') : '';
   $('nfBodyTh').value = n ? (n.bodyTh || '') : '';
   $('nfLink').value = n ? (n.link || '') : '';
+  updateNoticeLinkHint();
   $('noticeError').hidden = true;
   $('noticeSheetTitle').textContent = n ? t('noticeEditTitle') : t('noticeNewTitle');
   $('noticeSheet').hidden = false; $('noticeBackdrop').hidden = false;
   $('noticeSheet').scrollTop = 0;
+}
+function updateNoticeLinkHint() {
+  var el = $('nfLinkHint'); if (!el) return;
+  var v = ($('nfLink') && $('nfLink').value) || '';
+  var isDrive = /drive\.google\.com/i.test(v) && !!driveThumbUrl(v, 'w1200');
+  el.hidden = !isDrive;
+  el.textContent = t('noticeDriveShareHint');
 }
 function closeNoticeSheet() {
   var sh = $('noticeSheet'); if (!sh) return;
@@ -8684,6 +8913,7 @@ function bindEvents() {
   $('vendorSheetClose').addEventListener('click', closeVendorSheet);
   $('vendorBackdrop').addEventListener('click', closeVendorSheet);
   document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && $('imgLightbox') && !$('imgLightbox').hidden) return;
     if (ev.key === 'Escape' && state.report.exec && state.report.exec.open) closeExecReport();
     else if (ev.key === 'Escape' && state.invoice.approval && state.invoice.approval.open) closeApprovalSheet();
     else if (ev.key === 'Escape' && state.invoice.vendorSheet && state.invoice.vendorSheet.open) closeVendorSheet();
@@ -8828,6 +9058,33 @@ function bindEvents() {
   $('noticeViewClose').addEventListener('click', closeNoticeView);
   $('noticeViewCloseX').addEventListener('click', closeNoticeView);
   $('noticeViewBackdrop').addEventListener('click', closeNoticeView);
+  // v7.15(#19) 공지 첨부 이미지 — 탭 확대(라이트박스) · 실패 fallback · Drive 공유 힌트
+  if ($('noticeList')) $('noticeList').addEventListener('click', function (ev) {
+    var img = ev.target && ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) openNoticeLightbox(img.getAttribute('src'));
+  });
+  if ($('noticeList')) $('noticeList').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var img = ev.target && ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) { ev.preventDefault(); openNoticeLightbox(img.getAttribute('src')); }
+  });
+  if ($('noticeViewImg')) $('noticeViewImg').addEventListener('click', function (ev) {
+    var img = ev.target && ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) openNoticeLightbox(img.getAttribute('src'));
+  });
+  if ($('noticeViewImg')) $('noticeViewImg').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    var img = ev.target && ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) { ev.preventDefault(); openNoticeLightbox(img.getAttribute('src')); }
+  });
+  if ($('imgLightboxClose')) $('imgLightboxClose').addEventListener('click', closeNoticeLightbox);
+  if ($('imgLightbox')) $('imgLightbox').addEventListener('click', function (ev) {
+    if (ev.target === this || ev.target === $('imgLightboxStage')) closeNoticeLightbox();
+  });
+  if ($('nfLink')) {
+    $('nfLink').addEventListener('input', updateNoticeLinkHint);
+    $('nfLink').addEventListener('change', updateNoticeLinkHint);
+  }
   $('noticeCancel').addEventListener('click', closeNoticeSheet);
   $('noticeBackdrop').addEventListener('click', closeNoticeSheet);
   $('noticeSave').addEventListener('click', saveNoticeForm);
@@ -8838,6 +9095,7 @@ function bindEvents() {
   $('psPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
+    if ($('imgLightbox') && !$('imgLightbox').hidden) { closeNoticeLightbox(); return; }
     if (state.payslip.open) closePayslip();
     else if (state.order.form && state.order.form.open) closeOrdForm();
     else if (state.notices.view && state.notices.view.open) closeNoticeView();
