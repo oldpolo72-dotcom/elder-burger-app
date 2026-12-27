@@ -1,0 +1,2722 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v715 code 1</title>
+<style>body{margin:0;font-family:sans-serif}#chunk{width:100%;height:70vh;font-size:11px;box-sizing:border-box}#bar{padding:8px;font-size:14px}</style></head>
+<body><div id="bar">v715 code chunk 1 / 3 · 129950 chars · <button id="copyBtn" type="button" onclick="(function(){var t=document.getElementById('chunk');t.focus();t.select();var v=t.value;var done=function(){document.getElementById('copyBtn').textContent='COPIED '+v.length;};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){document.execCommand('copy');done();});}else{document.execCommand('copy');done();}})()">COPY</button> <span id="st"></span></div>
+<textarea id="chunk" readonly>
+/**
+ * ============================================================================
+ *  ELDER BURGER THONGLOR — All-in-One 매장 관리 백엔드 (Google Apps Script) v2
+ * ============================================================================
+ *  시트 구성 (ElderBurger_AllInOne_2026.xlsx 와 동일)
+ *    📊 월말 리포트 · 🧾 지출 통합 · 📦 품목 상세 · 📈 단가 변동 추적 · 🏢 거래처별 원장
+ *    💰 일일 매출 · 💵 현금 시재 · 👥 직원·근태·비자 · 💸 급여·SC 정산 · ⏱️ 출퇴근 로그 · ⚙️ 설정
+ *
+ *  주요 함수
+ *    doGet()                                   : 모바일 웹앱(Index.html) 서빙
+ *    doPost(e)                                 : 정적 PWA 호스팅용 JSON API 라우터 — 화이트리스트 action만 실행,
+ *                                                요청 Content-Type text/plain;charset=utf-8 (CORS preflight 회피) → JSON 응답
+ *                                                body = {"action":"login","params":[...]} (기존 doGet·google.script.run 경로는 그대로 유지)
+ *    setupSheets()                             : 시트/헤더 점검 · 출퇴근 로그 시트 · 샘플 계정 초기화
+ *    login(staffId, pin, deviceId)             : 직원 ID + PIN(SHA-256 해시 비교) → 세션 토큰 발급 (permissions 포함)
+ *    logout(token), getSession(token)          : 세션 종료 / 세션 확인 (권한 Y/N 은 매 호출 시트에서 새로 읽음)
+ *    changePin(token, currentPin, newPin)      : 로그인한 본인 계정의 PIN 변경 (현재 PIN 해시 확인 → 새 4자리 PIN 해시를 시트에 즉시 저장)
+ *                                              세션의 pinIsDefault=true 이면 아직 초기 PIN(0000) 상태 — 앱이 변경 안내 배너를 표시
+ *    직원별 세부 권한: 👥 직원·근태·비자 X~AA열 권한_출퇴근·권한_인보이스등록·권한_결제처리·권한_매출리포트 (Y/N)
+ *      attendance → getMyAttendance·checkAttendance · invoiceUpload → uploadInvoice · invoicePay → markInvoicePaid
+ *      report → getDashboardSummary·getPriceTrends · 인보이스 조회 → 셋 중 하나(invoiceUpload/invoicePay/report)
+ *    getMyAttendance(token)                    : 내 오늘 출퇴근 상태·로그·휴식/실근무 요약
+ *    checkAttendance(token, action, lat, lng, deviceId, note)
+ *                                              : 출근(IN)/휴식 시작(BREAK_OUT)/휴식 복귀(BREAK_IN)/퇴근(OUT)
+ *                                                세션의 staffId 만 사용(타인 staffId 위조 불가)
+ *    uploadInvoice(token, base64, mimeType, fileName, note)
+ *                                              : Drive 00_미결제_인보이스/ 저장 → Gemini 2.5 Flash Vision OCR →
+ *                                                항상 ‘외상 · 미결제’로 적재 + 단가 변동 경고(priceAlerts)
+ *    markInvoicePaid(token, rowOrInvoice, payMethod, paidDate)
+ *                                              : owner/manager 만 — 결제완료/결제수단/결제일 기록 +
+ *                                                Drive 원본을 거래처별_정산완료/{거래처명}/ 로 이동
+ *    getInvoices(token)                        : 인보이스 목록 (미결제 대기함 · 거래처별 폴더용)
+ *    getPriceTrends(token)                     : owner/manager — 품목별 최근/직전 단가 · 1M/3M/6M/1Y 평균
+ *    getDashboardSummary(token)                : owner/manager — 모바일 리포트 탭용 라이브 KPI JSON
+ *    generatePinHash(pin)                      : Apps Script 편집기에서 PIN 해시를 만들 때 사용
+ *
+ *  스크립트 속성(Script Properties)
+ *    GEMINI_API_KEY   (필수) Google AI Studio 에서 발급한 Gemini API 키
+ *    GEMINI_MODEL     (선택) 기본값 'gemini-2.5-flash'
+ *    INVOICE_FOLDER_ID(선택) Drive 루트 폴더 ID. 없으면 'Elder Burger Invoices' 폴더 자동 생성
+ *        → 하위에 00_미결제_인보이스/ 와 거래처별_정산완료/{거래처명}/ 이 자동 생성됩니다.
+ *    SPREADSHEET_ID   (선택) 바운드 스크립트가 아닐 때 대상 스프레드시트 ID
+ * ============================================================================
+ */
+
+var SHEET = {
+  REPORT: '📊 월말 리포트',
+  EXP: '🧾 지출 통합',
+  ITEM: '📦 품목 상세',
+  SALES: '💰 일일 매출',
+  CASH: '💵 현금 시재',
+  STAFF: '👥 직원·근태·비자',
+  PAY: '💸 급여·SC 정산',
+  SET: '⚙️ 설정',
+  LOG: '⏱️ 출퇴근 로그',
+  TRENDS: '📈 단가 변동 추적',
+  VEND: '🏢 거래처별 원장',
+  HOLIDAY: '📅 지정공휴일',
+  NOTICE: '📢 공지·매뉴얼',
+  ORDER_MASTER: '📋 발주 품목 마스터',
+  ORDER_HISTORY: '📦 발주 이력',
+  SICK: '🩺 병가 기록',
+  FIX: '📝 근태 수정 요청'
+};
+
+var HEADER_ROW = 4;      // 모든 데이터 시트의 헤더 행 (1-based)
+var DATA_START = 5;      // 첫 데이터 행
+var SETTINGS = null;     // 요청 내 캐시
+
+var SESSION_TTL_SEC = 180 * 24 * 3600;            // v7.11(#13) — 180일 sliding(접속 시마다 연장). 직접 로그아웃·PIN 변경·직원 삭제 전까지 유지
+var SESSION_SLIDE_MS = 24 * 3600 * 1000;          // 만료 시각 연장은 하루에 한 번만 저장 (PropertiesService 쓰기 최소화)
+var SESSION_CLEAN_INTERVAL_MS = 24 * 3600 * 1000; // 오래된 만료 세션 청소는 하루에 한 번
+var UNPAID_FOLDER_NAME = '00_미결제_인보이스';
+var VENDOR_DONE_FOLDER_NAME = '거래처별_정산완료';
+// v7.12(#15) — 인보이스 OCR 합계 검산 · 업로드 해시 중복 차단
+var OCR_VERIFY_TOLERANCE = 1.00;          // 합계 검산 허용 오차 (±1.00 THB)
+var INVOICE_HASH_CACHE_PREFIX = 'INVHASH_';
+var INVOICE_HASH_TTL_SEC = 6 * 3600;      // 같은 사진 재전송 차단 보관 시간 (6시간)
+var INVOICE_LOCK_TIMEOUT_MS = 10000;      // 인보이스 업로드 동시 실행 락 대기 (10초)
+// v7.14(#18) — 문서 유형 판별(판매주문서·견적서 경고) · 같은 거래처+인보이스번호 중복 차단 · 수정/삭제 해시 정리
+var DOC_TYPES = ['TAX_INVOICE', 'RECEIPT', 'SALE_ORDER', 'QUOTATION', 'DELIVERY_NOTE', 'UNKNOWN'];
+var DOC_TYPE_WARN_TYPES = ['SALE_ORDER', 'QUOTATION'];   // 최종 영수증/세금계산서가 아닌 문서 → 기본 차단 · allowSaleOrder=true 때만 강제 등록
+var INVOICE_HASH_ROW_PREFIX = 'INVHASHROW_';              // 업로드 해시 ↔ 행 역매핑 (삭제 시 같은 사진 재업로드 허용)
+// v7.12(#16) — 태국어 법인명 → 영문 브랜드명 별칭 (공백·성조 부호 오타 허용)
+var VENDOR_BRAND_RULES = [
+  { brand: 'Freshket', en: /freshk[ie]*t|fresh\s+ket|polar\s*bear/i, th: /เฟรชเก็ต/, thAnd: ['โพล', 'ชัน'] },
+  { brand: 'Siam Food', en: /siam\s+food/i, th: /สยามฟู?ด|ไซแอมฟู้ด|สยามฟู้ด/ },
+  { brand: 'Makro', en: /cp\s*axtra|^makro\b/i, th: /แม็คโคร|แมคโคร|ซีพี\s*แอ็กซ์ตร้า/ },
+  { brand: 'ThaiNamthip', en: /thai\s*namthip/i, th: /ไทยน้ำทิพย์/ },
+  { brand: 'OfficeMate', en: /officemate/i, th: /ออฟฟิศเมท|ออฟฟิสเมท/ },
+  { brand: 'Kingdom', en: /^kingdom\b/i, th: /คิงดอม/ },
+  { brand: 'Jidubang', en: /jidubang/i, th: /จี๊ดุบัง|จีดุบัง/ },
+  { brand: 'Delish Foods', en: /delish/i },
+  { brand: 'Villa Market', en: /villa\s+market/i, th: /วิลล่า\s*มาร์เก็ต/ },
+  { brand: 'BakeSome', en: /bakesome/i },
+  { brand: 'Global Food', en: /global\s+food/i },
+  { brand: 'Shopee', en: /shopee/i, th: /ช้อปปี้/ },
+  { brand: 'True Internet', en: /true\s*internet/i, th: /ทรูอินเทอร์เน็ต/ },
+  { brand: 'Grab', en: /^grab\b/i },
+  { brand: 'LINE MAN', en: /line\s*man/i }
+];
+
+var SHEET_HEADERS = {};
+SHEET_HEADERS[SHEET.EXP] = ['날짜', '인보이스번호', '거래처(원본)', '거래처(정규화)', '카테고리', '공급가액',
+  'VAT(7%)', '총액(THB)', '결제수단', '지급상태', '중복체크', '검수필요', '원본링크', '비고', '결제일', '보관위치', '등록자'];
+SHEET_HEADERS[SHEET.ITEM] = ['날짜', '인보이스번호', '거래처', '품목명', '수량', '단위', '단가', '금액'];
+SHEET_HEADERS[SHEET.SALES] = ['날짜', '요일', '일자유형', '목표', '워크인', '빌수', '할인전', '할인', 'SC 3%', 'VAT 7%',
+  '순매출', 'QR', '카드', '현금', 'Grab', 'LINE MAN', '달성률', '누적매출', '누적목표', '누적달성률'];
+SHEET_HEADERS[SHEET.CASH] = ['날짜', '전일 이월', '당일 현금 매출', '당일 현금 지출', '기대 마감 잔액', '실제 현금 통', '차액', '경고 상태', '메모'];
+SHEET_HEADERS[SHEET.STAFF] = ['ID', '이름', '직군', '국적', '시프트', '기본급', '입사일', '계약만료일', '비자/WP만료일',
+  '계약 D-Day', '비자 D-Day', '경고', '월 출근일', '휴무일', '지각/결근', '병가', '비고',
+  '로그인ID', '역할', 'PIN 해시', '평균 휴식(분)', '휴식 초과 횟수', '대리 의심 건수',
+  '권한_출퇴근', '권한_인보이스등록', '권한_결제처리', '권한_매출리포트', 'SC대상', '대체휴무_사용일'];
+SHEET_HEADERS[SHEET.HOLIDAY] = ['날짜', '명칭(한국어)', '명칭(태국어)', '명칭(영어)', '비고'];
+SHEET_HEADERS[SHEET.NOTICE] = ['ID', '유형', '카테고리', '고정(Y/N)', '제목(한국어)', '제목(태국어)',
+  '본문(한국어)', '본문(태국어)', '첨부링크(URL)', '작성일', '작성자'];
+SHEET_HEADERS[SHEET.PAY] = ['직원ID', '이름', '직군', '기본급', 'SC 3% 배분액', '팁/기타', '가불/공제', 'SSO (5%, 상한 750)',
+  '실수령액 (THB)', '실수령액 (KRW)', '지급상태', 'SC 배분 가중치'];
+SHEET_HEADERS[SHEET.LOG] = ['일시', '직원ID', '이름', '구분', '위도', '경도', '거리(m)', '반경 내', '기록 시각(UTC)',
+  '휴식(분)', '실근무(시간)', '기기ID', '대리 의심', '비고'];
+// v7.8 발주 관리 — 표준 품목 마스터(복수 거래처·단가·확인일·체크 주기) + 발주 이력(요청→승인→업체별 발주)
+SHEET_HEADERS[SHEET.ORDER_MASTER] = ['품목ID', '표준 품목명', '카테고리', '단위', '주 거래처', '대체 거래처', '거래처별 단가(JSON)',
+  '기본 단가(THB)', '재고 체크 주기(일)', '마지막 체크일', '최근 주문일', '주문 횟수', '평균 주문 간격(일)', '수기 등록', '활성', '비고',
+  '한국어 품목명', '태국어 품목명', '거래처별 주문명(JSON)', '보관 구역'];
+SHEET_HEADERS[SHEET.ORDER_HISTORY] = ['요청ID', '발주일', '요청시각', '품목ID', '품목명', '카테고리', '현재 재고', '발주 수량', '단위',
+  '거래처', '단가(THB)', '금액(THB)', '상태', '요청자 ID', '요청자 이름', '컨펌자 ID', '컨펌자 이름', '컨펌시각', '비고'];
+// v7.10 — 점주 전용 병가 기록 (입사일 기준 1년 주기 30근무일 · 연속 3근무일 이상 진단서 첨부)
+SHEET_HEADERS[SHEET.SICK] = ['기록ID', '직원ID', '이름', '구분', '시작일', '종료일', '일수', '사유/증상', '사유(태국어)',
+  '진단서 첨부', '비고', '등록자', '등록일시'];
+// v7.11(#12) — 출퇴근 누락 수정 요청 (직원 요청 → 점주 승인/반려 · 점주 직접 보정)
+SHEET_HEADERS[SHEET.FIX] = ['요청ID', '직원ID', '이름', '대상날짜', '구분', '희망시각', '사유', '상태',
+  '요청일시', '처리자', '처리일시', '처리메모'];
+var FIX_STATUS_PENDING = '대기';   // 대기 → 승인 / 반려
+var SICK_LIMIT_DAYS = 30;       // 태국 노동보호법 제32조·제57조 — 입사일 기준 1년 주기 최대 30근무일
+var SICK_CERT_MIN_DAYS = 3;     // 연속 3근무일 이상 → 의사 진단서(ใบรับรองแพทย์) 첨부
+var SICK_FORMER_STAFF = [
+  { id: 'X01', name: '보우 (Bow)', job: '홀', memo: '2026-12-14 퇴사' },
+  { id: 'X02', name: '집 (Jip)', job: '홀', memo: '퇴사' }
+];
+
+// 발주 관리 카테고리(표준) — 📦 품목 상세의 품목명 키워드로 자동 분류
+var ORDER_CATEGORIES = ['야채류', '육류', '가공품류', '소스·유제품', '음료', '홀 비품·포장', '위생·청소', '기타'];
+var ORDER_DEFAULT_CYCLE = { '야채류': 3, '육류': 3, '소스·유제품': 7, '가공품류': 7, '음료': 14, '홀 비품·포장': 14, '위생·청소': 30, '기타': 30 };
+var ORDER_VENDOR_MAP = {
+  'บริษัท คิงดอม ฟูด เซอร์วิส จำกัด': 'Kingdom', 'Freshket': 'Freshket', 'JIDUBANG-MARKET': 'Jidubang',
+  'Delish Foods': 'Delish Foods', 'SiamFood': 'SiamFood', 'ThaiNamthip (ThaiBev)': 'ThaiNamthip',
+  'Makro': 'Makro', 'Shopee (SPX)': 'Shopee', 'Shopee (Easylife)': 'Shopee', 'Shopee (ROBO)': 'Shopee',
+  'Shopee (WEI PENG)': 'Shopee', 'Villa Market': 'Villa Market', 'BakeSome': 'BakeSome', 'OfficeMate': 'OfficeMate',
+  'Global Food': 'Global Food', 'Amornrat Praram 9': 'Amornrat Praram 9', 'VJ Group (VJ Supply)': 'VJ Group',
+  'TikTok Shop (หมูอ้วน ฟาร์ม)': 'TikTok Shop'
+};
+var ORDER_VENDOR_PRIORITY = ['Kingdom', 'Freshket', 'SiamFood', 'Makro', 'ThaiNamthip', 'Jidubang', 'Delish Foods', 'Villa Market', 'Shopee', 'BakeSome', 'OfficeMate', 'Global Food', 'Amornrat Praram 9', 'VJ Group', 'TikTok Shop'];
+var ORDER_ALIAS_MAP = {
+  'FG01003 โรเมนคอส Romaine Cos': 'Romaine Cos โรมานคอส',
+  'FG01006 ฟินเลย์ ไอซ์เบิร์ก Frillice Iceberg': 'Frillice Iceberg ฟินเลย์ ไอซ์เบิร์ก',
+  'FG01009 ผักกาดแก้ว Iceberg': 'Iceberg ผักกาดแก้ว',
+  'FG02001 กะหล่ำปลี Cabbage': 'Cabbage กะหล่ำปลี',
+  'FG04004 ผักชีลาว Dill': 'Dill ผักชีลาว',
+  'FG05001 เห็ดออรินจิ Erinji Mushroom': 'Erinji Mushroom เห็ดออรินจิ',
+  'FG05006 เห็ดนางฟ้า Oyster Mushroom': 'Oyster Mushroom เห็ดนางฟ้า',
+  'FG07004 แตงกวาญี่ปุ่น Japanese Cucumber': 'Japanese Cucumber แตงกวาญี่ปุ่น',
+  'FG08002 หอมใหญ่เบอร์โอ Onion size O': 'Onion (O) หอมหัวใหญ่ เบอร์ O',
+  'FG08005 ต้นหอมญี่ปุ่น Japanese Bunching Onion': 'Japanese Bunching Onion ต้นหอมญี่ปุ่น',
+  'FG09001 พริกหวานเขียว Green Bell Pepper': 'Green Bell Pepper พริกหวานเขียว',
+  'FG09002 พริกหวานแดง Red Bell Pepper': 'Red Bell Pepper พริกหวานแดง',
+  'FG09006 เลมอน Lemon': 'Lemon local มะนาวเหลืองไทย',
+  'FG09011 มะเขือเทศเนื้อ Tomato Beef': 'Tomato Beef มะเขือเทศเนื้อ',
+  'อกไก่ลอกหนัง 1 กก./แพ็ค': 'Chicken Breast Skinless อกไก่อกหนัง',
+  'อโวคาโดพันธุ์แฮสซุก (น่าเข้า) 1 ลูก/แพ็ค': 'Avocado Ripe อาโวคาโดสุก (ลูก)',
+  'มะเขือเทศเนื้อสุก (สีแดง) 1 กก./แพ็ค': 'Tomato Beef มะเขือเทศเนื้อ',
+  'มะนาวเลมอนอก 1 กก./แพ็ค': 'Lemon local มะนาวเหลืองไทย'
+};
+var ORDER_FEE_RE = /ค่าน้ำประปา|ค่ารักษามิเตอร์น้ำ|คูปองส่วนลด|ค่าขนส่ง|ส่วนลด|배송비/;
+// v7.9 — 실제 매장 보관 구역 6종(동선별 묶음) · 품목별 보관 구역을 직접 변경할 수 있다
+var ORDER_ZONES = ['건식창고', '냉장고', '냉동고', '홀비품', '음료', '창고'];
+/** 카테고리·품목명으로 보관 구역을 합리적으로 기본 배정 (시트에 보관 구역이 비어 있을 때만 사용) */
+function orderDefaultZone_(cat, name) {
+  var c = String(cat || ''); var n = String(name || '');
+  if (c === '음료') return '음료';
+  if (c === '위생·청소') return '창고';
+  if (c === '홀 비품·포장') return /A4 paper|เทปใส|ถุงใส่แก้ว/i.test(n) ? '창고' : '홀비품';
+  if (c === '육류') return /แช่แข็ง|FZ\b|FROZEN|STRAIGHTCUT/i.test(n) ? '냉동고' : '냉장고';
+  if (c === '야채류') return /Onion|Garlic|Ginger|Banana|หอมแดง|ขิง|กล้วย/i.test(n) ? '건식창고' : '냉장고';
+  if (c === '가공품류') {
+    if (/떡볶이|어묵|김말이|TEOK|FISH CAKE|GIMARI|แป้ง|ฟิชเค้ก|คิมมารี/i.test(n)) return '냉동고';
+    return /단무지|DANMUJI/i.test(n) ? '냉장고' : '건식창고';
+  }
+  if (c === '소스·유제품') {
+    if (/แช่แข็ง|วานิลลา|สตรอเบอร์รี่/i.test(n)) return '냉동고';
+    if (/Egg|ไข่|ชีส|Cheese|Feta|เฟต้า|Milk|นมสด|น้ำมะนาว/i.test(n)) return '냉장고';
+    return '건식창고';
+  }
+  return '건식창고';
+}
+
+// 2026년(พ.ศ. 2569) 태국 지정 공휴일 13일 템플릿 — 노동보호법 전통휴일 13일 기준, 12월 공휴일 포함.
+// 관리자가 앱(직원관리)에서 추가·수정·삭제할 수 있다.
+var DEFAULT_HOLIDAYS_2026 = [
+  ['2026-01-01', '신정', 'วันขึ้นปีใหม่', "New Year's Day", '태국 공휴일'],
+  ['2026-03-03', '마카부차', 'วันมาฆบูชา', 'Makha Bucha Day', '태국 공휴일'],
+  ['2026-04-13', '쏭크란', 'วันสงกรานต์', 'Songkran Festival', '태국 공휴일'],
+  ['2026-05-01', '노동절', 'วันแรงงานแห่งชาติ', 'National Labour Day', '태국 공휴일'],
+  ['2026-05-04', '즉위기념일', 'วันฉัตรมงคล', 'Coronation Day', '태국 공휴일'],
+  ['2026-06-03', '왕비 탄신일', 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี', "HM Queen Suthida's Birthday", '태국 공휴일'],
+  ['2026-07-28', '국왕 탄신일', 'วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว', "HM King Maha Vajiralongkorn's Birthday", '태국 공휴일'],
+  ['2026-08-12', '어머니의 날', 'วันเฉลิมพระชนมพรรษาสมเด็จพระบรมราชชนนีพันปีหลวง และวันแม่แห่งชาติ', "HM Queen Sirikit the Queen Mother's Birthday / Mother's Day", '태국 공휴일'],
+  ['2026-10-13', '라마 9세 추모일', 'วันนวมินทรมหาราช', 'HM King Bhumibol Memorial Day', '태국 공휴일'],
+  ['2026-12-05', '아버지의 날·국가의 날', 'วันคล้ายวันพระบรมราชสมภพ ร.9 วันชาติ และวันพ่อแห่งชาติ', "HM King Bhumibol's Birthday / National Day / Father's Day", '태국 공휴일'],
+  ['2026-12-07', '아버지의 날 대체휴일', 'วันหยุดชดเชยวันพ่อแห่งชาติ', "Substitute holiday for Father's Day", '태국 공휴일(대체)'],
+  ['2026-12-10', '헌법의 날', 'วันรัฐธรรมนูญ', 'Constitution Day', '태국 공휴일'],
+  ['2026-12-31', '연말', 'วันสิ้นปี', "New Year's Eve", '태국 공휴일']
+];
+
+// 기본 예시 공지·매뉴얼 (시트가 비어 있을 때만 시드)
+var DEFAULT_NOTICES = [
+  ['N-0001', 'NOTICE', '공휴일', 'Y',
+    '2026년 태국 지정 공휴일 13일 및 대체휴무 안내',
+    'ประกาศวันหยุดประจำปี 2569 (13 วัน) และวันหยุดชดเชย',
+    '아래 13일은 2026년 태국 지정 공휴일입니다. 재직 직원 전원에게 지정 공휴일이 도래할 때마다 대체휴무 1일이 자동으로 적립됩니다. 공휴일로 쉰 날(본인 주휴일 제외)은 사용 1일로 차감되며, 공휴일에 출근했거나 본인 주휴일과 겹친 경우에는 잔여 1일이 그대로 유지됩니다. 사용한 날짜는 점주가 직원관리 탭에서 입력합니다.\n\n대체휴무는 반드시 한 달 전에 계획을 세워서 보고해야 합니다. (한 달 단위 휴무표로 미리 운영합니다.)',
+    'วันหยุดที่ร้านกำหนด 13 วันสำหรับปี 2569 พนักงานทุกคนที่ยังทำงานอยู่จะได้รับวันหยุดชดเชย 1 วันโดยอัตโนมัติเมื่อถึงวันหยุดที่กำหนดแต่ละวัน · วันหยุดที่ได้หยุดจริง (ไม่ใช่วันหยุดประจำสัปดาห์ของตัวเอง) จะถูกหัก 1 วัน ส่วนวันหยุดที่มาทำงานหรือตรงกับวันหยุดประจำสัปดาห์ของตัวเอง จะคงวันหยุดชดเชย 1 วันไว้เหมือนเดิม · วันที่มีการใช้งานให้เจ้าของร้านบันทึกในแท็บจัดการพนักงาน\n\nวันหยุดชดเชยต้องวางแผนและรายงานล่วงหน้าอย่างน้อยหนึ่งเดือน (ใช้งานตามตารางวันหยุดรายเดือนที่จัดทำไว้ล่วงหน้า)',
+    '', '2026-12-01', 'Elder Burger'],
+  ['M-0001', 'MANUAL', '오픈·마감', 'N',
+    '오픈·마감 체크리스트',
+    'เช็กลิสต์ เปิด-ปิดร้าน',
+    '1) 오픈: 냉장고 온도 확인 · 포스기·QR 결제 테스트 · 조리대 소독. 2) 마감: 현금 시재 계산 · 가스·전원 확인 · 쓰레기 배출 · 문 잠금 확인.',
+    '1) เปิดร้าน: ตรวจอุณหภูมิตู้เย็น · ทดสอบเครื่อง POS และ QR · ฆ่าเชื้อเคาน์เตอร์ 2) ปิดร้าน: นับเงินสด · ตรวจแก๊สและไฟ · ทิ้งขยะ · ตรวจล็อกประตู',
+    '', '2026-12-01', 'Elder Burger']
+];
+
+var DEFAULT_SETTINGS = [
+  ['월 목표', 900000, 'THB', '2026-12 월 매출 목표'],
+  ['평일 일 목표', 25000, 'THB', '월~금 (대체공휴일 포함 평일 분류)'],
+  ['주말 일 목표', 35000, 'THB', '토·일'],
+  ['피크 일 목표', 40000, 'THB', '12/24·25·31'],
+  ['환율', 39.2, 'KRW/THB', '1 THB = 39.2 KRW'],
+  ['매장 위도', 13.7345, '°N', 'Market Place Thonglor Soi 15 인근'],
+  ['매장 경도', 100.5819, '°E', '동일'],
+  ['허용 반경', 80, 'm', '출퇴근 GPS 허용 반경'],
+  ['기준일', '2026-12-20', '날짜', 'D-Day 계산 기준일'],
+  ['시재 시작 잔액 (11/30 이월)', 11921.65, 'THB', '💵 현금 시재 12/1 전일 이월'],
+  ['SC 요율', 0.03, '비율', 'Service Charge 3%'],
+  ['VAT 요율', 0.07, '비율', 'VAT 7%'],
+  ['SSO 요율', 0.05, '비율', '사회보험 5%'],
+  ['SSO 상한', 750, 'THB', '월 상한 750 THB'],
+  ['기준 휴식시간(분)', 90, '분', '일일 휴식 90분 초과 시 휴식 초과 경고'],
+  ['단가 급등/급락 경고 기준(%)', 10, '%', '직전 단가 대비 변동률 임계치 (10 = ±10%)']
+];
+
+// 초기 PIN (시트에는 평문이 아니라 SHA-256 해시로만 저장된다 · 각자 로그인 후 changePin 으로 변경)
+var DEFAULT_PIN = '0000';
+
+// 실제 직원 9명 계정 프리셋 — 시트 👥 직원·근태·비자 행의 역할·권한 Y/N 이 비어 있을 때만 채우는 기본값 (PIN 은 저장하지 않음)
+// 실제 접근 권한은 시트 X~AA열(권한_출퇴근·권한_인보이스등록·권한_결제처리·권한_매출리포트) Y/N 이 결정한다.
+var SAMPLE_ACCOUNTS = {
+  E01: { role: 'owner', permissions: { attendance: true, invoiceUpload: true, invoicePay: true, report: true } },     // 데이빗 (David) — 대표/매니저 · 전권
+  E02: { role: 'staff', permissions: { attendance: true, invoiceUpload: true, invoicePay: false, report: false } },    // 깐 (Kan) — 홀 · 출퇴근 + 인보이스 등록
+  E03: { role: 'staff', permissions: { attendance: true, invoiceUpload: true, invoicePay: false, report: false } },    // 챈 (Chan) — 주방 · 출퇴근 + 인보이스 등록
+  E04: { role: 'staff', permissions: { attendance: true, invoiceUpload: false, invoicePay: false, report: false } },   // 어 (Er) — 주방(수셰프) · 출퇴근만
+  E05: { role: 'staff', permissions: { attendance: true, invoiceUpload: false, invoicePay: false, report: false } },   // Keng — 주방 · 출퇴근만
+  E06: { role: 'staff', permissions: { attendance: true, invoiceUpload: false, invoicePay: false, report: false } },   // Chaba — 주방 · 출퇴근만
+  E07: { role: 'staff', permissions: { attendance: true, invoiceUpload: false, invoicePay: false, report: false } },   // Som — 설거지 · 출퇴근만
+  E08: { role: 'staff', permissions: { attendance: true, invoiceUpload: false, invoicePay: false, report: false } },   // Chompoo — 메이드(파트타임) · 출퇴근만
+  E09: { role: 'staff', permissions: { attendance: true, invoiceUpload: false, invoicePay: false, report: false } }    // James — 마케팅 · 출퇴근만
+};
+
+// 직원별 세부 권한 (시트 X~AA열 Y/N 이 실제 접근 권한을 결정 — 시트에서 바꾸면 재배포 없이 즉시 반영)
+var PERM_KEYS = ['attendance', 'invoiceUpload', 'invoicePay', 'report'];
+var PERM_HEADERS = { attendance: '권한_출퇴근', invoiceUpload: '권한_인보이스등록', invoicePay: '권한_결제처리', report: '권한_매출리포트' };
+var PERM_LABELS = { attendance: '출퇴근', invoiceUpload: '인보이스 등록', invoicePay: '결제 처리', report: '매출 리포트' };
+
+var ATT_ACTIONS = {
+  IN: { label: '출근', en: 'IN' },
+  BREAK_OUT: { label: '휴식 시작', en: 'BREAK OUT' },
+  BREAK_IN: { label: '휴식 복귀', en: 'BREAK IN' },
+  OUT: { label: '퇴근', en: 'OUT' }
+};
+
+var DEFAULT_MAPPINGS = [
+  ['Makro', 'Makro'], ['MAKRO', 'Makro'], ['แม็คโคร', 'Makro'], ['Makro Cash &amp; Carry', 'Makro'],
+  ['Freshket', 'Freshket'], ['เฟรชเก็ต (Freshket)', 'Freshket'], ['Freshket Co.,Ltd.', 'Freshket'], ['FRESHKIET', 'Freshket'],
+  ['SiamFood', 'SiamFood'], ['Siam Food Services', 'SiamFood'], ['ไซแอมฟู้ด', 'SiamFood'],
+  ['Kingdom', 'Kingdom'], ['KINGDOM', 'Kingdom'], ['คิงดอม', 'Kingdom'],
+  ['Jidubang', 'Jidubang'], ['จี๊ดุบัง (Jidubang)', 'Jidubang'], ['JIDUBANG', 'Jidubang'],
+  ['ThaiNamthip', 'ThaiNamthip'], ['Thainamthip', 'ThaiNamthip'], ['ไทยน้ำทิพย์', 'ThaiNamthip'], ['ไทยน้ำทิพย์ (ThaiNamthip)', 'ThaiNamthip'],
+  ['True Internet', 'True Internet'], ['TRUE INTERNET', 'True Internet'], ['ทรูอินเทอร์เน็ต', 'True Internet'],
+  ['임대료', '임대료'], ['ค่าเช่าร้าน Thonglor (Landlord)', '임대료'], ['Landlord (Thonglor)', '임대료'],
+  ['광고/인플루언서', '광고/인플루언서'], ['TikTok Ads', '광고/인플루언서'], ['Meta Ads', '광고/인플루언서'],
+  ['법무/회계', '법무/회계'], ['ที่ปรึกษากฎหมาย/บัญชี (Tax &amp; Legal)', '법무/회계'],
+  ['Shopee', 'Shopee'], ['Shopee (EasyLife)', 'Shopee'],
+  ['Grab', 'Grab'], ['LINE MAN', 'LINE MAN'],
+  ['급여/SSO', '급여/SSO'], ['Payroll (เงินเดือน)', '급여/SSO']
+];
+
+var DEFAULT_CATEGORIES = [
+  ['식재료-육류', 'SiamFood, Kingdom'], ['식재료-채소/과일', 'Freshket, Makro'],
+  ['식재료-소스/유제품', 'Freshket, Makro, Jidubang'], ['음료/주류', 'ThaiNamthip'],
+  ['포장/소모품', 'Makro, Shopee'], ['위생/청소', 'Makro'], ['장비/수리', '수리·부품 구매'],
+  ['임대료', 'Landlord (Thonglor)'], ['공과금/통신', 'True Internet, การไฟฟ้า'],
+  ['급여/SSO', 'Payroll, SSO'], ['광고/인플루언서', 'TikTok Ads, Meta Ads'],
+  ['법무/회계', '회계법인, 변호사'], ['배달수수료', 'Grab, LINE MAN'], ['기타', '그 외']
+];
+
+var DROPDOWN_LISTS = [
+  ['결제수단', ['현금', '계좌이체', '외상']],
+  ['지급상태', ['미지급', '지급완료']],
+  ['지급상태(인보이스)', ['미결제', '결제완료']],
+  ['검수필요', ['확인필요', '정상']],
+  ['직군', ['매니저', '홀', '주방', '마케팅']],
+  ['국적', ['태국', '미얀마', '한국', '기타']],
+  ['시프트', ['오픈', '미들', '클로즈', '풀타임']],
+  ['일자유형', ['평일', '주말', '피크']]
+];
+
+/* ======================================================================
+ *  웹앱 진입점
+ * ====================================================================== */
+
+function doGet(e) {
+  var t = HtmlService.createHtmlOutputFromFile('Index');
+  t.setTitle('엘더버거 올인원 | Elder Burger All-in-One');
+  t.addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+  t.setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+  return t;
+}
+
+/* ======================================================================
+ *  정적 PWA 호스팅용 JSON API (doPost) — CORS preflight 회피
+ *  · 요청: POST  Content-Type: text/plain;charset=utf-8  (simple request → preflight 없음)
+ *          body = JSON.stringify({ action: 'login', params: ['E01', '1234', 'dev-1'] })
+ *  · 응답: ContentService JSON — 기존 공개 함수가 반환하던 객체 그대로
+ *  · 화이트리스트(API_WHITELIST)에 있는 공개 함수만 호출한다.
+ *    setupSheets · generatePinHash 같은 내부/관리 함수는 노출하지 않는다.
+ *  · 기존 doGet() + google.script.run 경로는 그대로 유지된다.
+ * ====================================================================== */
+
+var API_WHITELIST = [
+  'login', 'logout', 'getSession', 'changePin',
+  'getMyAttendance', 'checkAttendance',
+  'uploadInvoice', 'markInvoicePaid', 'getInvoices', 'updateInvoice', 'deleteInvoice',
+  'getPriceTrends', 'getDashboardSummary',
+  'getStaffAdminData', 'saveStaffMember', 'resetStaffPin',
+  'getPayslip', 'getNotices',
+  'saveHoliday', 'deleteHoliday', 'saveNotice', 'deleteNotice',
+  'getOrderingData', 'submitOrderRequest', 'confirmOrderRequests', 'cancelOrderRequest', 'saveOrderItem',
+  'updateOrderPrice',
+  'saveSickRecord', 'updateSickCert', 'deleteSickRecord',
+  'requestAttendanceFix', 'getAttendanceOverview', 'reviewAttendanceFix', 'adminAddAttendanceLog'
+];
+var API_MAX_PARAMS = 8;
+
+function apiJsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function apiResolve_(action) {
+  if (API_WHITELIST.indexOf(action) &lt; 0) return null;
+  var routes = {
+    login: login,
+    logout: logout,
+    getSession: getSession,
+    changePin: changePin,
+    getMyAttendance: getMyAttendance,
+    checkAttendance: checkAttendance,
+    uploadInvoice: uploadInvoice,
+    markInvoicePaid: markInvoicePaid,
+    getInvoices: getInvoices,
+    updateInvoice: updateInvoice,
+    deleteInvoice: deleteInvoice,
+    getPriceTrends: getPriceTrends,
+    getDashboardSummary: getDashboardSummary,
+    getStaffAdminData: getStaffAdminData,
+    saveStaffMember: saveStaffMember,
+    resetStaffPin: resetStaffPin,
+    getPayslip: getPayslip,
+    getNotices: getNotices,
+    saveHoliday: saveHoliday,
+    deleteHoliday: deleteHoliday,
+    saveNotice: saveNotice,
+    deleteNotice: deleteNotice,
+    getOrderingData: getOrderingData,
+    submitOrderRequest: submitOrderRequest,
+    confirmOrderRequests: confirmOrderRequests,
+    cancelOrderRequest: cancelOrderRequest,
+    saveOrderItem: saveOrderItem,
+    updateOrderPrice: updateOrderPrice,
+    saveSickRecord: saveSickRecord,
+    updateSickCert: updateSickCert,
+    deleteSickRecord: deleteSickRecord,
+    requestAttendanceFix: requestAttendanceFix,
+    getAttendanceOverview: getAttendanceOverview,
+    reviewAttendanceFix: reviewAttendanceFix,
+    adminAddAttendanceLog: adminAddAttendanceLog
+  };
+  var fn = routes[action];
+  return typeof fn === 'function' ? fn : null;
+}
+
+function doPost(e) {
+  try {
+    var raw = (e &amp;&amp; e.postData &amp;&amp; e.postData.contents) ? String(e.postData.contents) : '';
+    if (!raw &amp;&amp; e &amp;&amp; e.parameter &amp;&amp; e.parameter.payload) raw = String(e.parameter.payload);
+    var body = null;
+    try { body = JSON.parse(raw); } catch (parseErr) { body = null; }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return apiJsonOut_({ ok: false, code: 'BAD_REQUEST', message: '요청 본문이 올바른 JSON 객체가 아닙니다.' });
+    }
+    var action = String(body.action || '').trim();
+    if (!action) {
+      return apiJsonOut_({ ok: false, code: 'MISSING_ACTION', message: 'action 값이 필요합니다.' });
+    }
+    var fn = apiResolve_(action);
+    if (!fn) {
+      return apiJsonOut_({ ok: false, code: 'UNKNOWN_ACTION', message: '허용되지 않은 action 입니다: ' + action });
+    }
+    var params = body.params;
+    if (params === undefined || params === null) params = [];
+    if (!Array.isArray(params)) {
+      return apiJsonOut_({ ok: false, code: 'BAD_REQUEST', message: 'params 는 배열이어야 합니다.' });
+    }
+    if (params.length &gt; API_MAX_PARAMS) {
+      return apiJsonOut_({ ok: false, code: 'BAD_REQUEST', message: 'params 는 최대 ' + API_MAX_PARAMS + '개까지 허용됩니다.' });
+    }
+    var result = fn.apply(null, params);
+    if (result === undefined) result = { ok: true };
+    return apiJsonOut_(result);
+  } catch (err) {
+    return apiJsonOut_({ ok: false, code: 'SERVER_ERROR', message: String(err &amp;&amp; err.message || err) });
+  }
+}
+
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu('🍔 Elder Burger')
+      .addItem('시트 초기 점검 (setupSheets)', 'setupSheets')
+      .addItem('대시보드 KPI 새로고침 (getDashboardSummary)', 'refreshSummaryForOwner')
+      .addToUi();
+  } catch (err) { /* UI 없는 컨텍스트에서는 무시 */ }
+}
+
+function refreshSummaryForOwner() {
+  var s = buildDashboardSummary_();
+  SpreadsheetApp.getActiveSpreadsheet().toast(
+    '누적 매출 ฿' + formatNumber_(s.kpi.totalSales) + ' · 달성률 ' + (Math.round(s.kpi.achievement * 1000) / 10) + '%',
+    'ELDER BURGER KPI', 6);
+  return s;
+}
+
+/** Apps Script 편집기에서 PIN 해시를 만들 때 사용 (예: generatePinHash('5678')) */
+function generatePinHash(pin) {
+  return hashPin_(pin);
+}
+
+/* ======================================================================
+ *  setupSheets — 8개 탭 + 출퇴근 로그/계정 컬럼 초기화
+ * ====================================================================== */
+
+function setupSheets() {
+  var ss = getSs_();
+  var created = [];
+  var order = [SHEET.REPORT, SHEET.EXP, SHEET.ITEM, SHEET.SALES, SHEET.CASH, SHEET.STAFF, SHEET.PAY, SHEET.SET];
+
+  order.forEach(function (name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh) {
+      sh = ss.insertSheet(name);
+      created.push(name);
+    }
+    if (name === SHEET.SET) {
+      seedSettingsSheet_(sh);
+    } else if (name !== SHEET.REPORT) {
+      seedDataSheet_(sh, name);
+    } else if (!sh.getRange('B1').getValue()) {
+      seedReportSheet_(sh);
+    }
+  });
+
+  ensureLogSheet_(ss);
+  if (!ss.getSheetByName(SHEET.HOLIDAY)) created.push(SHEET.HOLIDAY);
+  ensureHolidaySheet_(ss);
+  if (!ss.getSheetByName(SHEET.NOTICE)) created.push(SHEET.NOTICE);
+  ensureNoticeSheet_(ss);
+  var ordCreated = ensureOrderingSheets_(ss);
+  (ordCreated || []).forEach(function (n) { if (created.indexOf(n) &lt; 0) created.push(n); });
+  if (!ss.getSheetByName(SHEET.SICK)) created.push(SHEET.SICK);
+  ensureSickSheet_(ss);
+  if (!ss.getSheetByName(SHEET.FIX)) created.push(SHEET.FIX);
+  ensureFixSheet_(ss);
+  ensureExpRegisterHeader_(ss);
+  ensureStaffAdminColumns_(ss);
+  var acct = seedStaffAccounts_(ss);
+
+  // 탭 순서 정리 (기존 8탭 + 출퇴근 로그 + 지정공휴일 + 공지·매뉴얼 + 발주 품목 마스터 + 발주 이력 + 병가 기록 + 근태 수정 요청)
+  var fullOrder = order.concat([SHEET.LOG, SHEET.HOLIDAY, SHEET.NOTICE, SHEET.ORDER_MASTER, SHEET.ORDER_HISTORY, SHEET.SICK, SHEET.FIX]);
+  fullOrder.forEach(function (name, idx) {
+    var sh = ss.getSheetByName(name);
+    if (sh &amp;&amp; ss.getSheets().indexOf(sh) !== idx) {
+      ss.setActiveSheet(sh);
+      ss.moveActiveSheet(idx + 1);
+    }
+  });
+  ss.setActiveSheet(ss.getSheetByName(SHEET.REPORT) || ss.getSheets()[0]);
+
+  var msg = created.length
+    ? '새로 만든 시트: ' + created.join(', ')
+    : '필요한 시트가 모두 준비되어 있습니다.';
+  Logger.log('setupSheets 완료 — ' + msg + ' · 계정 기본값 초기화 ' + (acct.filled || 0) + '건');
+  return { ok: true, created: created, accounts: acct.filled || 0, sheets: ss.getSheets().map(function (s) { return s.getName(); }) };
+}
+
+/** 📅 지정공휴일 시트 — 없으면 생성하고, 비어 있으면 2026년 13일 템플릿을 시드한다. */
+function ensureHolidaySheet_(ss) {
+  var sh = ss.getSheetByName(SHEET.HOLIDAY);
+  if (!sh) sh = ss.insertSheet(SHEET.HOLIDAY);
+  var headers = SHEET_HEADERS[SHEET.HOLIDAY];
+  if (String(sh.getRange(HEADER_ROW, 1).getValue()).trim() !== headers[0]) {
+    sh.getRange(1, 1).setValue('🍔 ELDER BURGER THONGLOR — ' + SHEET.HOLIDAY);
+    sh.getRange(1, 1).setFontWeight('bold').setFontSize(14).setFontColor('#FFFFFF');
+    sh.getRange(1, 1, 1, headers.length).setBackground('#2F4F6F');
+    sh.getRange(2, 1).setValue('태국 지정 공휴일 — 방식 A(노동보호법 제29조): 재직 직원 전원에게 도래한 지정 공휴일마다 대체휴무 1일 자동 적립 · 공휴일로 쉰 날(주휴일 제외)만 사용 1일 차감 · 날짜는 YYYY-MM-DD');
+    sh.getRange(HEADER_ROW, 1, 1, headers.length).setValues([headers])
+      .setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+    sh.setFrozenRows(HEADER_ROW);
+    sh.setHiddenGridlines(true);
+  }
+  var lastRow = sh.getLastRow();
+  var hasData = false;
+  if (lastRow &gt;= DATA_START) {
+    var v = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, 1).getValues();
+    for (var i = 0; i &lt; v.length; i++) { if (String(v[i][0] === undefined ? '' : v[i][0]).trim() !== '') { hasData = true; break; } }
+  }
+  if (!hasData) {
+    var rows = DEFAULT_HOLIDAYS_2026.map(function (h) { return [h[0], h[1], h[2], h[3], h[4]]; });
+    sh.getRange(DATA_START, 1, rows.length, 5).setNumberFormat('@');
+    sh.getRange(DATA_START, 1, rows.length, 5).setValues(rows);
+  }
+  return sh;
+}
+
+/** 📢 공지·매뉴얼 시트 — 없으면 생성하고, 비어 있으면 기본 예시를 시드한다. */
+function ensureNoticeSheet_(ss) {
+  var sh = ss.getSheetByName(SHEET.NOTICE);
+  if (!sh) sh = ss.insertSheet(SHEET.NOTICE);
+  var headers = SHEET_HEADERS[SHEET.NOTICE];
+  if (String(sh.getRange(HEADER_ROW, 1).getValue()).trim() !== headers[0]) {
+    sh.getRange(1, 1).setValue('🍔 ELDER BURGER THONGLOR — ' + SHEET.NOTICE);
+    sh.getRange(1, 1).setFontWeight('bold').setFontSize(14).setFontColor('#FFFFFF');
+    sh.getRange(1, 1, 1, headers.length).setBackground('#2F4F6F');
+    sh.getRange(2, 1).setValue('직원 공지(NOTICE) · 업무 매뉴얼(SOP) — 한국어/태국어 제목·본문 · 고정(Y/N)');
+    sh.getRange(HEADER_ROW, 1, 1, headers.length).setValues([headers])
+      .setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+    sh.setFrozenRows(HEADER_ROW);
+    sh.setHiddenGridlines(true);
+  }
+  var lastRow = sh.getLastRow();
+  var hasData = false;
+  if (lastRow &gt;= DATA_START) {
+    var v = sh.getRange(DATA_START, 2, lastRow - DATA_START + 1, 1).getValues();
+    for (var j = 0; j &lt; v.length; j++) { if (String(v[j][0] === undefined ? '' : v[j][0]).trim() !== '') { hasData = true; break; } }
+  }
+  if (!hasData) {
+    sh.getRange(DATA_START, 1, DEFAULT_NOTICES.length, headers.length).setValues(DEFAULT_NOTICES);
+  }
+  return sh;
+}
+
+/** 👥 직원 시트의 관리용 확장 컬럼(AB: SC대상, AC: 대체휴무_사용일) 헤더를 보강한다. */
+function ensureStaffAdminColumns_(ss) {
+  var sh = ss.getSheetByName(SHEET.STAFF);
+  if (!sh) return;
+  if (String(sh.getRange(HEADER_ROW, 28).getValue()).trim() !== 'SC대상') {
+    sh.getRange(HEADER_ROW, 28).setValue('SC대상').setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+  if (String(sh.getRange(HEADER_ROW, 29).getValue()).trim() !== '대체휴무_사용일') {
+    sh.getRange(HEADER_ROW, 29).setValue('대체휴무_사용일').setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+}
+
+function seedDataSheet_(sh, name) {
+  if (sh.getRange(HEADER_ROW, 1).getValue()) return;   // 이미 헤더가 있으면 유지
+  var headers = SHEET_HEADERS[name] || [];
+  if (!headers.length) return;
+  sh.getRange(1, 1).setValue('🍔 ELDER BURGER THONGLOR — ' + name);
+  sh.getRange(1, 1).setFontWeight('bold').setFontSize(14).setFontColor('#FFFFFF');
+  sh.getRange(1, 1, 1, headers.length).setBackground('#2F4F6F');
+  sh.getRange(HEADER_ROW, 1, 1, headers.length).setValues([headers])
+    .setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  sh.setFrozenRows(HEADER_ROW);
+}
+
+function seedReportSheet_(sh) {
+  sh.getRange('B1').setValue('🍔  ELDER BURGER THONGLOR  ·  2026년 12월 월말 리포트')
+    .setFontWeight('bold').setFontSize(16).setFontColor('#FFFFFF');
+  sh.getRange('B1:M1').setBackground('#2F4F6F');
+  sh.getRange('B2').setValue('getDashboardSummary() 로 최신 KPI 를 앱 리포트 탭에서 확인하세요. (수식·차트는 ElderBurger_AllInOne_2026.xlsx 포함)');
+  sh.setColumnWidths(2, 12, 110);
+  sh.setHiddenGridlines(true);
+}
+
+function seedSettingsSheet_(sh) {
+  if (!sh.getRange('A1').getValue()) {
+    sh.getRange('A1').setValue('⚙️ 엘더버거 통로 매장 — 기준 설정 · 매핑표 · 드롭다운 목록');
+    sh.getRange('A1').setFontWeight('bold').setFontSize(14).setFontColor('#FFFFFF');
+    sh.getRange('A1:E1').setBackground('#2F4F6F');
+    sh.getRange('A4:D4').setValues([['항목', '값', '단위', '설명']]).setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+  if (!sh.getRange('A5').getValue()) {
+    sh.getRange(5, 1, DEFAULT_SETTINGS.length, 4).setValues(DEFAULT_SETTINGS);
+    sh.getRange(5, 2, DEFAULT_SETTINGS.length, 1).setBackground('#FBF6EC');
+    sh.getRange('B13').setValue(new Date(2026, 11, 20)).setNumberFormat('yyyy-mm-dd');
+    sh.getRange('B15:B17').setNumberFormat('0.0%');
+  } else {
+    // 기존 시트에 새 설정 2행(휴식 기준·단가 경고 기준)만 채워진 게 없으면 추가
+    ensureSettingRow_(sh, 19, DEFAULT_SETTINGS[14]);
+    ensureSettingRow_(sh, 20, DEFAULT_SETTINGS[15]);
+  }
+  // 거래처 매핑표 (제목 21행, 헤더 22행, 데이터 23행~)
+  if (!sh.getRange('A21').getValue()) {
+    sh.getRange('A20').setValue('📇 거래처 표기 통일 매핑표');
+    sh.getRange('A22:C22').setValues([['원본 표기 (OCR/입력)', '정규화 거래처', '비고']])
+      .setBackground('#24405C').setFontColor('#FFFFFF').setFontWeight('bold');
+    sh.getRange(23, 1, DEFAULT_MAPPINGS.length, 2).setValues(DEFAULT_MAPPINGS);
+  }
+  // 카테고리 (제목 62행, 헤더 63행, 데이터 64행~)
+  if (!sh.getRange('A63').getValue()) {
+    sh.getRange('A62').setValue('🏷️ 카테고리 목록');
+    sh.getRange('A63:B63').setValues([['카테고리', '예시 거래처']])
+      .setBackground('#24405C').setFontColor('#FFFFFF').setFontWeight('bold');
+    sh.getRange(64, 1, DEFAULT_CATEGORIES.length, 2).setValues(DEFAULT_CATEGORIES);
+  }
+  // 드롭다운 기준 (제목 79행, 헤더 80행, 값 81행~)
+  if (!sh.getRange('A80').getValue()) {
+    sh.getRange('A79').setValue('📋 드롭다운 기준 목록');
+    var heads = DROPDOWN_LISTS.map(function (d) { return d[0]; });
+    sh.getRange(80, 1, 1, heads.length).setValues([heads])
+      .setBackground('#24405C').setFontColor('#FFFFFF').setFontWeight('bold');
+    DROPDOWN_LISTS.forEach(function (d, c) {
+      var vals = d[1].map(function (v) { return [v]; });
+      sh.getRange(81, c + 1, vals.length, 1).setValues(vals);
+    });
+  }
+  sh.setFrozenRows(4);
+  sh.setHiddenGridlines(true);
+}
+
+function ensureSettingRow_(sh, row, def) {
+  if (sh.getRange(row, 1).getValue()) return;
+  sh.getRange(row, 1, 1, 4).setValues([def]);
+  sh.getRange(row, 2).setBackground('#FBF6EC');
+}
+
+/** ⏱️ 출퇴근 로그 시트 레이아웃 (표준: 헤더 4행/데이터 5행~ · 구버전: 헤더 1행/데이터 2행~) */
+function logLayout_(sh) {
+  if (String(sh.getRange(HEADER_ROW, 1).getValue()).trim() === '일시') return { headerRow: HEADER_ROW, startRow: DATA_START };
+  if (String(sh.getRange(1, 1).getValue()).trim() === '일시') return { headerRow: 1, startRow: 2 };
+  return { headerRow: HEADER_ROW, startRow: DATA_START };
+}
+
+function ensureLogSheet_(ss) {
+  var sh = ss.getSheetByName(SHEET.LOG);
+  if (!sh) sh = ss.insertSheet(SHEET.LOG);
+  var headers = SHEET_HEADERS[SHEET.LOG];
+  var layout = logLayout_(sh);
+  var hasHeader = (String(sh.getRange(layout.headerRow, 1).getValue()).trim() === '일시');
+  if (!hasHeader) {
+    sh.getRange(1, 1).setValue('🍔 ELDER BURGER THONGLOR — ' + SHEET.LOG);
+    sh.getRange(1, 1).setFontWeight('bold').setFontSize(14).setFontColor('#FFFFFF');
+    sh.getRange(1, 1, 1, headers.length).setBackground('#2F4F6F');
+    sh.getRange(2, 1).setValue('로그인한 본인만 기록 · 출근 / 휴식 시작 / 휴식 복귀 / 퇴근 · 일일 휴식 기준은 ⚙️ 설정 B19(90분)');
+    sh.getRange(HEADER_ROW, 1, 1, headers.length).setValues([headers])
+      .setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+    sh.setFrozenRows(HEADER_ROW);
+    sh.setHiddenGridlines(true);
+    return sh;
+  }
+  // 헤더 컬럼 누락(구버전 9컬럼) 시 14컬럼 헤더로 보강
+  var hr = layout.headerRow;
+  var cur = sh.getRange(hr, 1, 1, headers.length).getValues()[0];
+  var mismatch = false;
+  for (var i = 0; i &lt; headers.length; i++) {
+    if (String(cur[i] || '').trim() !== headers[i]) { mismatch = true; break; }
+  }
+  if (mismatch) {
+    sh.getRange(hr, 1, 1, headers.length).setValues([headers])
+      .setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+  return sh;
+}
+
+/**
+ * 직원 시트의 로그인 계정 컬럼(로그인ID·역할)과 직원별 권한 컬럼(X~AA, Y/N)이 비어 있으면
+ * 기본값을 채운다. 이미 값이 있는 셀은 절대 덮어쓰지 않는다(안전 초기화).
+ * PIN 해시는 자동으로 만들지 않는다 — 각자 초기 PIN(0000) 해시로 시작해 로그인 후 본인이 변경한다.
+ */
+function seedStaffAccounts_(ss) {
+  var sh = ss.getSheetByName(SHEET.STAFF);
+  if (!sh) return { filled: 0 };
+  var headers = SHEET_HEADERS[SHEET.STAFF];
+  var hdr = sh.getRange(HEADER_ROW, 1, 1, headers.length).getValues()[0].map(function (h) { return String(h).trim(); });
+  var mismatch = false;
+  for (var h = 17; h &lt; headers.length; h++) { if (hdr[h] !== headers[h]) { mismatch = true; break; } }
+  if (mismatch) {
+    // 로그인·권한 헤더(R~AC)가 구버전이면 새 헤더로 보강 (기존 A~Q 데이터는 유지)
+    sh.getRange(HEADER_ROW, 18, 1, headers.length - 17).setValues([headers.slice(17)])
+      .setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+  var lastRow = sh.getLastRow();
+  if (lastRow &lt; DATA_START) return { filled: 0 };
+  var nCols = headers.length; // 29 (A~AC)
+  var vals = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, nCols).getValues();
+  var filled = 0;
+  for (var i = 0; i &lt; vals.length; i++) {
+    var row = vals[i];
+    var id = String(row[0] || '').trim();
+    if (!id) continue;
+    var r = DATA_START + i;
+    var acct = SAMPLE_ACCOUNTS[id.toUpperCase()];
+    if (!String(row[17] || '').trim()) { sh.getRange(r, 18).setValue(id); filled++; }
+    if (!String(row[18] || '').trim()) {
+      sh.getRange(r, 19).setValue(acct ? acct.role : 'staff');
+      filled++;
+    }
+    // 권한 컬럼 X~AA: 빈칸만 채운다 (프리셋이 있으면 그 값, 없으면 역할 기본값)
+    var roleNow = String(row[18] || '').trim() || (acct ? acct.role : 'staff');
+    var preset = presetPermissionsFor_(id, roleNow);
+    var permVals = PERM_KEYS.map(function (k) { return preset[k] ? 'Y' : 'N'; });
+    for (var p = 0; p &lt; 4; p++) {
+      if (!String(row[23 + p] || '').trim()) { sh.getRange(r, 24 + p).setValue(permVals[p]); filled++; }
+    }
+    // AB열 SC대상: 빈칸만 채운다 — 마케팅 직군은 기본 N, 그 외 Y
+    if (!String(row[27] || '').trim()) {
+      var jobNow = String(row[2] || '');
+      sh.getRange(r, 28).setValue(jobNow.indexOf('마케팅') &gt;= 0 ? 'N' : 'Y');
+      filled++;
+    }
+  }
+  return { filled: filled };
+}
+
+/** 🧾 지출 통합 시트에 Q열 ‘등록자’ 헤더가 없으면 보강한다 (구버전 시트 마이그레이션). */
+function ensureExpRegisterHeader_(ss) {
+  var sh = ss.getSheetByName(SHEET.EXP);
+  if (!sh) return;
+  if (String(sh.getRange(HEADER_ROW, 17).getValue()).trim() !== '등록자') {
+    sh.getRange(HEADER_ROW, 17).setValue('등록자').setBackground('#2F4F6F').setFontColor('#FFFFFF').setFontWeight('bold');
+  }
+}
+
+/* ======================================================================
+ *  인증 · 세션 (직원 ID + PIN(SHA-256) → 세션 토큰)
+ * ====================================================================== */
+
+function now_() { return new Date(); }
+
+function hashPin_(pin) {
+  return sha256Hex_(pin);
+}
+
+/** v7.12 — 임의 문자열의 SHA-256 16진 해시 (업로드 파일 지문 등) */
+function sha256Hex_(value) {
+  var bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(value), Utilities.Charset.UTF_8);
+  var out = '';
+  for (var i = 0; i &lt; bytes.length; i++) {
+    var b = bytes[i] &lt; 0 ? bytes[i] + 256 : bytes[i];
+    var h = b.toString(16);
+    out += (h.length === 1 ? '0' + h : h);
+  }
+  return out;
+}
+
+function makeToken_() {
+  var u = (Utilities.getUuid ? Utilities.getUuid() : (String(Math.random()) + String(now_().getTime())));
+  return 'eb_' + String(u).replace(/[^a-zA-Z0-9]/g, '');
+}
+
+function sessionProps_() { return PropertiesService.getScriptProperties(); }
+
+function saveSession_(token, session) {
+  sessionProps_().setProperty('SESSION_' + token, JSON.stringify(session));
+}
+
+/**
+ * v7.11(#13) — 장기 세션 (180일 sliding TTL)
+ *  · 접속할 때마다(하루 1회 저장) 만료 시각을 지금부터 180일 뒤로 연장한다 → 계속 쓰는 사람은 로그아웃하지 않는 한 만료되지 않는다.
+ *  · 직접 로그아웃 · PIN 변경(다른 기기 토큰 무효화) · 직원 시트에서 삭제(퇴사) 시 무효화된다.
+ */
+function readSession_(token) {
+  if (!token) return null;
+  var key = 'SESSION_' + String(token);
+  var props = sessionProps_();
+  var raw = props.getProperty(key);
+  if (!raw) return null;
+  try {
+    var s = JSON.parse(raw);
+    if (!s || !s.staffId) return null;
+    var nowMs = now_().getTime();
+    var exp = Number(s.exp || 0);
+    if (nowMs &gt; exp) { props.deleteProperty(key); return null; }
+    var ttlMs = SESSION_TTL_SEC * 1000;
+    var lastExt = Number(s.lastExt || 0);
+    if (nowMs - lastExt &gt;= SESSION_SLIDE_MS) {
+      s.exp = nowMs + ttlMs;
+      s.lastExt = nowMs;
+      props.setProperty(key, JSON.stringify(s));
+    }
+    return s;
+  } catch (e) { return null; }
+}
+
+/**
+ * v7.11(#13) — PropertiesService 용량 보호: 만료된 SESSION_* 토큰과 상한 초과 오래된 세션을 청소한다.
+ *  · login / changePin 에서 하루 한 번만 실행 (LAST_SESSION_CLEAN).
+ *  · 스크립트 속성 상한(500KB) — 활성 세션은 최대 SESSION_MAX_ACTIVE 개까지 남기고 오래된 것부터 삭제.
+ */
+var SESSION_MAX_ACTIVE = 120;
+function cleanupExpiredSessions_() {
+  try {
+    var props = sessionProps_();
+    var all = props.getProperties();
+    var keys = Object.keys(all || {});
+    var nowMs = now_().getTime();
+    var removed = 0;
+    var alive = [];
+    for (var i = 0; i &lt; keys.length; i++) {
+      var k = keys[i];
+      if (k.indexOf('SESSION_') !== 0) continue;
+      var obj = null;
+      try { obj = JSON.parse(all[k]); } catch (e) { obj = null; }
+      var exp = obj ? Number(obj.exp || 0) : 0;
+      if (!obj || !obj.staffId || !exp || exp &lt; nowMs) {
+        props.deleteProperty(k);
+        removed++;
+      } else {
+        alive.push({ key: k, lastExt: Number(obj.lastExt || 0), loginAt: String(obj.loginAt || '') });
+      }
+    }
+    if (alive.length &gt; SESSION_MAX_ACTIVE) {
+      alive.sort(function (a, b) { return a.lastExt - b.lastExt; });
+      var drop = alive.length - SESSION_MAX_ACTIVE;
+      for (var d = 0; d &lt; drop; d++) { props.deleteProperty(alive[d].key); removed++; }
+    }
+    props.setProperty('LAST_SESSION_CLEAN', String(nowMs));
+    return removed;
+  } catch (e) { return 0; }
+}
+
+function maybeCleanupSessions_() {
+  try {
+    var props = sessionProps_();
+    var last = Number(props.getProperty('LAST_SESSION_CLEAN') || 0);
+    var nowMs = now_().getTime();
+    if (last &amp;&amp; nowMs - last &lt; SESSION_CLEAN_INTERVAL_MS) return 0;
+    return cleanupExpiredSessions_();
+  } catch (e) { return 0; }
+}
+
+/** 같은 직원의 다른 세션 토큰을 모두 삭제 (PIN 변경·초기화 시 무효화). exceptToken 은 남긴다. */
+function invalidateStaffSessions_(staffId, exceptToken) {
+  try {
+    var props = sessionProps_();
+    var all = props.getProperties();
+    var keys = Object.keys(all || {});
+    var sid = String(staffId || '').trim().toUpperCase();
+    if (!sid) return 0;
+    var removed = 0;
+    for (var i = 0; i &lt; keys.length; i++) {
+      var k = keys[i];
+      if (k.indexOf('SESSION_') !== 0) continue;
+      if (exceptToken &amp;&amp; k === 'SESSION_' + String(exceptToken)) continue;
+      var obj = null;
+      try { obj = JSON.parse(all[k]); } catch (e) { obj = null; }
+      if (obj &amp;&amp; String(obj.staffId || '').trim().toUpperCase() === sid) {
+        props.deleteProperty(k);
+        removed++;
+      }
+    }
+    return removed;
+  } catch (e) { return 0; }
+}
+
+/** 직원 시트에 해당 ID(또는 로그인ID)가 아직 있는지 — 퇴사(행 삭제) 시 세션 무효화용 */
+function staffStillExists_(ss, staffId, loginId) {
+  try {
+    var sh = ss ? ss.getSheetByName(SHEET.STAFF) : null;
+    if (!sh) return true;
+    var lastRow = sh.getLastRow();
+    if (lastRow &lt; DATA_START) return false;
+    var nCols = Math.max(sh.getLastColumn(), 27);
+    var vals = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, nCols).getValues();
+    var sid = String(staffId || '').trim().toUpperCase();
+    var lid = String(loginId || '').trim().toUpperCase();
+    for (var i = 0; i &lt; vals.length; i++) {
+      var id = String(vals[i][0] || '').trim().toUpperCase();
+      if (id &amp;&amp; (id === sid || (lid &amp;&amp; id === lid))) return true;
+      var lv = String(vals[i][17] || '').trim().toUpperCase();
+      if (lv &amp;&amp; (lv === sid || (lid &amp;&amp; lv === lid))) return true;
+    }
+    return false;
+  } catch (e) { return true; }
+}
+
+/* ----------------------------------------------------------------------
+ *  직원별 세부 권한 (시트 X~AA열 Y/N)
+ *   · Y = 허용, N = 숨김. 빈칸이면 역할 기본값(owner/manager = 전권, staff = 출퇴근만).
+ *   · 권한은 RPC 가 호출될 때마다 시트에서 새로 읽으므로, 시트에서 Y/N만 바꾸면
+ *     앱 수정·재배포 없이 다음 동작부터 즉시 반영된다.
+ * ---------------------------------------------------------------------- */
+function parseYn_(v) {
+  var s = String(v == null ? '' : v).trim().toUpperCase();
+  if (s === 'Y' || s === 'TRUE' || s === '1' || s === '예' || s === '허용' || s === 'ON') return true;
+  if (s === 'N' || s === 'FALSE' || s === '0' || s === '아니오' || s === '숨김' || s === 'OFF') return false;
+  return null;
+}
+
+function defaultPermissionsByRole_(role) {
+  var r = String(role || '').trim().toLowerCase();
+  if (r === 'owner' || r === 'manager') return { attendance: true, invoiceUpload: true, invoicePay: true, report: true };
+  return { attendance: true, invoiceUpload: false, invoicePay: false, report: false };
+}
+
+function presetPermissionsFor_(staffId, role) {
+  var acct = SAMPLE_ACCOUNTS[String(staffId || '').trim().toUpperCase()];
+  if (acct &amp;&amp; acct.permissions) {
+    return { attendance: !!acct.permissions.attendance, invoiceUpload: !!acct.permissions.invoiceUpload,
+      invoicePay: !!acct.permissions.invoicePay, report: !!acct.permissions.report };
+  }
+  return defaultPermissionsByRole_(role);
+}
+
+/** 시트 행(헤더 키 객체)에서 Y/N 권한을 읽는다. 비어 있으면 역할 기본값. */
+function permsFromStaffRow_(row, roleFallback) {
+  var role = String((row &amp;&amp; row['역할']) || roleFallback || '').trim().toLowerCase();
+  var def = defaultPermissionsByRole_(role);
+  var out = {};
+  PERM_KEYS.forEach(function (k) {
+    var v = parseYn_(row ? row[PERM_HEADERS[k]] : '');
+    out[k] = (v === null) ? !!def[k] : v;
+  });
+  return out;
+}
+
+/** 매 호출 시 👥 직원·근태·비자 시트에서 해당 직원의 현재 Y/N 권한을 읽는다. */
+function readStaffPermissions_(ss, staffId, roleFallback) {
+  try {
+    var sh = ss ? ss.getSheetByName(SHEET.STAFF) : null;
+    if (!sh) return defaultPermissionsByRole_(roleFallback);
+    var lastRow = sh.getLastRow();
+    if (lastRow &lt; DATA_START) return defaultPermissionsByRole_(roleFallback);
+    var lastCol = Math.max(sh.getLastColumn(), 27);
+    var headers = sh.getRange(HEADER_ROW, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+    var colId = headers.indexOf('ID');
+    var colRole = headers.indexOf('역할');
+    var sid = String(staffId || '').trim().toUpperCase();
+    var vals = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, lastCol).getValues();
+    for (var i = 0; i &lt; vals.length; i++) {
+      var id = colId &gt;= 0 ? String(vals[i][colId] || '').trim().toUpperCase() : '';
+      if (!id || id !== sid) continue;
+      var obj = {};
+      for (var c = 0; c &lt; headers.length; c++) { if (headers[c]) obj[headers[c]] = vals[i][c]; }
+      return permsFromStaffRow_(obj, colRole &gt;= 0 ? String(vals[i][colRole] || '') : roleFallback);
+    }
+  } catch (e) { /* 시트를 읽지 못하면 역할 기본값 */ }
+  return defaultPermissionsByRole_(roleFallback);
+}
+
+function publicSession_(s) {
+  return {
+    staffId: s.staffId, loginId: s.loginId, name: s.name, role: s.role, deviceId: s.deviceId,
+    loginAt: s.loginAt, exp: s.exp,
+    permissions: s.permissions || presetPermissionsFor_(s.staffId, s.role),
+    pinIsDefault: !!s.pinIsDefault,
+    isOwner: isOwnerSession_(s)
+  };
+}
+
+/** 점주(owner) 판정 — 역할이 owner(점주)이거나, 전권 4종 + 대표 계정(david/E01) */
+function isOwnerSession_(s) {
+  if (!s) return false;
+  var r = String(s.role || '').trim().toLowerCase();
+  if (r === 'owner' || r === '점주') return true;
+  var p = s.permissions || {};
+  var full = !!(p.attendance &amp;&amp; p.invoiceUpload &amp;&amp; p.invoicePay &amp;&amp; p.report);
+  var lid = String(s.loginId || '').trim().toLowerCase();
+  var sid = String(s.staffId || '').trim().toUpperCase();
+  return full &amp;&amp; (lid === 'david' || sid === 'E01');
+}
+
+/** owner 전용 API 진입 검증 */
+function requireOwner_(token) {
+  var auth = requireSession_(token, null);
+  if (!auth.ok) return auth;
+  if (!isOwnerSession_(auth.session)) {
+    return { ok: false, error: 'FORBIDDEN', message: '점주(owner) 전용 기능입니다.' };
+  }
+  return auth;
+}
+
+function forbidden_(label) {
+  return { ok: false, error: 'FORBIDDEN', message: '권한이 없습니다. (' + label + ' 권한 필요 — 시트 직원·근태·비자 X~AA열 Y/N)' };
+}
+
+/**
+ * requireSession_(token, perm)
+ *  - perm: null | 'attendance' | 'invoiceUpload' | 'invoicePay' | 'report' | '__anyInvoice'
+ *  - 세션의 권한은 매 호출 시트에서 다시 읽어 즉시 반영한다.
+ */
+function requireSession_(token, perm) {
+  if (!token) return { ok: false, error: 'NO_SESSION', message: '로그인이 필요합니다. 먼저 로그인해 주세요.' };
+  var s = readSession_(token);
+  if (!s) return { ok: false, error: 'INVALID_SESSION', message: '로그인이 만료되었습니다. 다시 로그인해 주세요.' };
+  // v7.11(#13) — 직원 시트에서 삭제(퇴사)된 계정의 세션은 즉시 무효화한다.
+  try {
+    if (!staffStillExists_(getSs_(), s.staffId, s.loginId)) {
+      sessionProps_().deleteProperty('SESSION_' + String(token));
+      return { ok: false, error: 'INVALID_SESSION', message: '등록되지 않은 계정입니다. 다시 로그인해 주세요.' };
+    }
+  } catch (e2) { /* 시트를 읽지 못하면 세션을 유지한다 */ }
+  try { s.permissions = readStaffPermissions_(getSs_(), s.staffId, s.role); }
+  catch (e) { if (!s.permissions) s.permissions = defaultPermissionsByRole_(s.role); }
+  if (perm === '__anyInvoice') {
+    if (!s.permissions.invoiceUpload &amp;&amp; !s.permissions.invoicePay &amp;&amp; !s.permissions.report) return forbidden_('인보이스');
+  } else if (perm) {
+    if (!s.permissions[perm]) return forbidden_(PERM_LABELS[perm] || perm);
+  }
+  return { ok: true, session: s };
+}
+
+function login(staffId, pin, deviceId) {
+  try {
+    var sid = String(staffId || '').trim().toUpperCase();
+    var pinStr = String(pin || '').trim();
+    if (!sid || !pinStr) return { ok: false, error: 'MISSING_INPUT', message: '직원 ID와 PIN을 입력해 주세요.' };
+    var ss = getSs_();
+    var sh = ss.getSheetByName(SHEET.STAFF);
+    if (!sh) return { ok: false, error: 'NO_STAFF_SHEET', message: '직원 시트가 없습니다. setupSheets()를 먼저 실행하세요.' };
+    var lastRow = sh.getLastRow();
+    if (lastRow &lt; DATA_START) return { ok: false, error: 'INVALID_CREDENTIALS', message: '아이디 또는 PIN이 올바르지 않습니다.' };
+    var lastCol = Math.max(sh.getLastColumn(), 27);
+    var headers = sh.getRange(HEADER_ROW, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+    var vals = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, lastCol).getValues();
+    var findCol = function (names) {
+      for (var n = 0; n &lt; names.length; n++) { var k = headers.indexOf(names[n]); if (k &gt;= 0) return k; }
+      return -1;
+    };
+    var colId = findCol(['ID']);
+    var colName = findCol(['이름(샘플)', '이름', 'Name']);
+    var colJob = findCol(['직군']);
+    var colLogin = findCol(['로그인ID', '로그인 ID', 'loginId']);
+    var colRole = findCol(['역할', 'role']);
+    var colHash = -1;
+    for (var c = 0; c &lt; headers.length; c++) {
+      if (headers[c].indexOf('PIN 해시') === 0 || headers[c].toUpperCase().indexOf('PIN HASH') === 0) { colHash = c; break; }
+    }
+    if (colHash &lt; 0) return { ok: false, error: 'NO_PIN_COLUMN', message: 'PIN 해시 컬럼이 없습니다. setupSheets()를 실행해 주세요.' };
+    var hit = null;
+    for (var i = 0; i &lt; vals.length; i++) {
+      var id = String(vals[i][colId] || '').trim().toUpperCase();
+      var loginId = colLogin &gt;= 0 ? String(vals[i][colLogin] || '').trim().toUpperCase() : id;
+      if (id &amp;&amp; (id === sid || (loginId &amp;&amp; loginId === sid))) { hit = vals[i]; break; }
+    }
+    if (!hit) return { ok: false, error: 'INVALID_CREDENTIALS', message: '아이디 또는 PIN이 올바르지 않습니다.' };
+    var storedHash = String(hit[colHash] || '').trim().toLowerCase();
+    var calcHash = hashPin_(pinStr);
+    if (!storedHash || storedHash.length !== calcHash.length || storedHash !== calcHash) {
+      return { ok: false, error: 'INVALID_CREDENTIALS', message: '아이디 또는 PIN이 올바르지 않습니다.' };
+    }
+    var roleRaw = colRole &gt;= 0 ? String(hit[colRole] || '').trim().toLowerCase() : '';
+    if (['owner', 'manager', 'staff'].indexOf(roleRaw) &lt; 0) {
+      if (roleRaw === '점주') roleRaw = 'owner';
+      else if (roleRaw === '매니저') roleRaw = 'manager';
+      else {
+        var job = colJob &gt;= 0 ? String(hit[colJob] || '') : '';
+        roleRaw = job.indexOf('매니저') &gt;= 0 ? 'manager' : 'staff';
+      }
+    }
+    var realId = String(hit[colId] || '').trim();
+    var displayName = colName &gt;= 0 ? String(hit[colName] || '').trim() || realId : realId;
+    maybeCleanupSessions_();   // v7.11(#13) 만료·초과 세션 청소 (하루 1회)
+    var token = makeToken_();
+    var nowMs = now_().getTime();
+    var session = {
+      staffId: realId,
+      loginId: colLogin &gt;= 0 ? String(hit[colLogin] || realId).trim() : realId,
+      name: displayName,
+      role: roleRaw,
+      permissions: readStaffPermissions_(ss, realId, roleRaw),
+      pinIsDefault: isDefaultPinHash_(storedHash),
+      deviceId: String(deviceId || '').trim().slice(0, 80),
+      loginAt: new Date(nowMs).toISOString(),
+      lastExt: nowMs,
+      exp: nowMs + SESSION_TTL_SEC * 1000
+    };
+    saveSession_(token, session);
+    return { ok: true, token: token, session: publicSession_(session), permissions: session.permissions, expiresAt: session.exp };
+  } catch (err) {
+    return { ok: false, error: String(err.message || err), message: String(err.message || err) };
+  }
+}
+
+function logout(token) {
+  try {
+    if (token) sessionProps_().deleteProperty('SESSION_' + String(token));
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: String(err.message || err) };
+  }
+}
+
+function getSession(token) {
+  var s = readSession_(token);
+  if (!s) return { ok: false, error: 'INVALID_SESSION', message: '로그인이 만료되었습니다. 다시 로그인해 주세요.' };
+  try {
+    var ss = getSs_();
+    var row = findStaffAuthRow_(ss, s.staffId);
+    if (!row) {
+      sessionProps_().deleteProperty('SESSION_' + String(token));
+      return { ok: false, error: 'INVALID_SESSION', message: '등록되지 않은 계정입니다. 다시 로그인해 주세요.' };
+    }
+    s.permissions = readStaffPermissions_(ss, s.staffId, s.role);
+    s.pinIsDefault = isDefaultPinHash_(row.storedHash);
+    saveSession_(token, s);
+  } catch (e) { /* ignore */ }
+  return { ok: true, session: publicSession_(s), permissions: s.permissions };
+}
+
+/* ======================================================================
+ *  본인 PIN 변경 (changePin)
+ * ====================================================================== */
+
+function isDefaultPinHash_(hash) {
+  var h = String(hash || '').trim().toLowerCase();
+  return !!h &amp;&amp; h === hashPin_(DEFAULT_PIN);
+}
+
+function matchesPinHash_(storedHash, pin) {
+  var s = String(storedHash || '').trim().toLowerCase();
+  var h = hashPin_(String(pin == null ? '' : pin).trim());
+  return !!s &amp;&amp; s.length === h.length &amp;&amp; s === h;
+}
+
+/** 세션 staffId(본인)의 직원 행과 PIN 해시 셀 위치를 찾는다. */
+function findStaffAuthRow_(ss, staffId) {
+  var sh = ss ? ss.getSheetByName(SHEET.STAFF) : null;
+  if (!sh) return null;
+  var lastRow = sh.getLastRow();
+  if (lastRow &lt; DATA_START) return null;
+  var lastCol = Math.max(sh.getLastColumn(), 27);
+  var headers = sh.getRange(HEADER_ROW, 1, 1, lastCol).getValues()[0].map(function (h) { return String(h).trim(); });
+  var colId = headers.indexOf('ID');
+  var colLogin = -1;
+  for (var a = 0; a &lt; headers.length; a++) {
+    if (headers[a] === '로그인ID' || headers[a] === '로그인 ID' || headers[a] === 'loginId') { colLogin = a; break; }
+  }
+  var colHash = -1;
+  for (var c = 0; c &lt; headers.length; c++) {
+    if (headers[c].indexOf('PIN 해시') === 0 || headers[c].toUpperCase().indexOf('PIN HASH') === 0) { colHash = c; break; }
+  }
+  if (colId &lt; 0 || colHash &lt; 0) return null;
+  var sid = String(staffId || '').trim().toUpperCase();
+  var vals = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, lastCol).getValues();
+  for (var i = 0; i &lt; vals.length; i++) {
+    var id = String(vals[i][colId] || '').trim();
+    var uid = id.toUpperCase();
+    var loginId = colLogin &gt;= 0 ? String(vals[i][colLogin] || '').trim().toUpperCase() : uid;
+    if (id &amp;&amp; (uid === sid || (loginId &amp;&amp; loginId === sid))) {
+      return { sheet: sh, rowNumber: DATA_START + i, hashCol: colHash + 1, storedHash: String(vals[i][colHash] || '').trim() };
+    }
+  }
+  return null;
+}
+
+/**
+ * changePin(token, currentPin, newPin) — 로그인한 본인 계정의 PIN 변경
+ *  · 세션 토큰의 staffId 만 사용(다른 직원 ID 지정 불가 — 인자에 직원 ID 가 없다)
+ *  · 현재 PIN 해시 일치 확인 → 새 PIN(숫자 4자리) SHA-256 해시를 👥 직원·근태·비자 시트 PIN 해시 셀에 즉시 저장
+ */
+function changePin(token, currentPin, newPin) {
+  try {
+    var auth = requireSession_(token, null);
+    if (!auth.ok) return { ok: false, error: 'UNAUTHORIZED', message: '로그인이 필요합니다. 다시 로그인해 주세요. / กรุณาเข้าสู่ระบบใหม่' };
+    var s = auth.session;
+    var curStr = String(currentPin == null ? '' : currentPin).trim();
+    var newStr = String(newPin == null ? '' : newPin).trim();
+    if (!/^\d{4}$/.test(newStr)) {
+      return { ok: false, error: 'INVALID_PIN_FORMAT', message: '새 PIN은 숫자 4자리로 입력해 주세요. / PIN ใหม่ต้องเป็นตัวเลข 4 หลัก' };
+    }
+    var ss = getSs_();
+    var row = findStaffAuthRow_(ss, s.staffId);
+    if (!row) return { ok: false, error: 'STAFF_NOT_FOUND', message: '직원 계정을 찾을 수 없습니다. / ไม่พบบัญชีพนักงาน' };
+    if (!matchesPinHash_(row.storedHash, curStr)) {
+      return { ok: false, error: 'WRONG_CURRENT_PIN', message: '현재 PIN이 올바르지 않습니다. / PIN ปัจจุบันไม่ถูกต้อง' };
+    }
+    var newHash = hashPin_(newStr);
+    row.sheet.getRange(row.rowNumber, row.hashCol).setValue(newHash);
+    // v7.11(#13) — PIN 변경 시 이 직원의 다른 기기 세션은 즉시 무효화하고, 현재 세션은 새 만료 시각으로 계속 유지한다.
+    invalidateStaffSessions_(s.staffId, token);
+    s.pinIsDefault = isDefaultPinHash_(newHash);
+    s.lastExt = now_().getTime();
+    s.exp = s.lastExt + SESSION_TTL_SEC * 1000;
+    saveSession_(token, s);
+    return {
+      ok: true, staffId: s.staffId, loginId: s.loginId, pinIsDefault: s.pinIsDefault,
+      message: 'PIN이 변경되었습니다. / เปลี่ยนรหัส PIN แล้ว'
+    };
+  } catch (err) {
+    return { ok: false, error: String(err.message || err), message: String(err.message || err) };
+  }
+}
+
+/* ======================================================================
+ *  출퇴근 · 휴식 (4-action state machine)
+ * ====================================================================== */
+
+function normalizeAttendanceAction_(a) {
+  var v = String(a || '').trim().toUpperCase();
+  if (v === 'IN' || a === '출근') return 'IN';
+  if (v === 'BREAK_OUT' || a === '휴식 시작') return 'BREAK_OUT';
+  if (v === 'BREAK_IN' || a === '휴식 복귀') return 'BREAK_IN';
+  if (v === 'OUT' || a === '퇴근') return 'OUT';
+  return '';
+}
+
+function actionCodeFromLabel_(label) {
+  var v = String(label || '').trim();
+  if (v === '출근' || v === 'IN') return 'IN';
+  if (v === '휴식 시작' || v === 'BREAK_OUT') return 'BREAK_OUT';
+  if (v === '휴식 복귀' || v === 'BREAK_IN') return 'BREAK_IN';
+  if (v === '퇴근' || v === 'OUT') return 'OUT';
+  return '';
+}
+
+function toBkkMs_(tsStr) {
+  var s = String(tsStr || '').trim();
+  if (!s) return 0;
+  if (s.length === 16) s += ':00';
+  var ms = Date.parse(s.replace(' ', 'T') + '+07:00');
+  return isFinite(ms) ? ms : 0;
+}
+
+/**
+ * '일시' 셀 값을 방콕 벽시계 'yyyy-MM-dd HH:mm:ss' 문자열로 정규화한다.
+ *  - 시트 시간대가 America/Los_Angeles라서, 날짜 서식 셀에 문자열을 쓰면 Sheets가
+ *    LA 시각으로 해석해 버린다(예: 2026-12-20 22:43 방콕 → Date 2026-12-21 13:43 방콕).
+ *    그 Date를 다시 방콕으로 포맷하면 날짜가 하루 밀려 '오늘 로그' 필터에서 빠졌다.
+ *  - 그래서 Date 셀은 같은 행 I열 '기록 시각(UTC)' ISO(실제 시각)를 우선 사용하고,
+ *    없으면 시트 시간대의 벽시계를 그대로 복원한다.
+ */
+function bkkTimestampString_(raw, utcIso, sheetTz) {
+  var pad2 = function (n) { return (n &lt; 10 ? '0' : '') + n; };
+  if (raw instanceof Date) {
+    var iso = String(utcIso || '').trim();
+    if (iso) {
+      var msIso = Date.parse(iso);
+      if (isFinite(msIso)) return Utilities.formatDate(new Date(msIso), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+    }
+    return Utilities.formatDate(raw, sheetTz || 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+  }
+  if (typeof raw === 'number' &amp;&amp; isFinite(raw) &amp;&amp; raw &gt; 20000 &amp;&amp; raw &lt; 100000) {
+    // 날짜 서식 셀이 시리얼 숫자로 읽힌 경우 — 시트 시간대의 벽시계 그대로 복원
+    var d = new Date(Math.round((raw - 25569) * 86400000));
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()) + ' ' +
+      pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds());
+  }
+  var s = String(raw || '').trim();
+  if (!s) return '';
+  // ISO(타임존 표기 포함) → 방콕 시간
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) &amp;&amp; /(Z|[+-]\d{2}:?\d{2})$/i.test(s)) {
+    var ms = Date.parse(s);
+    if (isFinite(ms)) return Utilities.formatDate(new Date(ms), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+  }
+  // 'yyyy-MM-dd HH:mm(:ss)' 는 이미 방콕 벽시계 문자열 → 초만 채운다
+  var m = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+  if (m) return m[1] + ' ' + m[2] + ':' + m[3] + ':' + (m[4] || '00');
+  var ms2 = Date.parse(s);
+  if (isFinite(ms2)) return Utilities.formatDate(new Date(ms2), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+  return s;
+}
+
+function mapLogRow_(v, rowNum, sheetTz) {
+  var raw = v[0];
+  var tsStr = bkkTimestampString_(raw, v[8], sheetTz);
+  var label = String(v[3] || '').trim();
+  return {
+    row: rowNum,
+    timestamp: tsStr, date: tsStr.slice(0, 10), time: tsStr.slice(11, 16),
+    id: String(v[1] || '').trim(), name: String(v[2] || '').trim(),
+    actionLabel: label, actionCode: actionCodeFromLabel_(label),
+    lat: num_(v[4]), lng: num_(v[5]), distance: num_(v[6]),
+    breakMinutes: (v[9] === '' || v[9] === null || v[9] === undefined) ? null : num_(v[9]),
+    workedHours: (v[10] === '' || v[10] === null || v[10] === undefined) ? null : num_(v[10]),
+    deviceId: String(v[11] || '').trim(),
+    proxy: String(v[12] || '').indexOf('대리') &gt;= 0,
+    note: String(v[13] || '')
+  };
+}
+
+function readLogRows_(sh, layout) {
+  var lastRow = sh.getLastRow();
+  var out = [];
+  if (lastRow &lt; layout.startRow) return out;
+  var sheetTz = '';
+  try { sheetTz = sh.getParent().getSpreadsheetTimeZone(); } catch (e) { sheetTz = ''; }
+  var vals = sh.getRange(layout.startRow, 1, lastRow - layout.startRow + 1, 14).getValues();
+  for (var i = 0; i &lt; vals.length; i++) {
+    var v = vals[i];
+    var has = false;
+    for (var j = 0; j &lt; v.length; j++) { if (v[j] !== '' &amp;&amp; v[j] !== null &amp;&amp; v[j] !== undefined) { has = true; break; } }
+    if (!has) continue;
+    out.push(mapLogRow_(v, layout.startRow + i, sheetTz));
+  }
+  return out;
+}
+
+function deriveAttendance_(rows, nowMs) {
+  var state = 'none', inMs = null, outMs = null, lastBreakOutMs = null, totalBreakMs = 0, hasOverFlag = false, breakCount = 0;
+  rows.forEach(function (r) {
+    var ms = toBkkMs_(r.timestamp);
+    if (r.note.indexOf('휴식 초과') &gt;= 0) hasOverFlag = true;
+    if (r.actionCode === 'IN') {
+      if (state === 'none') { state = 'working'; inMs = ms; }
+    } else if (r.actionCode === 'BREAK_OUT') {
+      if (state === 'working') { state = 'break'; lastBreakOutMs = ms; }
+    } else if (r.actionCode === 'BREAK_IN') {
+      if (state === 'break' &amp;&amp; lastBreakOutMs != null) {
+        totalBreakMs += Math.max(0, ms - lastBreakOutMs);
+        state = 'working'; lastBreakOutMs = null; breakCount++;
+      }
+    } else if (r.actionCode === 'OUT') {
+      if (state === 'working') { state = 'done'; outMs = ms; }
+    }
+  });
+  var completedMin = round1_(totalBreakMs / 60000);
+  var currentBreakMin = (state === 'break' &amp;&amp; lastBreakOutMs != null) ? round1_(Math.max(0, nowMs - lastBreakOutMs) / 60000) : 0;
+  var liveBreakMin = round1_(completedMin + currentBreakMin);
+  var workedMs = 0;
+  if (state === 'working' &amp;&amp; inMs != null) workedMs = Math.max(0, nowMs - inMs - totalBreakMs);
+  else if (state === 'break' &amp;&amp; inMs != null &amp;&amp; lastBreakOutMs != null) workedMs = Math.max(0, lastBreakOutMs - inMs - totalBreakMs);
+  else if (state === 'done' &amp;&amp; inMs != null &amp;&amp; outMs != null) workedMs = Math.max(0, outMs - inMs - totalBreakMs);
+  return {
+    state: state, inMs: inMs, outMs: outMs, lastBreakOutMs: lastBreakOutMs,
+    totalBreakMs: totalBreakMs, hasOverFlag: hasOverFlag, breakCount: breakCount,
+    completedBreakMinutes: completedMin, currentBreakMinutes: currentBreakMin,
+    totalBreakMinutes: liveBreakMin,
+    workedMinutes: Math.round(workedMs / 60000), workedHours: round2_(workedMs / 3600000)
+  };
+}
+
+function publicLog_(r) {
+  return {
+    time: r.time, timestamp: r.timestamp, id: r.id, name: r.name,
+    action: r.actionLabel, actionCode: r.actionCode,
+    breakMinutes: r.breakMinutes, workedHours: r.workedHours,
+    distance: r.distance, deviceId: r.deviceId, proxy: r.proxy, note: r.note
+  };
+}
+
+function attendancePayload_(sess, dateStr, ts, distance, s, own, todayAll, extra) {
+  var st = deriveAttendance_(own, now_().getTime());
+  var out = {
+    ok: true, within: true, distance: distance, radius: s.radius,
+    timestamp: ts || '', time: String(ts || '').slice(11, 16), date: dateStr,
+    employeeId: sess.staffId, name: sess.name, role: sess.role,
+    state: st.state,
+    totalBreakMinutes: st.totalBreakMinutes,
+    completedBreakMinutes: st.completedBreakMinutes,
+    currentBreakMinutes: st.currentBreakMinutes,
+    workedMinutes: st.workedMinutes, workedHours: st.workedHours,
+    breakLimitMin: s.breakLimitMin,
+    breakOver: st.totalBreakMinutes &gt; s.breakLimitMin,
+    hasOverFlag: st.hasOverFlag,
+    logs: own.map(publicLog_)
+  };
+  if (sess.role === 'owner' || sess.role === 'manager') out.allLogs = todayAll.map(publicLog_);
+  if (extra) Object.keys(extra).forEach(function (k) { out[k] = extra[k]; });
+  return out;
+}
+
+function getMyAttendance(token) {
+  try {
+    var auth = requireSession_(token, 'attendance');
+    if (!auth.ok) return auth;
+    var sess = auth.session;
+    var ss = getSs_();
+    var logSheet = ensureLogSheet_(ss);
+    var layout = logLayout_(logSheet);
+    var nw = now_();
+    var todayStr = Utilities.formatDate(nw, 'Asia/Bangkok', 'yyyy-MM-dd');
+    var all = readLogRows_(logSheet, layout).filter(function (r) { return r.date === todayStr; });
+    var own = all.filter(function (r) { return r.id === sess.staffId; });
+    own.sort(function (a, b) { return a.timestamp &lt; b.timestamp ? -1 : (a.timestamp &gt; b.timestamp ? 1 : 0); });
+    var s = getSettings_();
+    return attendancePayload_(sess, todayStr, '', 0, s, own, all, {
+      leave: myLeaveSummary_(sess, ss, todayStr),
+      fixRequests: myFixRequests_(ss, sess.staffId)
+    });
+  } catch (err) {
+    return { ok: false, error: String(err.message || err) };
+  }
+}
+
+/**
+ * v7.10 — 직원 화면(출퇴근 탭)의 내 휴무 현황: 대체휴무 잔여만 표시한다.
+ *  · 병가 한도·잔여·사용일수는 절대 포함하지 않는다 (점주 전용 — getStaffAdminData.sick).
+ *  · 연차는 직원 시트에 선택 컬럼 '연차_부여일수'·'연차_사용일수'가 있을 때만 계산한다.
+ */
+function myLeaveSummary_(sess, ss, todayStr) {
+  try {
+    var staffRows = readStaffAdminRows_(ss);
+    var holidays = readHolidays_(ss);
+    var idU = String((sess &amp;&amp; sess.staffId) || '').trim().toUpperCase();
+    var hit = null;
+    for (var i = 0; i &lt; staffRows.length; i++) {
+      if (String(staffRows[i].id || '').trim().toUpperCase() === idU) { hit = staffRows[i]; break; }
+    }
+    if (!hit) return null;
+    var compMap = computeCompLeave_(holidays, [], staffRows, todayStr);
+    var comp = compMap[idU] || { earned: 0, dates: [] };
+    var used = num_(hit.obj['대체휴무_사용일']);
+    var annualRemaining = null;
+    var aGrant = String(hit.obj['연차_부여일수'] === undefined || hit.obj['연차_부여일수'] === null ? '' : hit.obj['연차_부여일수']).trim();
+    var aUsed = String(hit.obj['연차_사용일수'] === undefined || hit.obj['연차_사용일수'] === null ? '' : hit.obj['연차_사용일수']).trim();
+    if (aGrant !== '' || aUsed !== '') annualRemaining = Math.max(0, num_(aGrant) - num_(aUsed));
+    return {
+      compEarned: comp.earned || 0, compUsed: used, compRemaining: (comp.earned || 0) - used,
+      annualRemaining: annualRemaining
+    };
+  } catch (e) { return null; }
+}
+
+/**
+ * checkAttendance(token, action, lat, lng, deviceId, note)
+ *  - 토큰의 세션 staffId만 사용 → 클라이언트가 타인 staffId를 보내도 무시/위조 불가
+ *  - action: IN | BREAK_OUT | BREAK_IN | OUT
+ */
+function checkAttendance(token, action, lat, lng, deviceId, note) {
+  try {
+    var auth = requireSession_(token, 'attendance');
+    if (!auth.ok) return auth;
+    var sess = auth.session;
+    var act = normalizeAttendanceAction_(action);
+    if (!act) return { ok: false, error: 'INVALID_ACTION', message: '알 수 없는 출퇴근 동작입니다.' };
+    var latN = Number(lat), lngN = Number(lng);
+    if (!isFinite(latN) || !isFinite(lngN) || (latN === 0 &amp;&amp; lngN === 0)) {
+      return { ok: false, within: false, error: 'NO_GPS', message: '위치 정보(GPS)를 가져올 수 없습니다. 위치 권한을 허용해 주세요.' };
+    }
+    var s = getSettings_();
+    var distance = haversineMeters_(latN, lngN, s.lat, s.lng);
+    var distRounded = Math.round(distance * 10) / 10;
+    if (distance &gt; s.radius) {
+      return {
+        ok: false, within: false, distance: distRounded, radius: s.radius, error: 'OUT_OF_RANGE',
+        message: '매장 반경 ' + s.radius + 'm 밖입니다 (현재 ' + distRounded + 'm). 매장 근처에서 다시 시도해 주세요.'
+      };
+    }
+    var ss = getSs_();
+    var logSheet = ensureLogSheet_(ss);
+    var layout = logLayout_(logSheet);
+    var nw = now_();
+    var nowMs = nw.getTime();
+    var todayStr = Utilities.formatDate(nw, 'Asia/Bangkok', 'yyyy-MM-dd');
+    var ts = Utilities.formatDate(nw, 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss');
+    var dev = String(deviceId || '').trim().slice(0, 80);
+    var userNote = String(note || '').trim().slice(0, 100);
+    var staffId = sess.staffId;
+    var staffName = sess.name;
+
+    var all = readLogRows_(logSheet, layout);
+    var todayAll = all.filter(function (r) { return r.date === todayStr; });
+    var own = todayAll.filter(function (r) { return r.id === staffId; });
+    own.sort(function (a, b) { return a.timestamp &lt; b.timestamp ? -1 : (a.timestamp &gt; b.timestamp ? 1 : 0); });
+    var st = deriveAttendance_(own, nowMs);
+
+    // 상태 전이 검사: 출근 전→IN / 근무 중→BREAK_OUT·OUT / 휴식 중→BREAK_IN / 퇴근 후→없음
+    var allowed = (act === 'IN' &amp;&amp; st.state === 'none') ||
+      ((act === 'BREAK_OUT' || act === 'OUT') &amp;&amp; st.state === 'working') ||
+      (act === 'BREAK_IN' &amp;&amp; st.state === 'break');
+    if (!allowed) {
+      var stateMsg = st.state === 'none' ? '아직 출근 기록이 없습니다. 먼저 출근을 눌러 주세요.' :
+        st.state === 'working' ? '근무 중입니다. 가능한 동작: 휴식 시작 / 퇴근' :
+          st.state === 'break' ? '휴식 중입니다. 먼저 휴식 복귀를 눌러 주세요.' : '오늘은 이미 퇴근 처리되었습니다.';
+      return { ok: false, error: 'INVALID_STATE', message: stateMsg, state: st.state };
+    }
+
+    // 60초 내 동일 직원·동일 동작 중복 기록 방지
+    var lastOwn = own.length ? own[own.length - 1] : null;
+    if (lastOwn &amp;&amp; lastOwn.actionCode === act &amp;&amp; Math.abs(nowMs - toBkkMs_(lastOwn.timestamp)) &lt; 60000) {
+      return attendancePayload_(sess, todayStr, ts, distRounded, s, own, todayAll, { duplicateSkip: true, action: act, actionLabel: ATT_ACTIONS[act].label });
+    }
+
+    var breakMinutes = null, workedHours = null, noteParts = [], breakOver = false, totalBreakMs = st.totalBreakMs;
+    if (act === 'BREAK_IN') {
+      var bms = Math.max(0, nowMs - st.lastBreakOutMs);
+      breakMinutes = round1_(bms / 60000);
+      totalBreakMs = st.totalBreakMs + bms;
+    } else if (act === 'OUT') {
+      var workedMs = Math.max(0, nowMs - st.inMs - st.totalBreakMs);
+      workedHours = round2_(workedMs / 3600000);
+    }
+    var totalBreakMin = round1_(totalBreakMs / 60000);
+    breakOver = totalBreakMin &gt; s.breakLimitMin;
+    if (breakOver &amp;&amp; !st.hasOverFlag &amp;&amp; (act === 'BREAK_IN' || act === 'OUT')) {
+      noteParts.push('휴식 초과(누적 ' + totalBreakMin + '분)');
+    }
+
+    // 대리 출퇴근 의심: 같은 날 같은 기기ID로 다른 직원이 이미 기록한 경우
+    var proxyIds = [];
+    if (dev) {
+      todayAll.forEach(function (r) {
+        if (r.id !== staffId &amp;&amp; r.deviceId === dev &amp;&amp; proxyIds.indexOf(r.id) &lt; 0) proxyIds.push(r.id);
+      });
+    }
+    var proxySuspect = proxyIds.length &gt; 0;
+    if (proxySuspect) {
+      noteParts.push('대리 의심(같은 기기: ' + proxyIds.join(', ') + ')');
+      // 같은 날 같은 기기의 기존 기록에도 경고 표시
+      todayAll.forEach(function (r) {
+        if (r.deviceId === dev &amp;&amp; r.row) logSheet.getRange(r.row, 13).setValue('대리 의심');
+      });
+    }
+    if (userNote) noteParts.push(userNote);
+    var noteOut = noteParts.join(' · ').slice(0, 200);
+
+    var rowNum = Math.max(logSheet.getLastRow() + 1, layout.startRow);
+    // '일시'는 방콕 벽시계 문자열 그대로 보관해야 한다. 시트 시간대(America/Los_Angeles)의
+    // 날짜 서식 셀에 문자열을 쓰면 Sheets가 LA 시각으로 해석해 시간대가 어긋나므로,
+    // 쓰기 전에 해당 셀 서식을 텍스트('@')로 고정한다.
+    logSheet.getRange(rowNum, 1).setNumberFormat('@');
+    logSheet.getRange(rowNum, 1, 1, 14).setValues([[
+      ts, staffId, staffName, ATT_ACTIONS[act].label,
+      round6_(latN), round6_(lngN), distRounded, 'Y', nw.toISOString(),
+      breakMinutes === null ? '' : breakMinutes,
+      workedHours === null ? '' : workedHours,
+      dev, proxySuspect ? '대리 의심' : '', noteOut
+    ]]);
+
+    var all2 = readLogRows_(logSheet, layout);
+    var todayAll2 = all2.filter(function (r) { return r.date === todayStr; });
+    var own2 = todayAll2.filter(function (r) { return r.id === staffId; });
+    own2.sort(function (a, b) { return a.timestamp &lt; b.timestamp ? -1 : (a.timestamp &gt; b.timestamp ? 1 : 0); });
+    return attendancePayload_(sess, todayStr, ts, distRounded, s, own2, todayAll2, {
+      action: act, actionLabel: ATT_ACTIONS[act].label,
+      breakMinutes: breakMinutes, workedHours: workedHours,
+      proxySuspect: proxySuspect, proxyWith: proxyIds, note: noteOut
+    });
+  } catch (err) {
+    return { ok: false, within: false, error: String(err.message || err), message: String(err.message || err) };
+  }
+}
+
+function haversineMeters_(lat1, lng1, lat2, lng2) {
+  var R = 6371000; // earth radius (m)
+  var toRad = function (d) { return d * Math.PI / 180; };
+  var dLat = toRad(lat2 - lat1);
+  var dLng = toRad(lng2 - lng1);
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+    Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  var c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+/* ======================================================================
+ *  uploadInvoice — Drive 00_미결제_인보이스/ 저장 + Gemini Vision OCR
+ *                  → 항상 ‘외상 · 미결제’ 적재 + 단가 변동 경고(priceAlerts)
+ *  signature: uploadInvoice(token, base64, mimeType, fileName, note)
+ * ====================================================================== */
+
+/**
+ * v7.12(#15) — 인보이스 업로드 진입점: 동시 실행 락(LockService)으로 두 번 눌림·동시 요청을 직렬화한다.
+ * 락을 못 잡으면 BUSY, 안에서 중복 사진(해시)·OCR 검산 실패를 차단한다.
+ */
+function uploadInvoice(token, base64, mimeType, fileName, note, allowSaleOrder) {
+  var lock = null;
+  var locked = false;
+  try {
+    lock = LockService.getScriptLock();
+    locked = lock.tryLock(INVOICE_LOCK_TIMEOUT_MS);
+    if (!locked) {
+      return { ok: false, stage: 'lock', errorCode: 'BUSY', error: '다른 인보이스가 처리 중입니다. 잠시 후 다시 시도해 주세요.', message: '다른 인보이스가 처리 중입니다. 잠시 후 다시 시도해 주세요.' };
+    }
+    return uploadInvoiceLocked_(token, base64, mimeType, fileName, note, allowSaleOrder);
+  } catch (err) {
+    return { ok: false, stage: 'upload', error: String(err.message || err) };
+  } finally {
+    if (locked &amp;&amp; lock) { try { lock.releaseLock(); } catch (e) { /* ignore */ } }
+  }
+}
+
+function uploadInvoiceLocked_(token, base64, mimeType, fileName, note, allowSaleOrder) {
+  try {
+    var auth = requireSession_(token, 'invoiceUpload');
+    if (!auth.ok) return { ok: false, stage: 'auth', error: auth.message || auth.error, errorCode: auth.error, message: auth.message };
+    var sess = auth.session;
+    var canSeeAmounts = !!(sess.permissions &amp;&amp; sess.permissions.report);
+    if (!base64) throw new Error('이미지 데이터(base64)가 없습니다.');
+    mimeType = mimeType || 'image/jpeg';
+    if (String(mimeType).indexOf('image/') !== 0) throw new Error('이미지 파일만 업로드할 수 있습니다. (' + mimeType + ')');
+    var method = '외상';
+    var payStatus = '미결제';
+
+    // 0) v7.12(#15) — 업로드 파일 SHA-256 해시 중복 검사 (같은 사진 재전송 → OCR 호출 전에 차단)
+    var fileHash = sha256Hex_(base64);
+    var hashKey = INVOICE_HASH_CACHE_PREFIX + fileHash.slice(0, 40);
+    var cache = (typeof CacheService !== 'undefined' &amp;&amp; CacheService) ? CacheService.getScriptCache() : null;
+    var prevRaw = '';
+    if (cache) { try { prevRaw = cache.get(hashKey) || ''; } catch (cacheErr) { prevRaw = ''; } }
+    if (prevRaw) {
+      var prevInfo = null;
+      try { prevInfo = JSON.parse(prevRaw); } catch (parseErr) { prevInfo = null; }
+      return {
+        ok: false, stage: 'duplicate', errorCode: 'DUPLICATE_FILE', duplicateFile: true,
+        error: '이미 등록한 사진입니다. 같은 사진은 다시 올릴 수 없습니다.',
+        message: '이미 등록한 사진입니다. 같은 사진은 다시 올릴 수 없습니다.',
+        fileHash: fileHash.slice(0, 16),
+        existing: prevInfo
+      };
+    }
+
+    var ss = getSs_();
+    var s = getSettings_();
+    var expSheet = requireSheet_(ss, SHEET.EXP);
+    var itemSheet = requireSheet_(ss, SHEET.ITEM);
+
+    // 1) Drive 저장 → 00_미결제_인보이스/
+    var folder = getUnpaidFolder_();
+    var safeName = (fileName || ('receipt_' + Utilities.formatDate(now_(), 'Asia/Bangkok', 'yyyyMMdd_HHmmss') + '.jpg')).replace(/[\\/:*?"&lt;&gt;|]/g, '_');
+    var bytes = Utilities.base64Decode(base64);
+    var blob = Utilities.newBlob(bytes, mimeType, safeName);
+    var file = folder.createFile(blob);
+    var link = file.getUrl();
+
+    // 2) Gemini Vision OCR
+    var extracted;
+    try {
+      extracted = callGeminiVision_(base64, mimeType, s.categories);
+    } catch (gErr) {
+      return { ok: false, stage: 'gemini', error: String(gErr.message || gErr), link: link, fileName: safeName };
+    }
+
+    // 3) 정규화 (v7.12: 태국어 법인명 → 영문 브랜드명 우선 · vendorEnglish 반영)
+    var invNo = String(extracted.invoiceNumber || '').trim();
+    var vendorOrig = String(extracted.vendorOriginal || '').trim();
+    var vendorEng = String(extracted.vendorEnglish || '').trim();
+    var vendorNorm = normalizeVendor_(vendorOrig, s.mapping);
+    if (vendorEng) {
+      var engNorm = normalizeVendor_(vendorEng, s.mapping);
+      if (engNorm &amp;&amp; engNorm !== vendorOrig) vendorNorm = engNorm;
+    }
+    var category = matchCategory_(extracted.category, s.categories);
+    var dateObj = parseDateStrict_(extracted.date) || now_();
+    var items = Array.isArray(extracted.items) ? extracted.items : [];
+    // v7.14(#18) — 문서 유형(판매주문서·견적서 등) 판별
+    var docType = normalizeDocType_(extracted.documentType);
+    var allowSale = isTruthyFlag_(allowSaleOrder);
+    var nonFinalDoc = DOC_TYPE_WARN_TYPES.indexOf(docType) &gt;= 0;
+
+    // 3-0) v7.14(#18) 판매주문서(SALE_ORDER)·견적서(QUOTATION) 경고 — allowSaleOrder=true 로 다시 요청할 때만 강제 등록
+    if (nonFinalDoc &amp;&amp; !allowSale) {
+      try { file.setTrashed(true); } catch (docTrashErr) { /* ignore */ }
+      var docExtracted = {
+        date: Utilities.formatDate(dateObj, 'Asia/Bangkok', 'yyyy-MM-dd'),
+        invoiceNumber: invNo,
+        vendorOriginal: vendorOrig,
+        vendorEnglish: vendorEng,
+        vendorNormalized: vendorNorm,
+        documentType: docType,
+        vatExemptAmount: num_(extracted.vatExemptAmount),
+        taxableAmount: num_(extracted.taxableAmount),
+        subtotal: num_(extracted.subtotal),
+        vat: num_(extracted.vat),
+        discount: num_(extracted.discount),
+        shipping: num_(extracted.shipping),
+        total: num_(extracted.total),
+        itemCount: items.length
+      };
+      if (!canSeeAmounts) {
+        ['vatExemptAmount', 'taxableAmount', 'subtotal', 'vat', 'discount', 'shipping', 'total'].forEach(function (k) { docExtracted[k] = null; });
+      }
+      return {
+        ok: false, stage: 'doctype', errorCode: 'DOC_TYPE_WARNING', documentType: docType,
+        fileTrashed: true, amountsHidden: !canSeeAmounts,
+        error: docTypeWarningMessage_(docType), message: docTypeWarningMessage_(docType),
+        extracted: docExtracted
+      };
+    }
+
+    // 3-1) v7.12(#15) OCR 합계 검산 — 1개라도 허용 오차(±1.00 THB)를 벗어나면 시트에 적재하지 않고 차단
+    var verify = verifyInvoiceTotals_(extracted, s.vatRate);
+    if (!verify.ok) {
+      try { file.setTrashed(true); } catch (trashErr) { /* ignore */ }
+      var failExtracted = {
+        date: Utilities.formatDate(dateObj, 'Asia/Bangkok', 'yyyy-MM-dd'),
+        invoiceNumber: invNo,
+        vendorOriginal: vendorOrig,
+        vendorEnglish: vendorEng,
+        vendorNormalized: vendorNorm,
+        vatExemptAmount: verify.reading.vatExemptAmount,
+        taxableAmount: verify.reading.taxableAmount,
+        subtotal: verify.reading.subtotal,
+        vat: verify.reading.vat,
+        discount: verify.reading.discount,
+        shipping: verify.reading.shipping,
+        total: verify.reading.total,
+        itemCount: items.length
+      };
+      var failDetails = verify.mismatches.map(function (m) {
+        return canSeeAmounts ? m : { code: m.code, label: m.code, amountsHidden: true };
+      });
+      if (!canSeeAmounts) {
+        ['vatExemptAmount', 'taxableAmount', 'subtotal', 'vat', 'discount', 'shipping', 'total'].forEach(function (k) { failExtracted[k] = null; });
+      }
+      return {
+        ok: false, stage: 'verify', errorCode: 'OCR_MISMATCH',
+        error: verify.message,
+        message: verify.message,
+        amountsHidden: !canSeeAmounts,
+        extracted: failExtracted,
+        mismatchDetails: failDetails,
+        fileTrashed: true
+      };
+    }
+    var reading = verify.reading;
+    var subtotal = verify.canonical.subtotal;   // 시트 F열(공급가) — 총액을 보존하도록 역산 (VAT 이중 가산 방지)
+    var vat = verify.canonical.vat;             // 시트 G열 수식(ROUND(F*vatRate,2))과 같은 값
+    var total = verify.canonical.total;         // 실제 인쇄 총액
+
+    // 3-2) v7.14(#18) 같은 거래처(정규화 후) + 같은 인보이스번호 중복 → DUPLICATE_INVOICE 차단 (대소문자·공백 무시)
+    if (invNo) {
+      var dupInvHit = findDuplicateInvoiceRow_(expSheet, invNo, vendorOrig, vendorNorm, s.mapping);
+      if (dupInvHit) {
+        try { file.setTrashed(true); } catch (dupInvTrashErr) { /* ignore */ }
+        var dupMsg = '같은 거래처·같은 인보이스번호가 이미 등록되어 있습니다 (행 ' + dupInvHit.row + (dupInvHit.date ? ' · ' + dupInvHit.date : '') + '). 기존 인보이스를 수정하거나 삭제한 뒤 다시 등록하세요.';
+        var dupExisting = canSeeAmounts ? dupInvHit : { row: dupInvHit.row, invoiceNumber: dupInvHit.invoiceNumber, vendorNormalized: dupInvHit.vendorNormalized, vendorOriginal: dupInvHit.vendorOriginal, date: dupInvHit.date, total: null };
+        return {
+          ok: false, stage: 'duplicate', errorCode: 'DUPLICATE_INVOICE', duplicateInvoice: true,
+          fileTrashed: true, amountsHidden: !canSeeAmounts,
+          error: dupMsg, message: dupMsg, existing: dupExisting
+        };
+      }
+    }
+
+    // 3-3) 단가 변동 경고: 기존 📦 품목 상세 이력(직전 단가·최근 평균)과 비교 (새 품목 적재 전에 계산)
+    var history = readItemHistory_(itemSheet);
+    var priceAlerts = buildPriceAlerts_(items, history, s.priceAlertPct);
+
+    // 4) 중복 검사 (같은 인보이스번호 + 거래처 원문)
+    var dupRows = findExistingInvoices_(expSheet);
+    var duplicate = false;
+    var dupWith = '';
+    if (invNo) {
+      dupRows.forEach(function (r) {
+        if (String(r.invoice).trim().toLowerCase() === invNo.toLowerCase() &amp;&amp; String(r.vendor).trim().toLowerCase() === vendorOrig.toLowerCase()) {
+          duplicate = true;
+          dupWith = '행 ' + r.row + (r.vendor ? ' / ' + r.vendor : '');
+        }
+      });
+    }
+    if (!invNo) duplicate = true; // 번호 없는 영수증은 확인 필요 표시
+    var review = (duplicate || (nonFinalDoc &amp;&amp; allowSale)) ? '확인필요' : '정상';
+    var memoParts = [];
+    memoParts.push('외상 · 미결제 자동 등록');
+    if (nonFinalDoc &amp;&amp; allowSale) memoParts.push('판매주문서·견적서 강제 등록 (' + docType + ') — 최종 영수증 확인 필요');
+    if (duplicate) memoParts.push(invNo ? ('중복 의심: 기존 ' + dupWith) : '인보이스번호 판독 실패');
+    if (extracted.notes) memoParts.push(String(extracted.notes).slice(0, 80));
+    if (note) memoParts.push(String(note).slice(0, 80));
+    if (verify.vatNote) memoParts.push(verify.vatNote);
+    memoParts.push('앱 자동 인식 (Gemini)');
+    var memo = memoParts.join(' · ');
+    var storage = UNPAID_FOLDER_NAME + '/';
+
+    // 5) 🧾 지출 통합 적재 (17컬럼 — Q열 등록자 = 로그인한 직원 ID)
+    var row = Math.max(expSheet.getLastRow() + 1, DATA_START);
+    var r = row;
+    var fNorm = '=IF($C' + r + '="","",IFERROR(INDEX(' + s.mapBRange + ',MATCH($C' + r + ',' + s.mapARange + ',0)),$C' + r + '))';
+    // v7.12(#16) — 태국어 법인명이 영문 브랜드명(Freshket 등)으로 정규화된 경우 D열에 브랜드명을 직접 기록
+    var normCell = (vendorNorm &amp;&amp; vendorNorm !== vendorOrig) ? vendorNorm : fNorm;
+    var fVat = '=IF($F' + r + '="","",ROUND($F' + r + '*' + s.vatCell + ',2))';
+    var fTotal = '=IF($F' + r + '="","",ROUND($F' + r + '+$G' + r + ',2))';
+    var fDup = '=IF($B' + r + '="","",IF(COUNTIFS($B$5:$B$500,$B' + r + ',$C$5:$C$500,$C' + r + ')&gt;1,"중복 의심","정상"))';
+    expSheet.getRange(row, 1, 1, 17).setValues([[
+      dateObj, invNo, vendorOrig, normCell, category, subtotal, fVat, fTotal,
+      method, payStatus, fDup, review, link, memo, '', storage, sess.staffId
+    ]]);
+    expSheet.getRange(row, 1).setNumberFormat('yyyy-mm-dd');
+    expSheet.getRange(row, 6, 1, 3).setNumberFormat('#,##0.00');
+    expSheet.getRange(row, 15).setNumberFormat('yyyy-mm-dd');
+    expSheet.getRange(row, 13).setFontColor('#6B645B').setFontSize(9);
+    if (duplicate) expSheet.getRange(row, 11, 1, 2).setBackground('#F8D7CE');
+    if (review === '확인필요') expSheet.getRange(row, 12).setBackground('#FCE8C8');
+    expSheet.getRange(row, 10).setBackground('#FCE8C8');   // 미결제 강조
+
+    // 6) 📦 품목 상세 적재
+    var itemStart = Math.max(itemSheet.getLastRow() + 1, DATA_START);
+    if (items.length) {
+      var rows = items.map(function (it, idx) {
+        var rr = itemStart + idx;
+        var qty = num_(it.quantity) || 1;
+        var unitPrice = num_(it.unitPrice);
+        var amount = num_(it.amount);
+        if (!unitPrice &amp;&amp; amount &amp;&amp; qty) unitPrice = round2_(amount / qty);
+        return [
+          dateObj, invNo, vendorOrig, String(it.name || '').trim(), qty, String(it.unit || '').trim(), unitPrice,
+          '=IF(E' + rr + '="","",ROUND(E' + rr + '*G' + rr + ',2))'
+        ];
+      });
+      itemSheet.getRange(itemStart, 1, rows.length, 8).setValues(rows);
+      itemSheet.getRange(itemStart, 1, rows.length, 1).setNumberFormat('yyyy-mm-dd');
+      itemSheet.getRange(itemStart, 7, rows.length, 2).setNumberFormat('#,##0.00');
+    }
+
+    // 7) v7.12(#15) — 업로드 파일 해시 기록 (6시간 동안 같은 사진 재전송 차단)
+    if (cache) {
+      try {
+        cache.put(hashKey, JSON.stringify({ row: row, invoiceNumber: invNo, vendorOriginal: vendorOrig, vendorNormalized: vendorNorm, at: Utilities.formatDate(now_(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss') }), INVOICE_HASH_TTL_SEC);
+      } catch (cacheErr2) { /* ignore */ }
+    }
+    // v7.14(#18) — 이 행의 업로드 해시를 역매핑해 둔다 → deleteInvoice 시 해시 해제(같은 사진 재등록 허용)
+    try { PropertiesService.getScriptProperties().setProperty(INVOICE_HASH_ROW_PREFIX + row, hashKey); } catch (propErr) { /* ignore */ }
+
+    var highAlerts = priceAlerts.filter(function (a) { return a.severity === 'HIGH'; }).length;
+    // 권한_매출리포트=N 직원에게는 응답에서 금액·단가 경고를 숨긴다 (시트에는 전체 기록 유지)
+    if (!canSeeAmounts) {
+      return {
+        ok: true,
+        duplicate: duplicate,
+        row: row,
+        link: link,
+        fileName: safeName,
+        amountsHidden: true,
+        documentType: docType,
+        priceAlerts: [],
+        priceAlertHigh: 0,
+        invoice: {
+          row: row,
+          date: Utilities.formatDate(dateObj, 'Asia/Bangkok', 'yyyy-MM-dd'),
+          invoiceNumber: invNo,
+          vendorOriginal: vendorOrig,
+          vendorNormalized: vendorNorm,
+          documentType: docType,
+          category: category,
+          paymentMethod: method,
+          payStatus: payStatus,
+          paidDate: '',
+          storage: storage,
+          review: review,
+          duplicate: duplicate,
+          itemCount: items.length,
+          amountsHidden: true,
+          items: items.map(function (it) {
+            return { name: String(it.name || ''), quantity: num_(it.quantity) || 1, unit: String(it.unit || '') };
+          })
+        }
+      };
+    }
+    return {
+      ok: true,
+      duplicate: duplicate,
+      row: row,
+      link: link,
+      fileName: safeName,
+      documentType: docType,
+      priceAlerts: priceAlerts,
+      priceAlertHigh: highAlerts,
+      invoice: {
+        row: row,
+        date: Utilities.formatDate(dateObj, 'Asia/Bangkok', 'yyyy-MM-dd'),
+        invoiceNumber: invNo,
+        vendorOriginal: vendorOrig,
+        vendorEnglish: vendorEng,
+        vendorNormalized: vendorNorm,
+        documentType: docType,
+        category: category,
+        subtotal: subtotal,
+        vat: vat,
+        total: total,
+        vatExemptAmount: reading.vatExemptAmount,
+        taxableAmount: reading.taxableAmount,
+        printedVat: reading.vat,
+        discount: reading.discount,
+        shipping: reading.shipping,
+        paymentMethod: method,
+        payStatus: payStatus,
+        paidDate: '',
+        storage: storage,
+        review: review,
+        duplicate: duplicate,
+        itemCount: items.length,
+        items: items.map(function (it) {
+          return {
+            name: String(it.name || ''),
+            quantity: num_(it.quantity) || 1,
+            unit: String(it.unit || ''),
+            unitPrice: num_(it.unitPrice),
+            amount: num_(it.amount),
+            vatFlag: String(it.vatFlag || '')
+          };
+        })
+      }
+    };
+  } catch (err) {
+    return { ok: false, stage: 'upload', error: String(err.message || err) };
+  }
+}
+
+function callGeminiVision_(base64, mimeType, categories) {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty('GEMINI_API_KEY');
+  if (!key) throw new Error('Script Properties 에 GEMINI_API_KEY 가 등록되지 않았습니다. SETUP_GUIDE.md 를 참고하세요.');
+  var model = props.getProperty('GEMINI_MODEL') || 'gemini-2.5-flash';
+  var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent?key=' + encodeURIComponent(key);
+
+  var catList = (categories &amp;&amp; categories.length ? categories : ['기타']).join(' | ');
+  var prompt = [
+    'You are the bookkeeper for a burger restaurant in Bangkok, Thailand (Elder Burger Thonglor).',
+    'Read this receipt / invoice photo (Thai or English or mixed) and extract the data.',
+    'Rules:',
+    '- Return ONLY JSON that matches the response schema.',
+    '- documentType: classify the printed document. "TAX_INVOICE" = ใบกำกับภาษี / tax invoice; "RECEIPT" = ใบเสร็จรับเงิน / receipt; "SALE_ORDER" = ใบสั่งขาย, ใบสั่งซื้อ, SALE ORDER, SALES ORDER, ORDER, PURCHASE ORDER; "QUOTATION" = ใบเสนอราคา / QUOTATION / QUOTE; "DELIVERY_NOTE" = ใบส่งของ, ใบส่งสินค้า / DELIVERY NOTE; "UNKNOWN" if none. A document titled ใบสั่งขาย / SALE ORDER / ORDER is NOT a final receipt or tax invoice → return "SALE_ORDER" even if it shows totals and VAT.',
+    '- date: the invoice date in YYYY-MM-DD (convert Buddhist year 2569 -&gt; 2026).',
+    '- invoiceNumber: the invoice / receipt number as printed (keep prefix, digits, dashes).',
+    '- vendorOriginal: vendor name EXACTLY as printed (Thai or English, keep original script).',
+    '- vendorEnglish: if the printed vendor is a Thai legal entity name, also give its well-known English brand name. Examples: "บริษัท โพลาร์ แบร์ มิชชัน จำกัด" / "เฟรชเก็ต" -&gt; "Freshket"; "บริษัท สยามฟูด เซอร์วิส จำกัด" -&gt; "Siam Food"; "บริษัท ซีพี แอ็กซ์ตร้า" / "แม็คโคร" -&gt; "Makro"; "ไทยน้ำทิพย์" -&gt; "ThaiNamthip"; "บริษัท คิงดอม ฟูด เซอร์วิส จำกัด" -&gt; "Kingdom"; "จี๊ดุบัง" -&gt; "Jidubang"; "ออฟฟิศเมท" -&gt; "OfficeMate". Use "" if unknown.',
+    '- category: choose ONE from this list: ' + catList + ' (food = 식재료-*, drinks = 음료/주류, packaging = 포장/소모품, cleaning = 위생/청소, utilities = 공과금/통신, rent = 임대료, ads = 광고/인플루언서, legal/accounting = 법무/회계).',
+    '- items: every line item with name (original script), quantity, unit (kg/แพ็ค/ถุง/ขวด/ชิ้น etc.), unitPrice, amount, and vatFlag ("V" = VATable line printed V / VAT, "N" = VAT-exempt line printed N / EXEMPT / NO, "" = not printed). Numbers in THB without currency symbols.',
+    '- vatExemptAmount: the printed VAT-EXEMPT goods total (Thai "สินค้ายกเว้นภาษี" / "VAT EXEMPTED ITEMS" / lines marked N). 0 if none.',
+    '- taxableAmount: the printed VATABLE goods total (Thai "สินค้าเสียภาษี" / "VAT ITEMS" / lines marked V) BEFORE VAT. 0 if none.',
+    '- subtotal: the printed amount before VAT (공급가액 / มูลค่าสินค้า / SUBTOTAL) only if it is printed; otherwise 0. Never invent a subtotal.',
+    '- vat: the printed VAT amount (ภาษีมูลค่าเพิ่ม / VAT 7% / VAT). Copy the printed number exactly; do not calculate it.',
+    '- discount: printed discount total (ส่วนลด / DISCOUNT), 0 if none.',
+    '- shipping: printed delivery or extra service fee (ค่าจัดส่ง / ค่าบริการเพิ่มเติม / SHIPPING / SERVICE FEE), 0 if none.',
+    '- total: the printed final grand total / amount due (จำนวนเงินรวมทั้งสิ้น / รวมเงิน / TOTAL / Grand Total), VAT included.',
+    '- Copy every printed number digit by digit. Do NOT add up or recompute numbers yourself unless that field is not printed at all.',
+    '- If a field is unreadable or missing use "" for text and 0 for numbers. Do not guess wildly; put doubts in notes.',
+    '- notes: short note about anything unclear (max 120 chars).'
+  ].join('\n');
+
+  var body = {
+    contents: [{
+      role: 'user',
+      parts: [
+        { inlineData: { mimeType: mimeType, data: base64 } },
+        { text: prompt }
+      ]
+    }],
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          documentType: { type: 'STRING', enum: ['TAX_INVOICE', 'RECEIPT', 'SALE_ORDER', 'QUOTATION', 'DELIVERY_NOTE', 'UNKNOWN'] },
+          date: { type: 'STRING' },
+          invoiceNumber: { type: 'STRING' },
+          vendorOriginal: { type: 'STRING' },
+          vendorEnglish: { type: 'STRING' },
+          category: { type: 'STRING' },
+          items: {
+            type: 'ARRAY',
+            items: {
+              type: 'OBJECT',
+              properties: {
+                name: { type: 'STRING' },
+                quantity: { type: 'NUMBER' },
+                unit: { type: 'STRING' },
+                unitPrice: { type: 'NUMBER' },
+                amount: { type: 'NUMBER' },
+                vatFlag: { type: 'STRING' }
+              },
+              required: ['name', 'quantity', 'unit', 'unitPrice', 'amount', 'vatFlag']
+            }
+          },
+          vatExemptAmount: { type: 'NUMBER' },
+          taxableAmount: { type: 'NUMBER' },
+          subtotal: { type: 'NUMBER' },
+          vat: { type: 'NUMBER' },
+          discount: { type: 'NUMBER' },
+          shipping: { type: 'NUMBER' },
+          total: { type: 'NUMBER' },
+          notes: { type: 'STRING' }
+        },
+        required: ['documentType', 'date', 'invoiceNumber', 'vendorOriginal', 'vendorEnglish', 'category', 'items', 'vatExemptAmount', 'taxableAmount', 'subtotal', 'vat', 'discount', 'shipping', 'total']
+      }
+    }
+  };
+  var options = {
+    method: 'post',
+    contentType: 'application/json',
+    payload: JSON.stringify(body),
+    muteHttpExceptions: true
+  };
+  var resp = UrlFetchApp.fetch(url, options);
+  var code = resp.getResponseCode();
+  var text = resp.getContentText();
+  var json;
+  try { json = JSON.parse(text); } catch (parseErr) { throw new Error('Gemini 응답 파싱 실패 (HTTP ' + code + ')'); }
+  if (code !== 200 || json.error) {
+    throw new Error('Gemini API 오류 (HTTP ' + code + '): ' + (json.error &amp;&amp; json.error.message ? json.error.message : text.slice(0, 200)));
+  }
+  if (!json.candidates || !json.candidates.length || !json.candidates[0].content) {
+    throw new Error('Gemini 응답에 결과가 없습니다 (안전 필터 또는 빈 응답).');
+  }
+  var out = json.candidates[0].content.parts.map(function (p) { return p.text || ''; }).join('');
+  var cleaned = out.replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
+  try {
+    return JSON.parse(cleaned);
+  } catch (e) {
+    var m = cleaned.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error('Gemini OCR 결과 JSON 파싱 실패');
+  }
+}
+
+function getInvoiceRootFolder_() {
+  var props = PropertiesService.getScriptProperties();
+  var idFolder = props.getProperty('INVOICE_FOLDER_ID');
+  if (idFolder) {
+    try { return DriveApp.getFolderById(idFolder); } catch (e) { /* fallthrough */ }
+  }
+  var it = DriveApp.getFoldersByName('Elder Burger Invoices');
+  if (it.hasNext()) return it.next();
+  return DriveApp.createFolder('Elder Burger Invoices');
+}
+
+function getSubFolder_(parent, name) {
+  var it = parent.getFoldersByName(name);
+  if (it.hasNext()) return it.next();
+  return parent.createFolder(name);
+}
+
+function getUnpaidFolder_() {
+  return getSubFolder_(getInvoiceRootFolder_(), UNPAID_FOLDER_NAME);
+}
+
+function getVendorFolder_(vendor) {
+  var done = getSubFolder_(getInvoiceRootFolder_(), VENDOR_DONE_FOLDER_NAME);
+  return getSubFolder_(done, sanitizeFolderName_(vendor || '기타'));
+}
+
+function sanitizeFolderName_(name) {
+  var out = String(name || '기타').replace(/[\\/:*?"&lt;&gt;|]/g, '_').replace(/^\s+|\s+$/g, '');
+  return out || '기타';
+}
+
+function extractDriveFileId_(link) {
+  var s = String(link || '');
+  var m = s.match(/\/d\/([a-zA-Z0-9_-]{10,})/);
+  if (m) return m[1];
+  m = s.match(/[?&amp;]id=([a-zA-Z0-9_-]{10,})/);
+  return m ? m[1] : '';
+}
+
+function findExistingInvoices_(expSheet) {
+  var lastRow = expSheet.getLastRow();
+  var out = [];
+  if (lastRow &lt; DATA_START) return out;
+  var vals = expSheet.getRange(DATA_START, 2, lastRow - DATA_START + 1, 3).getValues(); // B,C,D
+  for (var i = 0; i &lt; vals.length; i++) {
+    if (!vals[i][0] &amp;&amp; !vals[i][1]) continue;
+    out.push({ row: DATA_START + i, invoice: vals[i][0], vendor: vals[i][2] || vals[i][1] });
+  }
+  return out;
+}
+
+/* ======================================================================
+ *  v7.14(#18) — 문서 유형 판별 · 같은 거래처+인보이스번호 중복 차단
+ * ====================================================================== */
+
+/** 인보이스번호·거래처 비교 키: 대소문자·공백(전각·제로폭 포함) 무시 */
+function invKey_(s) {
+  return String(s == null ? '' : s).replace(/[\s\u200B-\u200D\uFEFF]+/g, '').toLowerCase();
+}
+
+function isTruthyFlag_(v) {
+  if (v === true || v === 1) return true;
+  var s = String(v == null ? '' : v).trim().toLowerCase();
+  return s === 'true' || s === '1' || s === 'y' || s === 'yes' || s === 'on';
+}
+
+/** Gemini documentType 정규화 — SALE ORDER / Sale-Order / saleorder → SALE_ORDER 등 */
+function normalizeDocType_(v) {
+  var raw = String(v == null ? '' : v).trim();
+  if (!raw) return '';
+  // 태국어 제목 키워드 폴봸 (모델이 enum 코드 대신 원문 제목을 돌려준 경우)
+  if (/ใบสั่งขาย|ใบสั่งซื้อ|ใบสั่งของ|ใบเสนอซื้อ/.test(raw)) return 'SALE_ORDER';
+  if (/ใบเสนอราคา/.test(raw)) return 'QUOTATION';
+  if (/ใบส่งของ|ใบส่งสินค้า/.test(raw)) return 'DELIVERY_NOTE';
+  if (/ใบกำกับภาษี/.test(raw)) return 'TAX_INVOICE';
+  if (/ใบเสร็จ/.test(raw)) return 'RECEIPT';
+  var t = raw.toUpperCase().replace(/[\s\-\/]+/g, '_');
+  if (t === 'TAXINVOICE' || t === 'TAX_INVOICE_RECEIPT' || t === 'VAT_INVOICE' || t === 'INVOICE') t = 'TAX_INVOICE';
+  else if (t === 'TAX_RECEIPT' || t === 'CASH_RECEIPT' || t === 'RECEIPT_INVOICE' || t === 'RECEIPT_TAX_INVOICE') t = 'RECEIPT';
+  else if (t === 'SALEORDER' || t === 'SALES_ORDER' || t === 'SALESORDER' || t === 'ORDER' || t === 'PURCHASE_ORDER' || t === 'PURCHASEORDER' || t === 'PO') t = 'SALE_ORDER';
+  else if (t === 'QUOTE' || t === 'QUOTATION_TAX' || t === 'PRICE_QUOTATION') t = 'QUOTATION';
+  else if (t === 'DELIVERYNOTE' || t === 'DELIVERY' || t === 'DELIVERY_ORDER') t = 'DELIVERY_NOTE';
+  return t;
+}
+
+function docTypeWarningMessage_(docType) {
+  if (docType === 'QUOTATION') {
+    return '최종 영수증/세금계산서가 아닌 견적서입니다. 실제 거래 금액과 달라질 수 있습니다. 그래도 등록하려면 [그래도 등록]을 눌러 주세요.';
+  }
+  return '최종 영수증/세금계산서가 아닌 판매주문서입니다. 실제 출고 중량에 따라 최종 영수증 금액이 달라질 수 있습니다. 그래도 등록하려면 [그래도 등록]을 눌러 주세요.';
+}
+
+/**
+ * v7.14(#18) — 같은 거래처(정규화 후) + 같은 인보이스번호가 이미 🧾 지출 통합에 있는지 찾는다 (대소문자/공백 무시).
+ *  거래처 비교는 정규화명·원본명·normalizeVendor_ 결과·brandVendorName_ 결과를 모두 포함해 본다.
+ *  없으면 null, 있으면 { row, invoiceNumber, vendorOriginal, vendorNormalized, date, total } 반환.
+ */
+function findDuplicateInvoiceRow_(expSheet, invNo, vendorOrig, vendorNorm, mapping) {
+  var key = invKey_(invNo);
+  if (!key) return null;
+  var lastRow = expSheet.getLastRow();
+  if (lastRow &lt; DATA_START) return null;
+  var cand = {};
+  [vendorNorm, vendorOrig].forEach(function (v) {
+    var k = invKey_(v); if (k) cand[k] = true;
+    var n = invKey_(normalizeVendor_(v, mapping)); if (n) cand[n] = true;
+    var b = invKey_(brandVendorName_(v)); if (b) cand[b] = true;
+  });
+  var vals = expSheet.getRange(DATA_START, 1, lastRow - DATA_START + 1, 8).getValues(); // A~H
+  for (var i = 0; i &lt; vals.length; i++) {
+    var v = vals[i];
+    if (invKey_(v[1]) !== key) continue;
+    var rowOrig = String(v[2] || '').trim();
+    var rowNorm = String(v[3] || '').trim();
+    if (!rowNorm || rowNorm.charAt(0) === '=' || rowNorm.charAt(0) === '#') rowNorm = normalizeVendor_(rowOrig, mapping);
+    var names = [rowOrig, rowNorm, normalizeVendor_(rowOrig, mapping), brandVendorName_(rowOrig), brandVendorName_(rowNorm)];
+    var hit = false;
+    for (var j = 0; j &lt; names.length; j++) { var nk = invKey_(names[j]); if (nk &amp;&amp; cand[nk]) { hit = true; break; } }
+    if (!hit) continue;
+    var hRaw = v[7];
+    var tot = num_(hRaw);
+    if (typeof hRaw === 'string' &amp;&amp; hRaw.charAt(0) === '=') tot = round2_(num_(v[5]) * 1.07);   // 목 시트의 수식 문자열
+    return {
+      row: DATA_START + i, invoiceNumber: String(v[1] || ''), vendorOriginal: rowOrig, vendorNormalized: rowNorm,
+      date: fmtDate_(v[0]), total: round2_(tot)
+    };
+  }
+  return null;
+}
+
+/* ======================================================================
+ *  markInvoicePaid / getInvoices — 미결제 → 거래처별 정산완료 폴더 이동
+ * ====================================================================== */
+
+function normalizePayMethod_(m) {
+  var v = String(m || '').trim();
+  if (v === '현금' || v.toLowerCase() === 'cash') return '현금';
+  if (v === '계좌이체' || v === '이체' || v.toLowerCase() === 'transfer' || v.toLowerCase() === 'bank') return '계좌이체';
+  return '';
+}
+
+function markInvoicePaid(token, rowIndexOrInvoiceId, payMethod, paidDate) {
+  try {
+    var auth = requireSession_(token, 'invoicePay');
+    if (!auth.ok) return auth;
+    var method = normalizePayMethod_(payMethod);
+    if (!method) return { ok: false, error: 'INVALID_METHOD', message: '결제수단은 현금 또는 계좌이체만 선택할 수 있습니다.' };
+    var ss = getSs_();
+    var expSheet = requireSheet_(ss, SHEET.EXP);
+    var s = getSettings_();
+    var lastRow = expSheet.getLastRow();
+    if (lastRow &lt; DATA_START) return { ok: false, error: 'NOT_FOUND', message: '등록된 인보이스가 없습니다.' };
+
+    var targetRow = null;
+    var key = String(rowIndexOrInvoiceId == null ? '' : rowIndexOrInvoiceId).trim();
+    if (/^\d+$/.test(key)) {
+      var rn = Number(key);
+      if (rn &gt;= DATA_START &amp;&amp; rn &lt;= lastRow) targetRow = rn;
+    }
+    if (!targetRow) {
+      var vals = expSheet.getRange(DATA_START, 2, lastRow - DATA_START + 1, 1).getValues();
+      for (var i = 0; i &lt; vals.length; i++) {
+        if (String(vals[i][0] || '').trim().toLowerCase() === key.toLowerCase()) { targetRow = DATA_START + i; break; }
+      }
+    }
+    if (!targetRow) return { ok: false, error: 'NOT_FOUND', message: '인보이스를 찾을 수 없습니다.' };
+
+    var rowVals = expSheet.getRange(targetRow, 1, 1, 17).getValues()[0];
+    var invNo = String(rowVals[1] || '');
+    var vendorOrig = String(rowVals[2] || '');
+    var vendorNorm = String(rowVals[3] || '').trim();
+    // D열이 수식 문자열이거나 오류값이면 원본 거래처명으로 정규화 (실제 시트에서는 수식이 계산된 값으로 읽힘)
+    if (!vendorNorm || vendorNorm.charAt(0) === '=' || vendorNorm.charAt(0) === '#') vendorNorm = normalizeVendor_(vendorOrig, s.mapping);
+    var status = String(rowVals[9] || '').trim();
+    if (status === '결제완료' || status === '지급완료') {
+      return { ok: false, error: 'ALREADY_PAID', message: '이미 결제 완료로 처리된 인보이스입니다.', row: targetRow, invoiceNumber: invNo };
+    }
+    var pd = parseDateStrict_(paidDate) || now_();
+    var folderName = sanitizeFolderName_(vendorNorm || '기타');
+    var storage = VENDOR_DONE_FOLDER_NAME + '/' + folderName + '/';
+
+    var fileId = extractDriveFileId_(rowVals[12]);
+    var fileMoved = false, fileError = '';
+    if (fileId) {
+      try {
+        var file = DriveApp.getFileById(fileId);
+        var vFolder = getVendorFolder_(vendorNorm || '기타');
+        file.moveTo(vFolder);
+        fileMoved = true;
+      } catch (fErr) { fileError = String(fErr.message || fErr); }
+    }
+
+    expSheet.getRange(targetRow, 9).setValue(method);                      // 결제수단
+    expSheet.getRange(targetRow, 10).setValue('결제완료');                  // 지급상태
+    expSheet.getRange(targetRow, 15).setValue(pd).setNumberFormat('yyyy-mm-dd'); // 결제일
+    expSheet.getRange(targetRow, 16).setValue(storage);                    // 보관위치
+    if (rowVals[13]) {
+      // 비고에 결제 기록을 짧게 남긴다 (기존 메모 유지)
+      var memoNow = String(rowVals[13]);
+      if (memoNow.indexOf('결제완료 ') &lt; 0) {
+        expSheet.getRange(targetRow, 14).setValue((memoNow + ' · 결제완료 ' + method + ' ' + Utilities.formatDate(pd, 'Asia/Bangkok', 'yyyy-MM-dd')).slice(0, 260));
+      }
+    }
+    return {
+      ok: true, row: targetRow, invoiceNumber: invNo, vendor: vendorNorm,
+      payMethod: method, paidDate: Utilities.formatDate(pd, 'Asia/Bangkok', 'yyyy-MM-dd'),
+      status: '결제완료', storage: storage, fileMoved: fileMoved, fileError: fileError
+    };
+  } catch (err) {
+    return { ok: false, error: String(err.message || err), message: String(err.message || err) };
+  }
+}
+
+/* ======================================================================
+ *  v7.15(#21) — 월간 마감 경영 보고서: 지출 귀속월(당월분/이월분) 판별
+ *    classifyExpenseMonth_(inv, reportMonth) →
+ *      { isCarryover, accrualMonth:'YYYY-MM', reason:'date'|'memo-month'|'memo-year'|'memo-carry'|'memo-txdate'|'memo-period'|'current' }
+ *    · 인보이스 날짜(YYYY-MM)가 기준월 이전 → 이월
+ *    · 비고에 전월 거래일(예: '11/16 납품 후결제', '11/09 거래분', '10/23 거래분'),
+ *      '10~11월 미납'·'전월 미납'·'이월', '2026년 11월분'·'2026년 10월분'·'2025년 …'(연도),
+ *      전월 청구기간('10/28–11/28' · '28/10–28/11') 명시 → 이월
+ *    · '12/04 거래분'·'2026년 12월분'처럼 기준월과 같은 달 → 당월분
+ * ====================================================================== */
+function prevMonthOf_(ym) {
+  var y = Number(String(ym).slice(0, 4)), m = Number(String(ym).slice(5, 7));
+  if (!(y &amp;&amp; m)) return '';
+  m -= 1; if (m &lt; 1) { m = 12; y -= 1; }
+  return y + '-' + pad2_(m);
+}
+function ymForMonthNum_(mm, reportMonth) {
+  var ry = Number(String(reportMonth).slice(0, 4)), rmon = Number(String(reportMonth).slice(5, 7));
+  var y = Number(mm) &gt; rmon ? ry - 1 : ry;
+  return y + '-' + pad2_(Number(mm));
+}
+function classifyExpenseMonth_(inv, reportMonth) {
+  inv = inv || {};
+  var rm = String(reportMonth || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(rm)) rm = Utilities.formatDate(now_(), 'Asia/Bangkok', 'yyyy-MM');
+  var ry = Number(rm.slice(0, 4)), rmon = Number(rm.slice(5, 7));
+  function carry(acc, reason) { return { isCarryover: true, accrualMonth: acc, reason: reason }; }
+  function current() { return { isCarryover: false, accrualMonth: rm, reason: 'current' }; }
+  var dateStr = fmtDate_(inv.date);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr) &amp;&amp; dateStr.slice(0, 7) &lt; rm) return carry(dateStr.slice(0, 7), 'date');
+  var memo = String(inv.memo || '');
+  if (!memo) return current();
+  var m;
+  // 1) '20XX년 M월(분)' — 2026년 11월분 · 2026년 11월 사회보험료 · 2026년 10월분
+  var reYM = /(20\d{2})\s*년\s*(\d{1,2})\s*월/g;
+  while ((m = reYM.exec(memo))) {
+    var mm1 = Number(m[2]);
+    if (mm1 &lt; 1 || mm1 &gt; 12) continue;
+    var ymv = m[1] + '-' + pad2_(mm1);
+    if (ymv &lt; rm) return carry(ymv, 'memo-month');
+  }
+  // 1b) 연도만 — 2025년 연간 회계감사
+  var reY = /(20\d{2})\s*년/g;
+  while ((m = reY.exec(memo))) {
+    if (Number(m[1]) &lt; ry) return carry(m[1] + '-12', 'memo-year');
+  }
+  // 2) 'M월분' (연도 없음) — 수도요금 11월분
+  var reMB = /(?:^|[^\d])(\d{1,2})\s*월\s*분/g;
+  while ((m = reMB.exec(memo))) {
+    var mmb = Number(m[1]);
+    if (mmb &gt;= 1 &amp;&amp; mmb &lt;= 12 &amp;&amp; mmb !== rmon) return carry(ymForMonthNum_(mmb, rm), 'memo-month');
+  }
+  // 3) 전월 거래일 명시 — '(11/16 납품 후결제)' · '(11/09 거래분)' · '12/04 거래분'
+  var reTx = /(\d{1,2})\s*\/\s*(\d{1,2})[^()\n]{0,24}?(?:거래분|납품|후결제)/g;
+  while ((m = reTx.exec(memo))) {
+    var tmm = Number(m[1]), tdd = Number(m[2]);
+    if (!(tmm &gt;= 1 &amp;&amp; tmm &lt;= 12 &amp;&amp; tdd &gt;= 1 &amp;&amp; tdd &lt;= 31)) continue;
+    if (tmm !== rmon) return carry(ymForMonthNum_(tmm, rm), 'memo-txdate');
+  }
+  // 4) 'N~M월 미납' · '전월 미납' · '이월'
+  var reRng = /(\d{1,2})\s*[~～\-–]\s*(\d{1,2})\s*월\s*미납/;
+  if ((m = reRng.exec(memo))) {
+    var ra = Number(m[1]), rb = Number(m[2]);
+    var pm = (rb &lt; rmon) ? rb : (ra &lt; rmon ? ra : (rmon === 1 ? 12 : rmon - 1));
+    return carry(ymForMonthNum_(pm, rm), 'memo-carry');
+  }
+  if (/전월\s*미납|이월/.test(memo)) return carry(prevMonthOf_(rm), 'memo-carry');
+  // 5) 청구기간 범위 — '10/28–11/28' · '28/10–28/11' (종료월이 기준월과 다르면 이월)
+  var rePrd = /(\d{1,2})\s*\/\s*(\d{1,2})\s*[~～–—\-]\s*(\d{1,2})\s*\/\s*(\d{1,2})/g;
+  while ((m = rePrd.exec(memo))) {
+    var n1 = Number(m[1]), n2 = Number(m[2]), n3 = Number(m[3]), n4 = Number(m[4]);
+    var mEnd = (n1 &gt; 12) ? n4 : n3;
+    if (mEnd &gt;= 1 &amp;&amp; mEnd &lt;= 12 &amp;&amp; mEnd !== rmon) return carry(ymForMonthNum_(mEnd, rm), 'memo-period');
+  }
+  return current();
+}
+
+function getInvoices(token) {
+  try {
+    var auth = requireSession_(token, '__anyInvoice');
+    if (!auth.ok) return auth;
+    var sess = auth.session;
+    var perms = sess.permissions || {};
+    var canReport = !!perms.report;
+    var canPay = !!perms.invoicePay;
+    // 인보이스 등록만 가능한 직원(결제·리포트 N): 본인이 등록한 미결제 건만, 금액 비노출
+    var uploadOnly = !canReport &amp;&amp; !canPay;
+    var myId = String(sess.staffId || '').trim().toUpperCase();
+    var ss = getSs_();
+    var s0 = getSettings_();
+    var sh = ss.getSheetByName(SHEET.EXP);
+    var invoices = [];
+    var reportMonth715 = Utilities.formatDate(now_(), 'Asia/Bangkok', 'yyyy-MM');   // v7.15(#21) 당월/이월 판별 기준월
+    if (sh) {
+      var lastRow = sh.getLastRow();
+      if (lastRow &gt;= DATA_START) {
+        var lastCol = Math.max(sh.getLastColumn(), 17);
+        var vals = sh.getRange(DATA_START, 1, lastRow - DATA_START + 1, lastCol).getValues();
+        for (var i = 0; i &lt; vals.length; i++) {
+          var v = vals[i];
+          var has = false;
+          for (var j = 0; j &lt; 16; j++) { if (v[j] !== '' &amp;&amp; v[j] !== null &amp;&amp; v[j] !== undefined) { has = true; break; } }
+          if (!has) continue;
+          var st = String(v[9] || '').trim();
+          var uploadedBy = String(v[16] || '').trim();
+          if (uploadOnly) {
+            if (uploadedBy.toUpperCase() !== myId) continue;   // 본인이 등록한 건만
+            if (st === '결제완료' || st === '지급완료') continue; // 미결제 목록 위주
+          }
+          var base = {
+            row: DATA_START + i,
+            date: fmtDate_(v[0]),
+            invoiceNumber: String(v[1] || ''),
+            vendorOriginal: String(v[2] || ''),
+            vendorNormalized: (function () {
+              var vn = String(v[3] || '').trim();
+              if (!vn || vn.charAt(0) === '=' || vn.charAt(0) === '#') vn = String(v[2] || '').trim() || '기타';
+              // v7.12(#16) — 기존 시트에 태국어 법인명만 있는 행도 영문 브랜드명(Freshket 등)으로 변환해 표시
+              return normalizeVendor_(vn, s0.mapping);
+            })(),
+            category: String(v[4] || ''),
+            paymentMethod: String(v[8] || ''),
+            payStatus: st,
+            duplicate: String(v[10] || '') === '중복 의심',
+            review: String(v[11] || ''),
+            link: String(v[12] || ''),
+            memo: String(v[13] || ''),
+            paidDate: fmtDate_(v[14]),
+            storage: String(v[15] || ''),
+            uploadedBy: uploadedBy
+          };
+          if (uploadOnly) {
+            base.amountsHidden = true;
+            base.subtotal = null; base.vat = null; base.total = null;
+          } else {
+            base.subtotal = num_(v[5]); base.vat = num_(v[6]); base.total = num_(v[7]);
+          }
+          // v7.15(#21) — 월간 경영 보고서용 귀속월 판별 (날짜&lt;기준월 · 비고의 전월 거래일/미납/이월 표기)
+          var cls715 = classifyExpenseMonth_(base, reportMonth715);
+          base.isCarryover = cls715.isCarryover;
+          base.accrualMonth = cls715.accrualMonth;
+          base.carryoverReason = cls715.reason;
+          base.reportMonth = reportMonth715;
+          invoices.push(base);
+        }
+      }
+    }
+    return { ok: true, invoices: invoices, restricted: uploadOnly, generatedAt: Utilities.formatDate(now_(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm:ss') };
+  } catch (err) {
+    return { ok: false, error: String(err.message || err) };
+  }
+}
+
+/* ======================================================================
+ *  v7.14(#18) — 인보이스 수정·삭제 (점주 전용)
+ * ====================================================================== */
+
+/**
+ * 점주 전용 — 등록된 인보이스 수정.
+ *  payload = { row, expectedInvoiceNumber | origInvoiceNumber | invoiceNumber(기존값 검증),
+ *              invoiceNumber | newInvoiceNumber(새 인보이스번호),
+ *              date, vendorOriginal, vendorNormalized, category, subtotal, vat, total,
+ *              paymentMethod, status, memo, syncItems }
+ *  · LockService 보호 · 기존 행 인보이스번호 불일치 시 ROW_MISMATCH 차단
+ *  · H열 수식(=F+G)이 있으면 F열을 sheetTaxSplit_ 로 역산해 기표 — F+G = total 오차 0.01 이내
+ *  · 비고(N열)에 [수정 시각 · 처리자] 이력 누적 · 인보이스번호/날짜/거래처 변경 시 📦 품목 상세 동기화
+ */
+function updateInvoice(token, payload) {
+  var lock = null;
+  var locked = false;
+  try {
+    var auth = requireOwner_(token);
+    if (!auth.ok) return auth;
+    lock = LockService.getScriptLock();
+    locked = lock.tryLock(INVOICE_LOCK_TIMEOUT_MS);
+    if (!locked) return { ok: false, error: 'BUSY', message: '다른 인보이스 작업이 처리 중입니다. 잠시 후 다시 시도해 주세요.' };
+    return updateInvoiceLocked_(auth.session, payload || {});
+  } catch (err) {
+    return { ok: false, error: String(err.message || err), message: String(err.message || err) };
+  } finally {
+    if (locked &amp;&amp; lock) { try { lock.releaseLock(); } catch (e) { /* ignore */ } }
+  }
+}
+
+function updateInvoiceLocked_(sess, p) {
+  var ss = getSs_();
+  var s = getSettings_();
+  var expSheet = requireSheet_(ss, SHEET.EXP);
+  var itemSheet = ss.getSheetByName(SHEET.ITEM);
+  var row = Number(p.row);
+  var lastRow = expSheet.getLastRow();
+  if (!(row &gt;= DATA_START) || row &gt; lastRow || Math.floor(row) !== row) {
+    return { ok: false, error: 'INVALID_ROW', message: '수정할 인보이스 행이 올바르지 않습니다.' };
+  }
+  var v = expSheet.getRange(row, 1, 1, 17).getValues()[0];
+  var hasRow = false;
+  for (var j = 0; j &lt; 16; j++) { if (v[j] !== '' &amp;&amp; v[j] !== null &amp;&amp; v[j] !== undefined) { hasRow = true; break; } }
+  if (!hasRow) return { ok: false, error: 'NOT_FOUND', message: '인보이스를 찾을 수 없습니다.' };
+
+  var curNo = String(v[1] || '').trim();
+  var curDateStr = fmtDate_(v[0]);
+  var curVendorOrig = String(v[2] || '').trim();
+  var curVendorNorm = String(v[3] || '').trim();
+  if (!curVendorNorm || curVendorNorm.charAt(0) === '=' || curVendorNorm.charAt(0) === '#') curVendorNorm = normalizeVendor_(curVendorOrig, s.mapping);
+  var curCat = String(v[4] || '').trim();
+  var curMethod = String(v[8] || '').trim();
+  var curStatus = String(v[9] || '').trim();
+  var curMemo = String(v[13] || '');
+  var curPaidDate = fmtDate_(v[14]);
+
+  // 0) 엉뚱한 행 수정 방지 — expectedInvoiceNumber(우선) / origInvoiceNumber / invoiceNumber 로 기존 인보이스번호 확인
+  var verifiedBy = (p.expectedInvoiceNumber !== undefined &amp;&amp; p.expectedInvoiceNumber !== null) ? p.expectedInvoiceNumber
+    : ((p.origInvoiceNumber !== undefined &amp;&amp; p.origInvoiceNumber !== null) ? p.origInvoiceNumber : null);
+  var hasNewInv = (p.newInvoiceNumber !== undefined &amp;&amp; p.newInvoiceNumber !== null);
+  var hasInv = (p.invoiceNumber !== undefined &amp;&amp; p.invoiceNumber !== null);
+  if (verifiedBy === null &amp;&amp; hasInv) verifiedBy = p.invoiceNumber;   // invoiceNumber 단독 전달 = 기존값 검증(번호 변경 없음)
+  if (verifiedBy === null &amp;&amp; curNo) {
+    return { ok: false, error: 'EXPECTED_REQUIRED', message: '기존 인보이스번호 확인값(expectedInvoiceNumber)이 필요합니다.', row: row, actualInvoiceNumber: curNo };
+  }
+  if (verifiedBy !== null &amp;&amp; invKey_(verifiedBy) !== invKey_(curNo)) {
+    return { ok: false, error: 'ROW_MISMATCH', message: '행의 인보이스번호가 일치하지 않아 수정하지 않았습니다. (요청 ' + String(verifiedBy) + ' / 실제 ' + (curNo || '—') + ')', row: row, actualInvoiceNumber: curNo };
+  }
+  var newNo = curNo;
+  if (hasNewInv) newNo = String(p.newInvoiceNumber).trim();
+  else if (hasInv &amp;&amp; p.expectedInvoiceNumber !== undefined &amp;&amp; p.expectedInvoiceNumber !== null) newNo = String(p.invoiceNumber).trim();
+
+  // 1) 날짜
+  var newDateObj = v[0];
+  var newDateStr = curDateStr;
+  if (p.date !== undefined &amp;&amp; p.date !== null &amp;&amp; String(p.date).trim() !== '') {
+    var pd = parseDateStrict_(p.date);
+    if (!pd) return { ok: false, error: 'INVALID_DATE', message: '날짜를 YYYY-MM-DD 형식으로 입력해 주세요.' };
+    newDateObj = pd; newDateStr = Utilities.formatDate(pd, 'Asia/Bangkok', 'yyyy-MM-dd');
+  }
+  if (!newDateStr) return { ok: false, error: 'INVALID_DATE', message: '날짜가 비어 있습니다.' };
+
+  // 2) 거래처 — 정규화명은 normalizeVendor_ 규칙(예: Freshket, Global Food)을 그대로 통과시킨다
+  var newVendorOrig = curVendorOrig;
+  if (p.vendorOriginal !== undefined &amp;&amp; p.vendorOriginal !== null &amp;&amp; String(p.vendorOriginal).trim() !== '') newVendorOrig = String(p.vendorOriginal).trim();
+  if (!newVendorOrig) return { ok: false, error: 'INVALID_INPUT', message: '거래처명을 입력해 주세요.' };
+  var vnInput = (p.vendorNormalized !== undefined &amp;&amp; p.vendorNormalized !== null &amp;&amp; String(p.vendorNormalized).trim() !== '') ? String(p.vendorNormalized).trim() : newVendorOrig;
+  var newVendorNorm = normalizeVendor_(vnInput, s.mapping);
+  if (!newVendorNorm) newVendorNorm = '기타';
+
+  // 3) 카테고리
+  var newCat = curCat;
+  if (p.category !== undefined &amp;&amp; p.category !== null &amp;&amp; String(p.category).trim() !== '') newCat = matchCategory_(String(p.category).trim(), s.categories);
+
+  // 4) 결제수단 · 상태
+  var newMethod = curMethod;
+  if (p.paymentMethod !== undefined &amp;&amp; p.paymentMethod !== null &amp;&amp; String(p.paymentMethod).trim() !== '') {
+    var pm = String(p.paymentMethod).trim();
+    if (pm !== '현금' &amp;&amp; pm !== '계좌이체' &amp;&amp; pm !== '외상') return { ok: false, error: 'INVALID_METHOD', message: '결제수단은 현금·계좌이체·외상 중 하나여야 합니다.' };
+    newMethod = pm;
+  }
+  var newStatus = curStatus;
+  if (p.status !== undefined &amp;&amp; p.status !== null &amp;&amp; String(p.status).trim() !== '') {
+    var st = String(p.status).trim();
+    if (st === '지급완료' || st === '결제완료' || st === 'paid' || st === 'PAID') st = '결제완료';
+    else if (st === '미결제' || st === '미지급' || st === 'unpaid' || st === 'UNPAID') st = '미결제';
+    else return { ok: false, error: 'INVALID_STATUS', message: '결제상태는 미결제 또는 결제완료만 가능합니다.' };
+    newStatus = st;
+  }
+
+  // 5) 금액 — total 이 기준. H열 수식이 있으면 F열을 시트 VAT 요율로 역산해 기표 (VAT 이중 가산 방지)
+  var vatRate = Number(s.vatRate) &gt; 0 ? Number(s.vatRate) : 0.07;
+  var curSub = num_(v[5]);
+  var curH = v[7];
+  var hIsNum = (typeof curH === 'number' &amp;&amp; isFinite(curH));
+  var hIsFormula = (typeof curH === 'string' &amp;&amp; curH.charAt(0) === '=');
+  var gIsFormula = (typeof v[6] === 'string' &amp;&amp; String(v[6]).charAt(0) === '=');
+  var curTotal = hIsNum ? round2_(curH) : (hIsFormula ? round2_(curSub + round2_(curSub * vatRate)) : round2_(num_(curH)));
+  var curVat = round2_(curTotal - curSub);
+  var hasTotal = (p.total !== undefined &amp;&amp; p.total !== null &amp;&amp; String(p.total).trim() !== '');
+  var hasSub = (p.subtotal !== undefined &amp;&amp; p.subtotal !== null &amp;&amp; String(p.subtotal).trim() !== '');
+  var hasVat = (p.vat !== undefined &amp;&amp; p.vat !== null &amp;&amp; String(p.vat).trim() !== '');
+  var givenTotal = hasTotal ? round2_(num_(p.total)) : null;
+  var givenSub = hasSub ? round2_(num_(p.subtotal)) : null;
+  var givenVat = hasVat ? round2_(num_(p.vat)) : null;
+  if (givenSub !== null &amp;&amp; givenSub &lt; 0) return { ok: false, error: 'INVALID_AMOUNT', message: '공급가액은 0 이상이어야 합니다.' };
+  if (givenVat !== null &amp;&amp; givenVat &lt; 0) return { ok: false, error: 'INVALID_AMOUNT', message: 'VAT는 0 이상이어야 합니다.' };
+  if (givenTotal !== null &amp;&amp; !(givenTotal &gt; 0)) return { ok: false, error: 'INVALID_AMOUNT', message: '총액은 0보다 커야 합니다.' };
+  var newTotal = givenTotal;
+  if (newTotal === null) {
+    if (givenSub !== null || givenVat !== null) newTotal = round2_((givenSub !== null ? givenSub : curSub) + (givenVat !== null ? givenVat : curVat));
+    else newTotal = curTotal;
+  }
+  var amountsGiven = hasTotal || hasSub || hasVat;
+  var outSub = curSub, outVat = curVat, outTotal = curTotal;
+  var amountWrites = [];
+  if (amountsGiven) {
+    var split = sheetTaxSplit_(newTotal, vatRate);
+    if (hIsFormula) {
+      // H열 = F+G 수식 유지: F만 역산값으로 기표, G는 수식 유지(수식이 없으면 split.vat) — F+G = total 오차 0.01 이내
+      outSub = split.subtotal; outVat = split.vat; outTotal = round2_(outSub + outVat);
+      amountWrites.push({ col: 6, val: outSub });
+      if (!gIsFormula) amountWrites.push({ col: 7, val: outVat });
+    } else {
+      outSub = givenSub !== null ? givenSub : split.subtotal;
+      if (givenVat !== null &amp;&amp; givenSub !== null &amp;&amp; Math.abs(round2_(givenSub + givenVat) - newTotal) &lt;= 0.01) outVat = givenVat;
+      else if (givenVat !== null &amp;&amp; givenSub === null) outVat = givenVat;
+      else outVat = round2_(newTotal - outSub);
+      outTotal = newTotal;
+      amountWrites.push({ col: 6, val: outSub });
+      amountWrites.push({ col: 7, val: outVat });
+      amountWrites.push({ col: 8, val: outTotal });
+    }
+  }
+
+  // 6) 메모 · 수정 이력
+  var memoProvided = (p.memo !== undefined &amp;&amp; p.memo !== null);
+  var baseMemo = memoProvided ? String(p.memo).trim() : curMemo;
+  var changes = [];
+  function fmtEd(n) { return formatNumber_(round2_(n)); }
+  if (curDateStr !== newDateStr) changes.push('날짜 ' + (curDateStr || '—') + '→' + newDateStr);
+  if (curNo !== newNo) changes.push('인보이스번호 ' + (curNo || '—') + '→' + (newNo || '—'));
+  if (curVendorOrig !== newVendorOrig) changes.push('거래처 ' + (curVendorOrig || '—') + '→' + newVendorOrig);
+  if (curVendorNorm !== newVendorNorm) changes.push('거래처(정규화) ' + (curVendorNorm || '—') + '→' + newVendorNorm);
+  if (curCat !== newCat) changes.push('카테고리 ' + (curCat || '—') + '→' + newCat);
+  if (amountsGiven &amp;&amp; (Math.abs(curTotal - outTotal) &gt; 0.001 || Math.abs(curSub - outSub) &gt; 0.001 || Math.abs(curVat - outVat) &gt; 0.001)) {
+    changes.push('금액 ' + fmtEd(curSub) + '+' + fmtEd(curVat) + '=' + fmtEd(curTotal) + '→' + fmtEd(outSub) + '+' + fmtEd(outVat) + '=' + fmtEd(outTotal));
+  }
+  if (curMethod !== newMethod) changes.push('결제수단 ' + (curMethod || '—') + '→' + newMethod);
+  if (curStatus !== newStatus) changes.push('상태 ' + (curStatus || '—') + '→' + newStatus);
+  if (memoProvided &amp;&amp; String(p.memo).trim() !== curMemo) changes.push('메모 수정');
+
+  var noChange = (!changes.length &amp;&amp; !(memoProvided &amp;&amp; String(p.memo).trim() !== curMemo));
+  if (noChange) {
+    return { ok: true, row: row, invoiceNumber: curNo, changed: [], syncedItems: 0, message: '변경된 내용이 없습니다.' };
+  }
+
+  var nowTs = Utilities.formatDate(now_(), 'Asia/Bangkok', 'yyyy-MM-dd HH:mm');
+  var actor = String((sess &amp;&amp; (sess.name || sess.loginId || sess.staffId)) || 'owner');
+  var histTag = '[수정 ' + nowTs + ' · ' + actor + ']' + (changes.length ? ' ' + changes.join(' · ') : '');
+  var finalMemo = baseMemo ? (baseMemo + ' · ' + histTag) : histTag;
+  if (finalMemo.length &gt; 4000) finalMemo = finalMemo.slice(0, 4000);
+
+  // 7) 🧾 지출 통합 반영
+  if (curDateStr !== newDateStr) expSheet.getRange(row, 1).setNumberFormat('yyyy-mm-dd').setValue(newDateObj);
+  if (curNo !== newNo) expSheet.getRange(row, 2).setValue(newNo);
+  if (curVendorOrig !== newVendorOrig) expSheet.getRange(row, 3).setValue(newVendorOrig);
+  if (curVendorNorm !== newVendorNorm) expSheet.getRange(row, 4).setValue(newVendorNorm);
+  if (curCat !== newCat) expSheet.getRange(row, 5).setValue(newCat);
+  amountWrites.forEach(function (w) { expSheet.getRange(row, w.col).setValue(w.val); });
+  if (amountWrites.length) expSheet.getRange(row, 6, 1, 3).setNumberFormat('#,##0.00');
+  if (curMethod !== newMethod) expSheet.getRange(row, 9).setValue(newMethod);
+  var statusChanged = curStatus !== newStatus;
+  if (statusChanged) expSheet.getRange(row, 10).setValue(newStatus);
+  if (statusChanged &amp;&amp; newStatus === '결제완료' &amp;&amp; !curPaidDate) {
+    expSheet.getRange(row, 15).setNumberFormat('yyyy-mm-dd').setValue(newDateObj);
+  }
+  if (statusChanged &amp;&amp; newStatus === '미결제') {
+    expSheet.getRange(row, 15).setValue('');
+    expSheet.getRange(row, 16).setValue(UNPAID_FOLDER_NAME + '/');
+  }
+  expSheet.getRange(row, 14).setValue(finalMemo);
+
+  // 8) 📦 품목 상세 동기화 (인보이스번호·날짜·거래처 변경 시 · syncItems !== false)
+  var syncedItems = 0;
+  var syncOn = (p.syncItems === undefined || p.syncItems === null) ? true : isTruthyFlag_(p.syncItems);
+  var invChanged = curNo !== newNo;
+  var dateChanged = curDateStr !== newDateStr;
+  var vendorChanged = curVendorOrig !== newVendorOrig;
+  if (syncOn &amp;&amp; itemSheet &amp;&amp; (invChanged || dateChanged || vendorChanged) &amp;&amp; curNo) {
+    var iLast = itemSheet.getLastRow();
+    if (iLast &gt;= DATA_START) {
+      var iv = itemSheet.getRange(DATA_START, 1, iLast - DATA_START + 1, 3).getValues();
+      for (var k = 0; k &lt; iv.length; k++) {
+        if (invKey_(iv[k][1]) !== invKey_(curNo)) continue;
+        var iDate = fmtDate_(iv[k][0]);
+        var iVen = String(iv[k][2] || '').trim();
+        var sameVend = !!curVendorOrig &amp;&amp; !!iVen &amp;&amp; iVen === curVendorOrig;
+        var vendBlank = !iVen || !curVendorOrig;
+        var sameDay = !!curDateStr &amp;&amp; iDate === curDateStr;
+        if (!sameVend &amp;&amp; !(vendBlank &amp;&amp; sameDay)) continue;
+        var ir = DATA_START + k;
+        if (invChanged) itemSheet.getRange(ir, 2).setValue(newNo);
+        if (dateChanged) itemSheet.getRange(ir, 1).setNumberFormat('yyyy-mm-dd').setValue(newDateObj);
+        if (vendorChanged) itemSheet.getRange(ir, 3).setValue(newVendorOrig);
+        syncedItems++;
+      }
+    }
+  }
+
+  var outPaidDate = (statusChanged &amp;&amp; newStatus === '결제완료' &amp;&amp; !curPaidDate) ? newDateStr : ((statusChanged &amp;&amp; newStatus === '미결제') ? '' : curPaidDate);
+  var outStorage = (statusChanged &amp;&amp; newStatus === '미결제') ? (UNPAID_FOLDER_NAME + '/') : String(v[15] || '');
+  var invoice = {
+    row: row, date: newDateStr, invoiceNumber: newNo, vendorOriginal: newVendorOrig, vendorNormalized: newVendorNorm,
+    category: newCat, subtotal: round2_(outSub), vat: round2_(outVat), total: round2_(outTotal),
+    paymentMethod: newMethod, payStatus: newStatus, paidDate: outPaidDate, storage: outStorage,
+    duplicate: String(v[10] || '') === '중복 의심', review: String(v[11] || ''), link: String(v[12] || ''),
+    memo: finalMemo, uploadedBy: String(v[16] || '')
+  };
+  return { ok: true, row: row, invoiceNumber: newNo, invoice: invoice, changed: changes, historyTag: histTag, syncedItems: syncedItems, message: '인보이스를 수정했습니다.' };
+}
+
+/**
+ * 점주 전용 — 등록된 인보이스 삭제 (2단계 확인은 앱에서 · 서버는 행/인보이스번호 일치 시에만 삭제).
+ *  payload = { row, invoiceNumber(필수 · 행의 실제 인보이스번호와 일치해야 함), deleteItems(기본 true), trashDriveFile(기본 true), reason }
+ *  · 📦 품목 상세: 같은 인보이스번호 + 같은 거래처(우선 · 거래처가 빈 칸일 때만 날짜) 행만 아래에서부터 삭제 → 다른 업체 동일번호 행 보호
+ *  · Drive 원본 사진은 휴지통으로 이동(실패해도 행 삭제는 유지하고 driveTrashed:false + 경고 반환)
+ */
+function deleteInvoice(token, payload) {
+  try {
+    var auth = requireOwner_(token);
+    if (!auth.ok) return auth;
+    var lock = LockService.getScriptLock();
+    var locked = lock.tryLock(INVOICE_LOCK_TIMEOUT_MS);
+    if (!locked) return { ok: false, error: 'BUSY', message: '다른 인보이스 작업이 처리 중입니다. 잠시 후 다시 시도해 주세요.' };
+    try { return deleteInvoiceLocked_(auth.session, payload || {}); }
+    finally { try { lock.releaseLock(); } catch (e) { /* ignore */ } }
+  } catch (err) {
+    return { ok: false, error: String(err.message || err), message: String(err.message || err) };
+  }
+}
+
+function deleteInvoiceLocked_(sess, p) {
+  var ss = getSs_();
+  var expSheet = requireSheet_(ss, SHEET.EXP);
+  var itemSheet = ss.getSheetByName(SHEET.ITEM);
+  var row = Number(p.row);
+  var lastRow = expSheet.getLastRow();
+  if (!(row &gt;= DATA_START) || row &gt; lastRow || Math.floor(row) !== row) {
+    return { ok: false, error: 'INVALID_ROW', message: '삭제할 인보이스 행이 올바르지 않습니다.' };
+  }
+  var v = expSheet.getRange(row, 1, 1, 17).getValues()[0];
+  var hasRow = false;
+  for (var j = 0; j &lt; 16; j++) { if (v[j] !== '' &amp;&amp; v[j] !== null &amp;&amp; v[j] !== undefined) { hasRow = true; break; } }
+  if (!hasRow) return { ok: false, error: 'NOT_FOUND', message: '인보이스를 찾을 수 없습니다.' };
+
+  var invNo = String(v[1] || '').trim();
+  var want = String(p.invoiceNumber == null ? '' : p.invoiceNumber).trim();
+  if (invKey_(want) !== invKey_(invNo)) {
+    return { ok: false, error: 'ROW_MISMATCH', message: '행의 인보이스번호가 일치하지 않아 삭제하지 않았습니다. (요청 ' + (want || '—') + ' / 실제 ' + (invNo || '—') + ')', row: row, actualInvoiceNumber: invNo };
+  }
+  var rowDate = fmtDate_(v[0]);
+  var rowVendorOrig = String(v[2] || '').trim();
+  var rowTotal = num_(v[7]);
+  if (typeof v[7] === 'string' &amp;&amp; String(v[7]).charAt(0) === '=') rowTotal = round2_(num_(v[5]) * 1.07);
+
+  // 1) 📦 품목 상세 — 같은 인보이스번호 + (같은 날짜 또는 같은 거래처) 행만 아래쪽부터 삭제
+  var deleteItems = (p.deleteItems === undefined || p.deleteItems === null) ? true : isTruthyFlag_(p.deleteItems);
+  var deletedItemsCount = 0;
+  if (deleteItems &amp;&amp; itemSheet) {
+    var iLast = itemSheet.getLastRow();
+    if (iLast &gt;= DATA_START) {
+      var iv = itemSheet.getRange(DATA_START, 1, iLast - DATA_START + 1, 3).getValues();
+      var targets = [];
+      for (var k = 0; k &lt; iv.length; k++) {
+        if (invKey_(iv[k][1]) !== invKey_(invNo)) continue;
+        var iDate = fmtDate_(iv[k][0]);
+        var iVen = String(iv[k][2] || '').trim();
+        // 같은 인보이스번호 + 같은 거래처(우선) — 거래처 칸이 비어 있을 때만 같은 날짜로 보완 (다른 업체 동일번호 오삭제 방지)
+        var sameVend = !!rowVendorOrig &amp;&amp; !!iVen &amp;&amp; iVen === rowVendorOrig;
+        var vendBlank = !iVen || !rowVendorOrig;
+        var sameDay = !!rowDate &amp;&amp; iDate === rowDate;
+        if (!sameVend &amp;&amp; !(vendBlank &amp;&amp; sameDay)) continue;
+        targets.push(DATA_START + k);
+      }
+      targets.sort(function (a, b) { return b - a; });
+      for (var t = 0; t &lt; targets.length; t++) { itemSheet.deleteRow(targets[t]); deletedItemsCount++; }
+    }
+  }
+
+  // 2) 🧾 지출 통합 해당 행 삭제
+  expSheet.deleteRow(row);
+
+  // 3) Drive 원본 사진 휴지통 이동 (실패해도 행 삭제 결과는 유지)
+  var driveTrashed = false, driveWarning = '';
+  var trashDrive = (p.trashDriveFile === undefined || p.trashDriveFile === null) ? true : isTruthyFlag_(p.trashDriveFile);
+  var fileId = extractDriveFileId_(v[12]);
+  if (trashDrive &amp;&amp; fileId) {
+    try { var file = DriveApp.getFileById(fileId); file.setTrashed(true); driveTrashed = true; }
+    catch (fErr) { driveWarning = String(fErr.message || fErr); }
+  }
+
+  // 4) 업로드 해시 역매핑 정리 — 삭제한 행의 사진을 바로 다시 등록할 수 있게 한다
+  try {
+    var props = PropertiesService.getScriptProperties();
+    var hk = props.getProperty(INVOICE_HASH_ROW_PREFIX + row);
+    if (hk) {
+      try { CacheService.getScriptCache().remove(hk); } catch (ce) { /* ignore */ }
+      props.deleteProperty(INVOICE_HASH_ROW_PREFIX + row);
+    }
+  } catch (pe) { /* ignore */ }
+
+  var reason = String(p.reason == null ? '' : p.reason).trim().slice(0, 200);
+  var msg = '인보이스를 삭제했습니다.' + (deletedItemsCount ? ' (품목 ' + deletedItemsCount + '행 함께 삭제)' : '') + (driveWarning ? ' · Drive 사진 처리 실패: ' + driveWarning : '');
+  return {
+    ok: true, deletedRow: row, invoiceNumber: invNo, vendorNormalized: String(v[3] || ''), total: round2_(rowTotal),
+    deletedItemsCount: deletedItemsCount, driveTrashed: driveTrashed, driveWarning: driveWarning, reason: reason,
+</textarea></body></html>

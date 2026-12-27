@@ -1,0 +1,679 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>v715 idx 6</title>
+<style>body{margin:0;font-family:sans-serif}#chunk{width:100%;height:70vh;font-size:11px;box-sizing:border-box}#bar{padding:8px;font-size:14px}</style></head>
+<body><div id="bar">v715 idx chunk 6 / 6 · 37899 chars · <button id="copyBtn" type="button" onclick="(function(){var t=document.getElementById('chunk');t.focus();t.select();var v=t.value;var done=function(){document.getElementById('copyBtn').textContent='COPIED '+v.length;};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,function(){document.execCommand('copy');done();});}else{document.execCommand('copy');done();}})()">COPY</button> <span id="st"></span></div>
+<textarea id="chunk" readonly>
+  var html = '';
+  groups.forEach(function (g, gi) {
+    html += '&lt;div class="ord-rc-group" data-vendor="' + esc(g.vendor) + '"&gt;' +
+      '&lt;div class="ord-rc-head"&gt;&lt;span class="ord-rc-vendor"&gt;' + esc(vendorLabel(g.vendor)) + ' &lt;span class="ord-zone-count"&gt;' + esc(t('ordDueCountFmt', { n: g.pairs.length })) + '&lt;/span&gt;&lt;/span&gt;' +
+      '&lt;button type="button" class="ord-rc-copy" data-act="rc-copy" data-idx="' + gi + '"&gt;' + esc(t('ordRecheckCopy')) + '&lt;/button&gt;&lt;/div&gt;' +
+      '&lt;pre class="ord-rc-pre" data-raw-memo="1"&gt;' + esc(g.text) + '&lt;/pre&gt;' +
+      '&lt;div class="ord-rc-items"&gt;';
+    g.pairs.forEach(function (p) {
+      var key = p.item.id + '|' + g.vendor;
+      var busy = !!(state.order.priceBusy &amp;&amp; state.order.priceBusy[key]);
+      var ageTxt = p.lastConfirmed ? t('ordRecheckLastFmt', { d: p.lastConfirmed, age: p.ageDays }) : t('ordRecheckLastNever');
+      html += '&lt;div class="ord-rc-row" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"&gt;' +
+        '&lt;div class="ord-rc-info"&gt;&lt;div class="ord-rc-name"&gt;' + esc(ordItemTitle(p.item)) + '&lt;/div&gt;' +
+        '&lt;div class="ord-rc-sub"&gt;' + esc(ageTxt) + ' · ' + esc(ordUnitLabel(p.unit || '')) + '&lt;/div&gt;&lt;/div&gt;';
+      if (owner) {
+        html += '&lt;input type="number" inputmode="decimal" min="0" step="any" class="ord-rc-price" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '" aria-label="' + esc(t('ordRecheckNewPrice')) + '" value="' + esc(ordTrimNum(p.price)) + '"&gt;' +
+          '&lt;button type="button" class="ord-rc-save" data-act="rc-save" data-item="' + esc(p.item.id) + '" data-vendor="' + esc(g.vendor) + '"' + (busy ? ' disabled' : '') + '&gt;' + esc(busy ? t('ordRecheckSaving') : t('ordRecheckSave')) + '&lt;/button&gt;';
+      }
+      html += '&lt;/div&gt;';
+    });
+    html += '&lt;/div&gt;&lt;/div&gt;';
+  });
+  if (!owner) html += '&lt;div class="ord-rc-owner-note"&gt;' + esc(t('ordRecheckOwnerOnly')) + '&lt;/div&gt;';
+  listEl.innerHTML = html;
+}
+function openOrdRecheck() {
+  if (!state.order.data) return;
+  state.order.recheckOpen = true;
+  renderOrdRecheck();
+  $('ordRecheckBackdrop').hidden = false;
+  $('ordRecheckSheet').hidden = false;
+  $('ordRecheckSheet').scrollTop = 0;
+}
+function closeOrdRecheck() {
+  state.order.recheckOpen = false;
+  var sh = $('ordRecheckSheet'); if (!sh) return;
+  sh.hidden = true; $('ordRecheckBackdrop').hidden = true;
+}
+function ordRecheckCopy(idx) {
+  var g = ordRecheckGroups()[Number(idx)];
+  if (!g || !g.text) return;
+  var done = function () { showToast(t('ordRecheckCopied')); };
+  var fail = function () { if (approvalFallbackCopy(g.text)) done(); else showToast(t('ordRecheckCopyFail')); };
+  try {
+    if (navigator.clipboard &amp;&amp; typeof navigator.clipboard.writeText === 'function') { navigator.clipboard.writeText(g.text).then(done, fail); return; }
+  } catch (e) { /* fall through */ }
+  fail();
+}
+function ordRecheckSave(itemId, vendor) {
+  var key = itemId + '|' + vendor;
+  state.order.priceBusy = state.order.priceBusy || {};
+  if (state.order.priceBusy[key]) return;
+  var inp = null, ins = document.querySelectorAll('#ordRecheckList .ord-rc-price');
+  for (var i = 0; i &lt; ins.length; i++) { if (ins[i].getAttribute('data-item') === itemId &amp;&amp; ins[i].getAttribute('data-vendor') === vendor) { inp = ins[i]; break; } }
+  var price = Number(inp ? inp.value : '');
+  if (!(price &gt; 0)) { showToast(t('ordRecheckBadPrice')); return; }
+  state.order.priceBusy[key] = true;
+  renderOrdRecheck();
+  Bridge.updateOrderPrice(state.auth.token, { itemId: itemId, vendor: vendor, price: price }).then(function (res) {
+    delete state.order.priceBusy[key];
+    if (res &amp;&amp; res.ok) {
+      applyOrderingData(res);
+      showToast(t('ordRecheckSaved'));
+    } else if (res &amp;&amp; res.error === 'FORBIDDEN') { renderOrdRecheck(); showToast(t('ordRecheckOwnerOnly')); }
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdRecheck(); handleSessionExpired(); }
+    else { renderOrdRecheck(); showToast((res &amp;&amp; res.message) || t('ordRecheckSaveFail')); }
+  }, function () { delete state.order.priceBusy[key]; renderOrdRecheck(); showToast(t('ordRecheckSaveFail')); });
+}
+
+/* ---- 품목 설정 시트 (수기 품목 등록 · 체크 주기/거래처 수정 — owner) ---- */
+function ordFormError(msg) { var el = $('orfError'); if (!el) return; el.textContent = msg || ''; el.hidden = !msg; }
+function renderOrfCategories() {
+  var sel = $('orfCategory'); if (!sel) return;
+  var cats = (state.order.data &amp;&amp; state.order.data.categories) || [];
+  sel.innerHTML = cats.map(function (c) { return '&lt;option value="' + esc(c) + '"&gt;' + esc(orderCatLabel(c)) + '&lt;/option&gt;'; }).join('');
+}
+function renderOrfZones() {
+  var sel = $('orfZone'); if (!sel) return;
+  var zones = (state.order.data &amp;&amp; Array.isArray(state.order.data.zones) &amp;&amp; state.order.data.zones.length) ? state.order.data.zones : ORD_ZONES;
+  sel.innerHTML = zones.map(function (z) { return '&lt;option value="' + esc(z) + '"&gt;' + esc(ordZoneLabel(z)) + '&lt;/option&gt;'; }).join('');
+}
+function renderOrfVendors() {
+  var f = state.order.form;
+  var wrap = $('orfVendors'); if (!wrap) return;
+  var opts = ((state.order.data &amp;&amp; state.order.data.vendors) || []).map(function (v) { return '&lt;option value="' + esc(v) + '"&gt;&lt;/option&gt;'; }).join('');
+  wrap.innerHTML = '&lt;datalist id="ordVendorOptions"&gt;' + opts + '&lt;/datalist&gt;' + (f.vendors || []).map(function (v, i) {
+    return '&lt;div class="ord-form-vendor-row" data-idx="' + i + '" data-confirmed="' + esc(v.lastConfirmed || '') + '"&gt;' +
+      '&lt;input class="text-input orf-v-item" list="ordVendorOptions" type="text" placeholder="' + esc(t('ordFieldVendorName')) + '" value="' + esc(v.vendor || '') + '"&gt;' +
+      '&lt;input class="text-input orf-p-item" type="number" inputmode="decimal" min="0" step="any" placeholder="' + esc(t('ordFieldPrice')) + '" value="' + esc(v.price === undefined || v.price === null ? '' : v.price) + '"&gt;' +
+      '&lt;input class="text-input orf-u-item" type="text" placeholder="' + esc(t('ordFieldVendorUnit')) + '" value="' + esc(v.unit || '') + '"&gt;' +
+      '&lt;input class="text-input orf-o-item" type="text" placeholder="' + esc(t('ordFieldVendorOrderName')) + '" value="' + esc(v.orderName || '') + '"&gt;' +
+      '&lt;button type="button" class="ord-rm-btn" data-act="rmvendor" data-idx="' + i + '"&gt;' + esc(t('ordRemove')) + '&lt;/button&gt;&lt;/div&gt;';
+  }).join('');
+}
+function ordOpenForm(it) {
+  var f = state.order.form;
+  f.open = true; f.row = it ? it.row : 0; f.id = it ? it.id : ''; f.busy = false;
+  f.vendors = (it &amp;&amp; it.vendors &amp;&amp; it.vendors.length) ? it.vendors.map(function (v) {
+    var onRaw = (it.orderNames &amp;&amp; it.orderNames[v.vendor]) ? String(it.orderNames[v.vendor]) : '';
+    return { vendor: v.vendor, price: v.price, unit: v.unit || '', lastConfirmed: v.lastConfirmed || '', orderName: onRaw };
+  }) : [{ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' }];
+  f.active = it ? !!it.active : true;
+  renderOrfCategories(); renderOrfZones();
+  $('ordItemSheetTitle').textContent = it ? t('ordFormTitle') : t('ordFormNewTitle');
+  $('orfName').value = it ? (it.name || '') : '';
+  $('orfNameKo').value = it ? (it.nameKo || '') : '';
+  $('orfNameTh').value = it ? (it.nameTh || '') : '';
+  $('orfCategory').value = (it &amp;&amp; it.category) ? it.category : '기타';
+  $('orfZone').value = it ? ordZoneOf(it) : '건식창고';
+  $('orfUnit').value = it ? (it.unit || '') : '';
+  $('orfCycle').value = it ? (it.cycleDays || 7) : 7;
+  $('orfNote').value = it ? (it.note || '') : '';
+  setToggle($('orfActive'), f.active);
+  ordFormError('');
+  renderOrfVendors();
+  $('ordItemBackdrop').hidden = false; $('ordItemSheet').hidden = false;
+  $('ordItemSheet').scrollTop = 0;
+}
+function closeOrdForm() {
+  var sh = $('ordItemSheet'); if (!sh) return;
+  sh.hidden = true; $('ordItemBackdrop').hidden = true;
+  state.order.form.open = false; state.order.form.busy = false;
+}
+function ordSaveForm() {
+  var f = state.order.form; if (f.busy || !f.open) return;
+  var name = ($('orfName').value || '').trim();
+  if (!name) { ordFormError(t('ordErrName')); return; }
+  var cycle = Math.round(Number($('orfCycle').value));
+  if (!(cycle &gt;= 1 &amp;&amp; cycle &lt;= 365)) { ordFormError(t('ordErrCycle')); return; }
+  var rows = document.querySelectorAll('#orfVendors .ord-form-vendor-row');
+  var vendors = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    var vn = String(rows[i].querySelector('.orf-v-item').value || '').trim();
+    if (!vn) continue;
+    var pr = rows[i].querySelector('.orf-p-item').value;
+    var un = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    var onTxt = onEl ? String(onEl.value || '').trim() : '';
+    vendors.push({ vendor: vn, price: Number(pr) || 0, unit: un, lastConfirmed: rows[i].getAttribute('data-confirmed') || '', orderName: onTxt });
+  }
+  var payload = {
+    name: name, nameKo: ($('orfNameKo').value || '').trim(), nameTh: ($('orfNameTh').value || '').trim(),
+    category: $('orfCategory').value, storageZone: ($('orfZone').value || '').trim(), unit: ($('orfUnit').value || '').trim(),
+    cycleDays: cycle, active: !!f.active, note: ($('orfNote').value || '').trim(), vendors: vendors
+  };
+  if (f.row) payload.row = f.row;
+  if (f.id) payload.id = f.id;
+  f.busy = true; $('ordItemSave').disabled = true; ordFormError('');
+  Bridge.saveOrderItem(state.auth.token, payload).then(function (res) {
+    f.busy = false; $('ordItemSave').disabled = false;
+    if (res &amp;&amp; res.ok) { closeOrdForm(); applyOrderingData(res); showToast(t('ordSaved')); }
+    else if (res &amp;&amp; res.error === 'FORBIDDEN') ordFormError(t('ordOwnerOnly'));
+    else if (res &amp;&amp; (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeOrdForm(); handleSessionExpired(); }
+    else ordFormError((res &amp;&amp; res.message) || t('ordSaveFail'));
+  }, function () { f.busy = false; $('ordItemSave').disabled = false; ordFormError(t('ordSaveFail')); });
+}
+function syncOrfVendorsFromDom() {
+  var rows = document.querySelectorAll('#orfVendors .ord-form-vendor-row');
+  var f = state.order.form;
+  for (var i = 0; i &lt; rows.length; i++) {
+    var idx = Number(rows[i].getAttribute('data-idx'));
+    if (!f.vendors[idx]) continue;
+    f.vendors[idx].vendor = String(rows[i].querySelector('.orf-v-item').value || '').trim();
+    f.vendors[idx].price = rows[i].querySelector('.orf-p-item').value;
+    f.vendors[idx].unit = String(rows[i].querySelector('.orf-u-item').value || '').trim();
+    var onEl = rows[i].querySelector('.orf-o-item');
+    if (onEl) f.vendors[idx].orderName = String(onEl.value || '').trim();
+  }
+}
+
+/* ---------------- init ---------------- */
+function bindEvents() {
+  // tabs
+  var navs = document.querySelectorAll('.nav-btn');
+  for (var i = 0; i &lt; navs.length; i++) {
+    navs[i].addEventListener('click', function () { setTab(this.getAttribute('data-tab')); });
+  }
+  // language
+  var langBtns = document.querySelectorAll('#langToggle button');
+  for (var j = 0; j &lt; langBtns.length; j++) {
+    langBtns[j].addEventListener('click', function () { setLang(this.getAttribute('data-lang')); });
+  }
+  // login
+  $('loginBtn').addEventListener('click', doLogin);
+  $('loginPin').addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  $('loginId').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('loginPin').focus(); });
+  $('logoutBtn').addEventListener('click', doLogout);
+  // PIN 변경
+  $('pinChangeBtn').addEventListener('click', openPinSheet);
+  $('pinBannerBtn').addEventListener('click', openPinSheet);
+  $('pinCancel').addEventListener('click', closePinSheet);
+  $('pinBackdrop').addEventListener('click', closePinSheet);
+  $('pinSave').addEventListener('click', submitPinChange);
+  ['pinCurrent', 'pinNew', 'pinConfirm'].forEach(function (id) {
+    var el = $(id);
+    el.addEventListener('input', function () { this.value = String(this.value || '').replace(/[^0-9]/g, '').slice(0, 4); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter') submitPinChange(); });
+  });
+  // invoice upload
+  $('fileInput').addEventListener('change', onFilePicked);
+  var sampleBtn = $('sampleBtn');
+  if (sampleBtn) sampleBtn.addEventListener('click', function () {
+    setInvoiceFile(SAMPLE_RECEIPT_BASE64, 'image/png', 'sample_receipt.png', SAMPLE_RECEIPT_DATAURL);
+  });
+  $('submitBtn').addEventListener('click', function () { submitInvoice('unpaid'); });
+  $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
+  if ($('ocrErrorCard')) $('ocrErrorCard').addEventListener('click', function (ev) {
+    var tgt = ev.target;
+    if (!tgt || !tgt.closest) return;
+    if (tgt.closest('#ocrRetakeBtn')) retakeFromOcrError();
+    else if (tgt.closest('#ocrDocForceBtn')) forceRegisterSaleOrder();
+    else if (tgt.closest('#ocrDocCancelBtn')) cancelDocWarning();
+  });
+  $('resultCard').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
+    if (b &amp;&amp; !b.disabled) registerResultCash(false);
+  });
+  // invoice segment
+  var segBtns = document.querySelectorAll('#invSeg button');
+  for (var s = 0; s &lt; segBtns.length; s++) {
+    segBtns[s].addEventListener('click', function () {
+      state.invoice.view = this.getAttribute('data-view');
+      if (state.invoice.view === 'vendors' &amp;&amp; !state.invoice.expandedVendor) {
+        var folders = document.querySelectorAll('#vendorFolders .vendor-folder');
+        if (folders.length) state.invoice.expandedVendor = folders[0].getAttribute('data-vendor');
+      }
+      renderInvoices();
+    });
+  }
+  $('invList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.btn-pay') : null;
+    if (btn) { openPaySheet(btn.getAttribute('data-row')); return; }
+    var edBtn = ev.target.closest ? ev.target.closest('[data-inv-edit]') : null;
+    if (edBtn) { openInvoiceEdit(edBtn.getAttribute('data-inv-edit')); return; }
+    var dlBtn = ev.target.closest ? ev.target.closest('[data-inv-del]') : null;
+    if (dlBtn) { openInvoiceDelete(dlBtn.getAttribute('data-inv-del')); return; }
+  });
+  // v7.14(#18): 거래처 시트 목록에서도 수정·삭제
+  if ($('vendorSheetList')) $('vendorSheetList').addEventListener('click', function (ev) {
+    var edBtn = ev.target.closest ? ev.target.closest('[data-inv-edit]') : null;
+    if (edBtn) { openInvoiceEdit(edBtn.getAttribute('data-inv-edit')); return; }
+    var dlBtn = ev.target.closest ? ev.target.closest('[data-inv-del]') : null;
+    if (dlBtn) { openInvoiceDelete(dlBtn.getAttribute('data-inv-del')); return; }
+  });
+  // v7.14(#18): 인보이스 수정 시트 · 삭제 확인 시트
+  if ($('invEditCancel')) $('invEditCancel').addEventListener('click', closeInvoiceEdit);
+  if ($('invEditBackdrop')) $('invEditBackdrop').addEventListener('click', closeInvoiceEdit);
+  if ($('invEditSave')) $('invEditSave').addEventListener('click', submitInvoiceEdit);
+  if ($('invDelCancel')) $('invDelCancel').addEventListener('click', closeInvoiceDelete);
+  if ($('invDelBackdrop')) $('invDelBackdrop').addEventListener('click', closeInvoiceDelete);
+  if ($('invDelConfirm')) $('invDelConfirm').addEventListener('click', submitInvoiceDelete);
+  if ($('invDelItems')) $('invDelItems').addEventListener('click', function () {
+    if (!state.invoice.del || state.invoice.del.busy) return;
+    state.invoice.del.items = !state.invoice.del.items;
+    setToggle(this, state.invoice.del.items);
+  });
+  if ($('invDelDrive')) $('invDelDrive').addEventListener('click', function () {
+    if (!state.invoice.del || state.invoice.del.busy) return;
+    state.invoice.del.drive = !state.invoice.del.drive;
+    setToggle(this, state.invoice.del.drive);
+  });
+  $('invList').addEventListener('change', function (ev) {
+    var cb = ev.target &amp;&amp; ev.target.closest ? ev.target.closest('.inv-check') : null;
+    if (!cb) return;
+    if (!state.invoice.selected) state.invoice.selected = {};
+    var r = String(cb.getAttribute('data-row'));
+    if (cb.checked) state.invoice.selected[r] = true; else delete state.invoice.selected[r];
+    updateSelectAllUi();
+    renderApprovalBar();
+  });
+  $('invSelectAllBtn').addEventListener('click', function () {
+    var rows = selectableInvoicesInList();
+    var sel = state.invoice.selected || {};
+    var allOn = rows.length &gt; 0 &amp;&amp; rows.every(function (x) { return !!sel[String(x.row)]; });
+    if (allOn) state.invoice.selected = {};
+    else { var m = {}; rows.forEach(function (x) { m[String(x.row)] = true; }); state.invoice.selected = m; }
+    renderInvoices();
+  });
+  $('apOpenBtn').addEventListener('click', openApprovalSheet);
+  $('apCloseBtn').addEventListener('click', closeApprovalSheet);
+  $('approvalBackdrop').addEventListener('click', closeApprovalSheet);
+  $('apClearBtn').addEventListener('click', clearApprovalSelection);
+  $('apCopyBtn').addEventListener('click', copyApprovalText);
+  $('apLangSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-aplang]') : null;
+    if (!b) return;
+    setApprovalLang(b.getAttribute('data-aplang'));
+  });
+  $('apViewSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-apview]') : null;
+    if (!b) return;
+    setApprovalView(b.getAttribute('data-apview'));
+  });
+  $('apPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  // v7.4: 월간 마감 경영 보고서
+  $('execReportOpenBtn').addEventListener('click', openExecReport);
+  $('execCloseBtn').addEventListener('click', closeExecReport);
+  $('execPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  $('execReportSheet').addEventListener('click', function (ev) { if (ev.target === this) closeExecReport(); });
+  $('execLangSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-exlang]') : null;
+    if (!b) return;
+    setExecReportLang(b.getAttribute('data-exlang'));
+  });
+  $('vendorFolders').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.vendor-folder') : null;
+    if (!btn) return;
+    openVendorSheet(btn.getAttribute('data-vendor'));
+  });
+  $('vendorSheetClose').addEventListener('click', closeVendorSheet);
+  $('vendorBackdrop').addEventListener('click', closeVendorSheet);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' &amp;&amp; $('imgLightbox') &amp;&amp; !$('imgLightbox').hidden) return;
+    if (ev.key === 'Escape' &amp;&amp; state.report.exec &amp;&amp; state.report.exec.open) closeExecReport();
+    else if (ev.key === 'Escape' &amp;&amp; state.invoice.approval &amp;&amp; state.invoice.approval.open) closeApprovalSheet();
+    else if (ev.key === 'Escape' &amp;&amp; state.invoice.vendorSheet &amp;&amp; state.invoice.vendorSheet.open) closeVendorSheet();
+    else if (ev.key === 'Escape' &amp;&amp; state.invoice.del &amp;&amp; state.invoice.del.open) closeInvoiceDelete();
+    else if (ev.key === 'Escape' &amp;&amp; state.invoice.edit &amp;&amp; state.invoice.edit.open) closeInvoiceEdit();
+  });
+  // pay sheet
+  $('payCancel').addEventListener('click', closePaySheet);
+  $('payBackdrop').addEventListener('click', closePaySheet);
+  $('payConfirm').addEventListener('click', confirmPay);
+  var payBtns = document.querySelectorAll('#payMethodSeg .seg-btn');
+  for (var p = 0; p &lt; payBtns.length; p++) {
+    payBtns[p].addEventListener('click', function () {
+      state.invoice.paySheet.method = this.getAttribute('data-method');
+      var all = document.querySelectorAll('#payMethodSeg .seg-btn');
+      for (var x = 0; x &lt; all.length; x++) all[x].classList.toggle('active', all[x] === this);
+    });
+  }
+  // attendance
+  $('btnIn').addEventListener('click', function () { onAttend('IN'); });
+  $('btnBreakOut').addEventListener('click', function () { onAttend('BREAK_OUT'); });
+  $('btnBreakIn').addEventListener('click', function () { onAttend('BREAK_IN'); });
+  $('btnOut').addEventListener('click', function () { onAttend('OUT'); });
+  // price period
+  var pSeg = document.querySelectorAll('#pricePeriodSeg button');
+  for (var k = 0; k &lt; pSeg.length; k++) {
+    pSeg[k].addEventListener('click', function () {
+      state.report.pricePeriod = this.getAttribute('data-period');
+      renderPriceTrends();
+    });
+  }
+  // v7: notices card (attendance tab)
+  $('noticeToggle').addEventListener('click', function () {
+    state.notices.open = !state.notices.open;
+    renderNotices();
+    if (state.notices.open &amp;&amp; !state.notices.loaded) loadNotices(false);
+  });
+  $('noticeToggle').addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); this.click(); }
+  });
+  $('noticeFilter').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.filter-chip') : null;
+    if (!b) return;
+    state.notices.filter = b.getAttribute('data-filter') || 'ALL';
+    renderNotices();
+  });
+  // v7: staff admin tab
+  $('staffAddBtn').addEventListener('click', function () { openStaffSheet(null); });
+  $('staffList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var card = btn.closest('.staff-card'); if (!card) return;
+    var id = card.getAttribute('data-staff');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openStaffSheet(findStaff(id));
+    else if (act === 'payslip') { $('payslipStaff').value = id; openPayslip(id, $('payslipMonth').value); }
+    else if (act === 'pin') resetPinFor(id);
+  });
+  $('staffCancel').addEventListener('click', closeStaffSheet);
+  $('staffBackdrop').addEventListener('click', closeStaffSheet);
+  $('staffSave').addEventListener('click', saveStaffForm);
+  $('sfPerms').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.toggle-btn') : null;
+    if (!b) return;
+    var k = b.getAttribute('data-perm');
+    state.staff.form.perms[k] = !state.staff.form.perms[k];
+    setToggle(b, state.staff.form.perms[k]);
+  });
+  $('sfSc').addEventListener('click', function () {
+    state.staff.form.sc = !state.staff.form.sc;
+    setToggle(this, state.staff.form.sc);
+  });
+  $('sfComp').addEventListener('input', renderCompSummary);
+  // v7.10: 병가 기록 (점주 전용)
+  if ($('sickAddBtn')) $('sickAddBtn').addEventListener('click', openSickSheet);
+  if ($('sickStaffList')) $('sickStaffList').addEventListener('click', onSickListClick);
+  if ($('sickFormerList')) $('sickFormerList').addEventListener('click', onSickListClick);
+  if ($('sickCancel')) $('sickCancel').addEventListener('click', closeSickSheet);
+  if ($('sickBackdrop')) $('sickBackdrop').addEventListener('click', closeSickSheet);
+  if ($('sickSave')) $('sickSave').addEventListener('click', saveSickForm);
+  if ($('skCert')) $('skCert').addEventListener('click', function () { state.staff.sick.cert = !state.staff.sick.cert; setToggle(this, state.staff.sick.cert); });
+  if ($('skStart')) $('skStart').addEventListener('change', renderSickFormPreview);
+  if ($('skStart')) $('skStart').addEventListener('input', renderSickFormPreview);
+  if ($('skEnd')) $('skEnd').addEventListener('change', renderSickFormPreview);
+  if ($('skEnd')) $('skEnd').addEventListener('input', renderSickFormPreview);
+  // v7.11: 근태 수정 요청 (직원) · 근태 조회/보정 (점주)
+  if ($('attFixOpenBtn')) $('attFixOpenBtn').addEventListener('click', openAttFixSheet);
+  if ($('afCancel')) $('afCancel').addEventListener('click', closeAttFixSheet);
+  if ($('attFixBackdrop')) $('attFixBackdrop').addEventListener('click', closeAttFixSheet);
+  if ($('afSubmit')) $('afSubmit').addEventListener('click', submitAttFix);
+  if ($('attOvSearchBtn')) $('attOvSearchBtn').addEventListener('click', attOvSubmitSearch);
+  if ($('attOvPendingList')) $('attOvPendingList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    if (act === 'approve' || act === 'reject') reviewAttFix(b.getAttribute('data-id'), act);
+  });
+  if ($('attOvAdminBtn')) $('attOvAdminBtn').addEventListener('click', openAttOvAdminSheet);
+  if ($('aoCancel')) $('aoCancel').addEventListener('click', closeAttOvAdminSheet);
+  if ($('attOvAdminBackdrop')) $('attOvAdminBackdrop').addEventListener('click', closeAttOvAdminSheet);
+  if ($('aoSave')) $('aoSave').addEventListener('click', submitAttOvAdmin);
+  // v7: holidays admin
+  $('holidayAddBtn').addEventListener('click', function () { openHolidaySheet(null); });
+  $('adminHolidayList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) return;
+    var row = btn.closest('.admin-row'); if (!row) return;
+    var r = row.getAttribute('data-row');
+    var act = btn.getAttribute('data-act');
+    if (act === 'edit') openHolidaySheet(findHoliday(r));
+    else if (act === 'del') deleteHolidayRow(r);
+  });
+  $('holidayCancel').addEventListener('click', closeHolidaySheet);
+  $('holidayBackdrop').addEventListener('click', closeHolidaySheet);
+  $('holidaySave').addEventListener('click', saveHolidayForm);
+  // v7: notices admin
+  $('noticeAddBtn').addEventListener('click', function () { openNoticeSheet(null); });
+  $('adminNoticeList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (btn) {
+      ev.stopPropagation();
+      var row = btn.closest('.admin-row'); if (!row) return;
+      var r = row.getAttribute('data-row');
+      var act = btn.getAttribute('data-act');
+      if (act === 'edit') openNoticeSheet(findNotice(r));
+      else if (act === 'pin') toggleNoticePin(r);
+      else if (act === 'del') deleteNoticeRow(r);
+      return;
+    }
+    var rowEl = ev.target.closest ? ev.target.closest('.notice-admin-row') : null;
+    if (!rowEl) return;
+    openNoticeView(findNoticeAny(rowEl.getAttribute('data-row')) || findNoticeAny(rowEl.getAttribute('data-id')));
+  });
+  $('adminNoticeList').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' &amp;&amp; ev.key !== ' ') return;
+    var main = ev.target.closest ? ev.target.closest('.notice-row-main') : null;
+    if (!main) return;
+    ev.preventDefault();
+    var rowEl = main.closest('.notice-admin-row'); if (!rowEl) return;
+    openNoticeView(findNoticeAny(rowEl.getAttribute('data-row')) || findNoticeAny(rowEl.getAttribute('data-id')));
+  });
+  $('noticeViewClose').addEventListener('click', closeNoticeView);
+  $('noticeViewCloseX').addEventListener('click', closeNoticeView);
+  $('noticeViewBackdrop').addEventListener('click', closeNoticeView);
+  // v7.15(#19) 공지 첨부 이미지 — 탭 확대(라이트박스) · 실패 fallback · Drive 공유 힌트
+  if ($('noticeList')) $('noticeList').addEventListener('click', function (ev) {
+    var img = ev.target &amp;&amp; ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) openNoticeLightbox(img.getAttribute('src'));
+  });
+  if ($('noticeList')) $('noticeList').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' &amp;&amp; ev.key !== ' ') return;
+    var img = ev.target &amp;&amp; ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) { ev.preventDefault(); openNoticeLightbox(img.getAttribute('src')); }
+  });
+  if ($('noticeViewImg')) $('noticeViewImg').addEventListener('click', function (ev) {
+    var img = ev.target &amp;&amp; ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) openNoticeLightbox(img.getAttribute('src'));
+  });
+  if ($('noticeViewImg')) $('noticeViewImg').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter' &amp;&amp; ev.key !== ' ') return;
+    var img = ev.target &amp;&amp; ev.target.closest ? ev.target.closest('img.notice-img') : null;
+    if (img) { ev.preventDefault(); openNoticeLightbox(img.getAttribute('src')); }
+  });
+  if ($('imgLightboxClose')) $('imgLightboxClose').addEventListener('click', closeNoticeLightbox);
+  if ($('imgLightbox')) $('imgLightbox').addEventListener('click', function (ev) {
+    if (ev.target === this || ev.target === $('imgLightboxStage')) closeNoticeLightbox();
+  });
+  if ($('nfLink')) {
+    $('nfLink').addEventListener('input', updateNoticeLinkHint);
+    $('nfLink').addEventListener('change', updateNoticeLinkHint);
+  }
+  $('noticeCancel').addEventListener('click', closeNoticeSheet);
+  $('noticeBackdrop').addEventListener('click', closeNoticeSheet);
+  $('noticeSave').addEventListener('click', saveNoticeForm);
+  $('nfPinned').addEventListener('click', function () { setToggle(this, !this.classList.contains('on')); });
+  // v7: payslip
+  $('payslipOpenBtn').addEventListener('click', function () { openPayslip($('payslipStaff').value, $('payslipMonth').value); });
+  $('psCloseBtn').addEventListener('click', closePayslip);
+  $('psPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if ($('imgLightbox') &amp;&amp; !$('imgLightbox').hidden) { closeNoticeLightbox(); return; }
+    if (state.payslip.open) closePayslip();
+    else if (state.order.form &amp;&amp; state.order.form.open) closeOrdForm();
+    else if (state.notices.view &amp;&amp; state.notices.view.open) closeNoticeView();
+    else if (state.staff.form.open) closeStaffSheet();
+    else if (state.staff.holiday.open) closeHolidaySheet();
+    else if (state.staff.notice.open) closeNoticeSheet();
+    else if (state.staff.sick &amp;&amp; state.staff.sick.open) closeSickSheet();
+  });
+}
+function bindV78Events() {
+  // 지출 내역 대분류 분리 보기
+  if ($('expDetailToggle')) $('expDetailToggle').addEventListener('click', function () {
+    var ex = state.report.exp || (state.report.exp = { open: false, group: '' });
+    ex.open = !ex.open;
+    renderExpenseDetail();
+  });
+  if ($('expGroupList')) $('expGroupList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.exp-group-row') : null;
+    if (!b) return;
+    var g = b.getAttribute('data-group');
+    var ex = state.report.exp;
+    ex.group = (ex.group === g) ? '' : g;
+    renderExpenseDetail();
+  });
+  if ($('expGroupItems')) $('expGroupItems').addEventListener('click', function (ev) {
+    if (ev.target.closest &amp;&amp; ev.target.closest('#expBackAllBtn')) {
+      state.report.exp.group = '';
+      renderExpenseDetail();
+    }
+  });
+  // 발주 관리 (v7.8 기본 + v7.9 동선 개편)
+  if ($('ordShowAllBtn')) $('ordShowAllBtn').addEventListener('click', function () { state.order.showAll = !state.order.showAll; renderOrdering(); });
+  function ordHandleItemClick(ev) {
+    // 재확인 빨간 배지 클릭 → 단가 재확인 시트
+    var sb = ev.target.closest ? ev.target.closest('.ord-stale-btn') : null;
+    if (sb) { openOrdRecheck(); return; }
+    var b = ev.target.closest ? ev.target.closest('.ord-check') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-item');
+    if (!id) { var itemEl = b.closest ? b.closest('.ord-item') : null; id = itemEl ? itemEl.getAttribute('data-item') : ''; }
+    if (!id) return;
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0);
+    if (state.order.sel[id]) delete state.order.sel[id]; else state.order.sel[id] = true;
+    renderOrdering();
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  }
+  if ($('ordItemList')) $('ordItemList').addEventListener('click', ordHandleItemClick);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('click', ordHandleItemClick);
+  function ordHandleItemInput(ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute) return;
+    var id = el.getAttribute('data-item'); if (!id) return;
+    if (el.classList.contains('ord-stock-input')) state.order.stock[id] = el.value;
+    else if (el.classList.contains('ord-qty-input')) state.order.qty[id] = el.value;
+    updateOrdSubmitUi();
+  }
+  function ordHandleItemChange(ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute || !el.classList.contains('ord-qty-input')) return;
+    // 수량 입력 완료(blur/Enter) → 체크 완료 항목으로 하단 접기 이동
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0);
+    renderOrdering();
+    try { window.scrollTo(0, y); } catch (e) { /* ignore */ }
+  }
+  if ($('ordItemList')) $('ordItemList').addEventListener('input', ordHandleItemInput);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('input', ordHandleItemInput);
+  if ($('ordItemList')) $('ordItemList').addEventListener('change', ordHandleItemChange);
+  if ($('ordDoneList')) $('ordDoneList').addEventListener('change', ordHandleItemChange);
+  if ($('ordSearch')) $('ordSearch').addEventListener('input', function () {
+    state.order.search = this.value || '';
+    if ($('ordSearchClear')) $('ordSearchClear').hidden = !String(state.order.search).trim();
+    renderOrdering();
+  });
+  if ($('ordSearchClear')) $('ordSearchClear').addEventListener('click', function () {
+    state.order.search = '';
+    if ($('ordSearch')) $('ordSearch').value = '';
+    this.hidden = true;
+    renderOrdering();
+  });
+  if ($('ordZoneTabs')) $('ordZoneTabs').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.ord-zone-tab') : null;
+    if (!b) return;
+    var z = b.getAttribute('data-zone') || '';
+    state.order.zone = (z === '' || state.order.zone === z) ? '' : z;
+    renderOrdering();
+  });
+  if ($('ordDoneToggle')) $('ordDoneToggle').addEventListener('click', function () { state.order.doneOpen = !state.order.doneOpen; renderOrdering(); });
+  if ($('ordRecheckBtn')) $('ordRecheckBtn').addEventListener('click', openOrdRecheck);
+  if ($('ordRecheckClose')) $('ordRecheckClose').addEventListener('click', closeOrdRecheck);
+  if ($('ordRecheckBackdrop')) $('ordRecheckBackdrop').addEventListener('click', closeOrdRecheck);
+  if ($('ordRecheckList')) $('ordRecheckList').addEventListener('click', function (ev) {
+    var c = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!c) return;
+    var act = c.getAttribute('data-act');
+    if (act === 'rc-copy') ordRecheckCopy(c.getAttribute('data-idx'));
+    else if (act === 'rc-save') ordRecheckSave(c.getAttribute('data-item'), c.getAttribute('data-vendor'));
+  });
+  if ($('ordSubmitBtn')) $('ordSubmitBtn').addEventListener('click', ordSubmit);
+  if ($('ordPendingList')) $('ordPendingList').addEventListener('click', function (ev) {
+    if (ev.target.closest &amp;&amp; ev.target.closest('#ordApproveAllBtn')) { ordApproveAll(); return; }
+    var b = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!b) return;
+    var act = b.getAttribute('data-act');
+    var row = b.getAttribute('data-row');
+    if (act === 'vendor') {
+      if (!state.order.pendingEdit[row]) state.order.pendingEdit[row] = {};
+      state.order.pendingEdit[row].vendor = b.getAttribute('data-vendor');
+      renderOrdering();
+    } else if (act === 'approve') ordApproveOne(row);
+    else if (act === 'cancel') ordCancelRow(row);
+  });
+  if ($('ordPendingList')) $('ordPendingList').addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || !el.getAttribute) return;
+    if (el.getAttribute('data-field') !== 'qty') return;
+    var row = el.getAttribute('data-row');
+    if (!state.order.pendingEdit[row]) state.order.pendingEdit[row] = {};
+    state.order.pendingEdit[row].qty = el.value;
+  });
+  if ($('ordMsgList')) $('ordMsgList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act="copy"]') : null;
+    if (!b) return;
+    ordCopyMsg(b.getAttribute('data-idx'));
+  });
+  if ($('ordMasterList')) $('ordMasterList').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act="edit"]') : null;
+    if (!b) return;
+    ordOpenForm(ordItemById(b.getAttribute('data-item')));
+  });
+  if ($('ordAddItemBtn')) $('ordAddItemBtn').addEventListener('click', function () { ordOpenForm(null); });
+  if ($('ordItemCancel')) $('ordItemCancel').addEventListener('click', closeOrdForm);
+  if ($('ordItemBackdrop')) $('ordItemBackdrop').addEventListener('click', closeOrdForm);
+  if ($('ordItemSave')) $('ordItemSave').addEventListener('click', ordSaveForm);
+  if ($('orfActive')) $('orfActive').addEventListener('click', function () { state.order.form.active = !state.order.form.active; setToggle(this, state.order.form.active); });
+  if ($('orfAddVendorBtn')) $('orfAddVendorBtn').addEventListener('click', function () {
+    syncOrfVendorsFromDom();
+    state.order.form.vendors.push({ vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' });
+    renderOrfVendors();
+  });
+  if ($('orfVendors')) $('orfVendors').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-act="rmvendor"]') : null;
+    if (!b) return;
+    syncOrfVendorsFromDom();
+    var idx = Number(b.getAttribute('data-idx'));
+    var vs = state.order.form.vendors;
+    if (vs.length &gt; 1) vs.splice(idx, 1);
+    else vs[0] = { vendor: '', price: '', unit: '', lastConfirmed: '', orderName: '' };
+    renderOrfVendors();
+  });
+  if ($('orfVendors')) $('orfVendors').addEventListener('input', syncOrfVendorsFromDom);
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape') return;
+    if (state.order.recheckOpen) closeOrdRecheck();
+  });
+}
+function initApp() {
+  document.body.classList.toggle('demo', IS_DEMO);
+  bindEvents();
+  bindV78Events();
+  setLang(getSavedLang());
+  updateClock();
+  setInterval(updateClock, 1000);
+  state.auth.deviceId = getDeviceId();
+
+  var token = loadToken();
+  if (token) {
+    Bridge.getSession(token).then(function (res) {
+      if (res &amp;&amp; res.ok &amp;&amp; res.session) enterApp(res.session, token, true);
+      else { clearToken(); showLogin(); }
+    }, function () { clearToken(); showLogin(); });
+  } else {
+    showLogin();
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp); else initApp();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</textarea></body></html>
