@@ -957,6 +957,65 @@ body.img-lightbox-open{overflow:hidden}
 .exp-item-status{font-size:9px; text-align:right; color:var(--muted)}
 .exp-item-status.unpaid{color:#B45309; font-weight:700}
 
+/* ---------- v7.17(#23): 인보이스 결제 기한 D-day 배지 + 결제 임박 전용 칸 ---------- */
+.inv-badge.due-soon{background:#FDE9C8; color:#8A4B00}
+.inv-badge.due-today{background:#FFD9C7; color:#A1300F}
+.inv-badge.due-overdue{background:var(--red-bg); color:var(--red)}
+.inv-badge.due-up{background:#E3ECF4; color:var(--denim)}
+.paydue-card{padding:12px; margin-bottom:10px; border:1.5px solid #E5B25D; background:#FFF9EC}
+.paydue-card[hidden]{display:none}
+.paydue-head{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px}
+.paydue-title{font-size:13.5px; font-weight:800; color:#8A4B00}
+.paydue-sub{font-size:10.5px; color:#6B5A3A; margin-top:1px}
+.paydue-total{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; padding:8px 10px; border-radius:11px; background:#fff; border:1px solid var(--line); margin-bottom:4px}
+.paydue-total .amt{font-size:16px; font-weight:800; font-variant-numeric:tabular-nums}
+.paydue-total .cnt{font-size:10.5px; color:var(--muted); font-weight:700}
+.due-item{display:flex; gap:8px; align-items:center; padding:9px 0; border-bottom:1px dashed var(--line)}
+.due-item:last-child{border-bottom:0}
+.due-main{min-width:0; flex:1}
+.due-vendor{font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.due-meta{font-size:9.5px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.due-side{display:flex; flex-direction:column; align-items:flex-end; gap:4px; flex-shrink:0}
+.due-amt{font-size:12.5px; font-weight:800; font-variant-numeric:tabular-nums}
+.due-row-badges{display:flex; gap:4px; flex-wrap:wrap; margin-top:3px}
+
+/* ---------- v7.17(#24): 관리자 휴무 현황(대체휴무·연차·병가) 통합 ---------- */
+.admin-leave-card{padding:12px 13px}
+.al-list{margin-top:8px}
+.al-row{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid var(--line)}
+.al-row:last-child{border-bottom:0}
+.al-name{font-size:12px; font-weight:700; min-width:0; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.al-cols{display:flex; gap:5px; flex-shrink:0}
+.al-col{display:flex; flex-direction:column; align-items:center; min-width:58px; padding:4px 5px; border-radius:9px; background:var(--cream); border:1px solid var(--line)}
+.al-k{font-size:8.5px; color:var(--muted); font-weight:700; white-space:nowrap}
+.al-v{font-size:10.5px; font-weight:800; white-space:nowrap}
+.al-v.none{color:var(--muted); font-weight:600}
+
+/* ---------- v7.17(#27): 다중 페이지 인보이스 사진 ---------- */
+.page-tools{margin-top:8px}
+.page-tools[hidden]{display:none}
+.page-strip{display:flex; gap:6px; overflow-x:auto; padding-bottom:2px}
+.page-thumb{position:relative; flex-shrink:0; width:62px; height:62px; border-radius:10px; overflow:hidden; border:2px solid var(--line); background:#fff; cursor:pointer}
+.page-thumb.active{border-color:var(--denim)}
+.page-thumb img{width:100%; height:100%; object-fit:cover; display:block}
+.page-thumb .pn{position:absolute; left:3px; top:3px; min-width:15px; height:15px; padding:0 3px; border-radius:8px; background:rgba(29,27,25,.72); color:#fff; font-size:9px; font-weight:800; display:flex; align-items:center; justify-content:center}
+.page-thumb .px{position:absolute; right:2px; top:2px; width:17px; height:17px; border-radius:50%; background:#fff; color:var(--red); font-size:11px; font-weight:800; line-height:1; display:flex; align-items:center; justify-content:center; box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.page-add-row{display:flex; align-items:center; gap:8px; margin-top:8px}
+.page-add-btn{flex:1; height:38px; border-radius:11px; border:1.5px dashed var(--denim); background:#EAF0F5; color:var(--denim); font-size:11.5px; font-weight:800; display:flex; align-items:center; justify-content:center; cursor:pointer}
+.page-hint{font-size:9.5px; color:var(--muted); margin-top:5px; line-height:1.45}
+.res-pages-chip{display:inline-block; margin-top:7px; padding:3px 9px; border-radius:999px; background:#EAF0F5; color:var(--denim); font-size:10px; font-weight:700}
+
+/* ---------- v7.17(#28): 급여명세서 언어 전환 (한/ไทย/မြန်မာ) ---------- */
+.ps-lang-row{display:flex; align-items:center; gap:8px; width:100%; max-width:720px; margin-bottom:8px; flex-wrap:wrap}
+.ps-lang-seg{display:flex; gap:4px; background:rgba(255,255,255,.94); border-radius:12px; padding:3px; box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.ps-lang-seg button{height:34px; padding:0 12px; border-radius:9px; font-size:12px; font-weight:800; color:var(--muted); white-space:nowrap}
+.ps-lang-seg button.active{background:var(--denim); color:#fff}
+.ps-lang-note{font-size:10px; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.ps-src{display:inline-block; margin-top:6px; padding:2px 7px; border-radius:999px; background:#EAF0F5; color:var(--denim); font-size:9.5px; font-weight:700}
+.ps-status{display:inline-block; margin-left:6px; padding:2px 7px; border-radius:999px; background:#FDE9C8; color:#8A4B00; font-size:9.5px; font-weight:700}
+.ps-memo{font-size:10.5px; color:#333; margin-top:4px; line-height:1.55; word-break:break-word}
+@media print{ .ps-lang-row{display:none !important} }
+
 /* ---------- v7.8: 발주 관리 (발주 탭) ---------- */
 .bottom-nav.nav-5{grid-template-columns:repeat(5,1fr); gap:3px; padding-left:8px; padding-right:8px}
 .bottom-nav.nav-5 .nav-btn{font-size:9px}
@@ -1299,6 +1358,15 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
           <img id="previewImg" alt="receipt preview">
           <label class="preview-change" for="fileInput" data-i18n="uploadChange">다른 사진 선택</label>
         </div>
+        <!-- v7.17(#27): 다중 페이지 인보이스 사진 (2장 이상 한 건으로 합산 OCR · 마지막 페이지 합계 기준 검산) -->
+        <div class="page-tools" id="pageTools" hidden>
+          <div class="page-strip" id="pageStrip"></div>
+          <div class="page-add-row">
+            <label class="page-add-btn" id="addPageBtn" for="fileInputMulti"><span id="addPageText">사진 추가</span></label>
+            <input type="file" id="fileInputMulti" accept="image/*" multiple hidden>
+          </div>
+          <div class="page-hint" id="pageHint" data-i18n="pageHint">2장 이상이면 한 건으로 합산 등록 — 마지막 페이지 합계로 검산합니다.</div>
+        </div>
         <button type="button" class="btn-sample demo-only" id="sampleBtn" data-i18n="sampleBtn">샘플 영수증으로 체험</button>
       </div>
 
@@ -1328,6 +1396,21 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
       </div>
 
       <div id="invListView">
+        <!-- v7.17(#23): 결제 임박 전용 칸 (D-3 이내·연체 미결제만 · 총액·건수·즉시 결제 완료) -->
+        <div class="card paydue-card" id="payDueCard" hidden>
+          <div class="paydue-head">
+            <div>
+              <div class="paydue-title" data-i18n="payDueTitle">결제 임박</div>
+              <div class="paydue-sub" id="payDueSub" data-i18n="payDueSub">D-3 이내 · 연체 미결제</div>
+            </div>
+            <span class="inv-chip" id="payDueChip">0</span>
+          </div>
+          <div class="paydue-total">
+            <span class="amt" id="payDueAmt">฿0</span>
+            <span class="cnt" id="payDueCnt">—</span>
+          </div>
+          <div id="payDueList"></div>
+        </div>
         <div class="card inv-list-card" id="invListCard">
           <div class="inv-list-head">
             <div>
@@ -1385,17 +1468,7 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
         <div class="att-break-warn" id="attBreakWarn" hidden>휴식 초과</div>
       </div>
 
-      <!-- v7.10: 직원 화면 — 대체휴무·연차 잔여만 표시 (병가 한도·잔여·사용일수는 표시하지 않음) -->
-      <div class="card leave-me-card" id="myLeaveCard">
-        <div class="att-me-top">
-          <span class="att-me-label" data-i18n="myLeaveTitle">내 휴무 현황</span>
-          <span class="leave-only-chip" data-i18n="myLeaveChip">대체휴무 · 연차</span>
-        </div>
-        <div class="att-summary-grid" style="grid-template-columns:1fr 1fr">
-          <div class="att-sum"><div class="k" data-i18n="myLeaveComp">대체휴무 잔여</div><div class="v" id="myLeaveComp">—</div></div>
-          <div class="att-sum"><div class="k" data-i18n="myLeaveAnnual">연차 잔여</div><div class="v" id="myLeaveAnnual">—</div></div>
-        </div>
-      </div>
+      <!-- v7.17(#24): 직원 화면 '내 휴무 현황' 카드 전체 삭제 — 대체휴무·연차·병가 잔여는 관리자(점주) 전용 -->
 
       <!-- v7.11: 출퇴근 누락 수정 요청 (직원 → 점주 승인) -->
       <div class="card attfix-card" id="attFixCard">
@@ -1580,6 +1653,14 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
           <select id="payslipMonth" class="sel-input" aria-label="month"></select>
         </div>
         <button type="button" class="btn-primary" id="payslipOpenBtn" style="height:44px; margin-top:0"><span data-i18n="payViewBtn">급여명세서 보기</span></button>
+      </div>
+      <!-- v7.17(#24): 관리자(점주) 전용 — 직원별 대체휴무 · 연차 · 병가 사용일수/잔여일수 통합 표시 -->
+      <div class="card admin-sec-card admin-leave-card" id="adminLeaveCard">
+        <div class="panel-head" style="margin-bottom:2px">
+          <span class="panel-title" data-i18n="adminLeaveTitle">휴무 현황 (관리자)</span>
+          <span class="panel-sub" data-i18n="adminLeaveSub">대체휴무 · 연차 · 병가 — 사용일수 / 잔여일수</span>
+        </div>
+        <div class="al-list" id="adminLeaveList"></div>
       </div>
       <div class="sec-title"><span data-i18n="staffListTitle">직원 목록</span><button type="button" class="mini-btn primary" id="staffAddBtn" style="flex:0 0 auto; min-width:auto; padding:0 12px" data-i18n="staffAdd">직원 추가</button></div>
       <div id="staffList"></div>
@@ -2091,6 +2172,15 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
     <button type="button" id="psCloseBtn" data-i18n="payClose">닫기</button>
     <button type="button" id="psPrintBtn" class="primary" data-i18n="payPrint">인쇄 / PDF 저장</button>
   </div>
+  <!-- v7.17(#28): 급여명세서 출력 언어 전환 (한국어 / ไทย / မြန်မာ) — 선택 언어로 전체 문서·인쇄/PDF -->
+  <div class="ps-lang-row">
+    <div class="ps-lang-seg" id="psLangSeg" role="group" aria-label="Payslip language">
+      <button type="button" data-pslang="ko">한</button>
+      <button type="button" data-pslang="th">ไทย</button>
+      <button type="button" data-pslang="my">မြန်မာ</button>
+    </div>
+    <span class="ps-lang-note" id="psLangNote"></span>
+  </div>
   <div class="ps-doc" id="psDoc"></div>
 </div>
 
@@ -2178,7 +2268,11 @@ var Bridge = {
   changePin: function (token, currentPin, newPin) { return gsRun('changePin', token, currentPin, newPin); },
   getMyAttendance: function (token) { return gsRun('getMyAttendance', token); },
   checkAttendance: function (token, action, lat, lng, deviceId, note) { return gsRun('checkAttendance', token, action, lat, lng, deviceId, note); },
-  uploadInvoice: function (token, base64, mimeType, fileName, note, allowSaleOrder) { return gsRun('uploadInvoice', token, base64, mimeType, fileName, note, allowSaleOrder === true); },
+  uploadInvoice: function (token, base64, mimeType, fileName, note, allowSaleOrder, extraPages) {
+    var args = [token, base64, mimeType, fileName, note, allowSaleOrder === true];
+    if (extraPages && extraPages.length) args.push(extraPages);   // v7.17(#27) 다중 페이지(2~N장)
+    return gsRun.apply(null, ['uploadInvoice'].concat(args));
+  },
   markInvoicePaid: function (token, rowOrInv, payMethod, paidDate) { return gsRun('markInvoicePaid', token, rowOrInv, payMethod, paidDate); },
   getInvoices: function (token) { return gsRun('getInvoices', token); },
   updateInvoice: function (token, payload) { return gsRun('updateInvoice', token, payload); },
@@ -2356,7 +2450,7 @@ var I18N = {
     staffErrName: '이름을 입력해 주세요.', staffErrDupId: '이미 사용 중인 직원 ID입니다.', staffErrId: '직원 ID는 영문·숫자로 입력해 주세요.',
     save: '저장', saving: '저장 중…', close: '닫기', edit: '수정', del: '삭제', openTxt: '열기',
     /* payslip */
-    payCardTitle: '급여명세서', payCardSub: '일할 SC 3% · 대체휴무 포함',
+    payCardTitle: '급여명세서', payCardSub: '급여·SC 정산 시트 확정값 기준',
     paySelectStaff: '직원 선택', paySelectMonth: '월 선택', payViewBtn: '급여명세서 보기',
     payTitle: '급여명세서', payDocTitle: '급여명세서 · Payslip · สลิปเงินเดือน',
     payMonth: '정산 월', payEmployee: '직원', payJob: '직군', payStaffId: '직원 ID',
@@ -2370,6 +2464,16 @@ var I18N = {
     payNote: '※ 기본급·팁·공제는 시트에 입력된 값만 표시합니다. SC 3%는 일일 매출×3%를 그날 SC 대상 출근 인원수로 나눈 금액의 출근일 합계입니다. SSO는 기본급×5%(상한 750 THB)입니다. 대체휴무는 방식 A(도래한 지정 공휴일마다 재직 직원 전원 +1일 · 공휴일로 쉰 날만 사용 1일 차감)로 계산합니다.',
     payScExcluded: 'SC 미대상 직군(마케팅 등) — 배분액 0', payGenAt: '생성 {ts}',
     payLoading: '불러오는 중…', payFail: '급여명세서를 불러오지 못했습니다.', payPrint: '인쇄 / PDF 저장', payClose: '닫기',
+    /* v7.17(#23) 인보이스 결제 기한 D-day · 결제 임박 */
+    payDueTitle: '결제 임박', payDueSub: 'D-3 이내 · 연체 미결제', payDueCountFmt: '{n}건',
+    dueDaysFmt: 'D-{n}', dueToday: 'D-DAY', dueOverdueFmt: '연체 +{n}일', dueDateLabel: '결제기한',
+    /* v7.17(#24) 관리자 휴무 현황 */
+    adminLeaveTitle: '휴무 현황 (관리자)', adminLeaveSub: '대체휴무 · 연차 · 병가 — 사용일수 / 잔여일수',
+    alComp: '대체휴무', alAnnual: '연차', alSick: '병가', alUsedLeftFmt: '사용 {u} · 잔여 {r}', alNone: '—', alSickNoJoinFmt: '기록 {n}일',
+    /* v7.17(#27) 다중 페이지 인보이스 사진 */
+    addPageBtn: '사진 추가 ({n}/{max})', pageMaxFmt: '{max}장까지 추가할 수 있습니다', pageRemove: '이 사진 빼기',
+    pageHint: '2장 이상이면 한 건으로 합산 등록 — 마지막 페이지 합계로 검산합니다.', pageHintMulti: '{n}장 합산 — 품목을 합치고 마지막 페이지 합계로 검산합니다.',
+    pageCountChip: '{n}장', pageAddedToast: '사진을 추가했습니다', resMultiPageNote: '한 건으로 합산 OCR · 마지막 페이지 합계로 검산',
     /* notices */
     noticeCardTitle: '공지·매뉴얼', noticeCardCount: '공지 {n} · 매뉴얼 {m}', noticeToggleOpen: '열기', noticeToggleClose: '접기',
     noticeFilterAll: '전체', noticeEmpty: '등록된 공지·매뉴얼이 없습니다.', noticeOpenLink: '링크 열기',
@@ -2625,7 +2729,7 @@ var I18N = {
     staffErrName: 'กรุณากรอกชื่อ', staffErrDupId: 'รหัสพนักงานนี้ถูกใช้แล้ว', staffErrId: 'รหัสพนักงานใช้ตัวอักษรหรือตัวเลข',
     save: 'บันทึก', saving: 'กำลังบันทึก…', close: 'ปิด', edit: 'แก้ไข', del: 'ลบ', openTxt: 'เปิด',
     /* payslip */
-    payCardTitle: 'สลิปเงินเดือน', payCardSub: 'SC 3% ตามวันทำงาน · รวมวันหยุดชดเชย',
+    payCardTitle: 'สลิปเงินเดือน', payCardSub: 'ค่าที่ยืนยันจากชีต เงินเดือน·SC',
     paySelectStaff: 'เลือกพนักงาน', paySelectMonth: 'เลือกเดือน', payViewBtn: 'ดูสลิปเงินเดือน',
     payTitle: 'สลิปเงินเดือน', payDocTitle: 'Payslip · สลิปเงินเดือน',
     payMonth: 'เดือน', payEmployee: 'พนักงาน', payJob: 'ตำแหน่ง', payStaffId: 'รหัสพนักงาน',
@@ -2639,6 +2743,16 @@ var I18N = {
     payNote: '※ เงินเดือนพื้นฐาน ทิป และรายการหัก แสดงเฉพาะค่าที่กรอกในชีต · SC 3% คำนวณจาก ยอดขายรายวัน × 3% ÷ จำนวนพนักงานที่เข้างานและรับ SC ในวันนั้น แล้วรวมเฉพาะวันที่พนักงานเข้างาน · ประกันสังคม = เงินเดือนพื้นฐาน × 5% (สูงสุด 750 บาท) · วันหยุดชดเชยคำนวณแบบวิธี A (พนักงานทุกคนได้ +1 วันเมื่อถึงวันหยุดที่กำหนด · หัก 1 วันเฉพาะวันที่ได้หยุดจริง)',
     payScExcluded: 'ไม่ได้รับ SC (เช่น ฝ่ายการตลาด) — ส่วนแบ่ง 0', payGenAt: 'สร้างเมื่อ {ts}',
     payLoading: 'กำลังโหลด…', payFail: 'โหลดสลิปเงินเดือนไม่สำเร็จ', payPrint: 'พิมพ์ / บันทึก PDF', payClose: 'ปิด',
+    /* v7.17(#23) กำหนดชำระ D-day · ใกล้ครบกำหนด */
+    payDueTitle: 'ใกล้ครบกำหนดชำระ', payDueSub: 'เหลือ ≤3 วัน · เกินกำหนด (ยังไม่จ่าย)', payDueCountFmt: '{n} รายการ',
+    dueDaysFmt: 'D-{n}', dueToday: 'D-DAY', dueOverdueFmt: 'เกินกำหนด +{n} วัน', dueDateLabel: 'ครบกำหนด',
+    /* v7.17(#24) สถานะวันหยุด (ผู้จัดการ) */
+    adminLeaveTitle: 'สถานะวันหยุด (ผู้จัดการ)', adminLeaveSub: 'วันหยุดชดเชย · ลาพักร้อน · ลาป่วย — ใช้แล้ว / คงเหลือ',
+    alComp: 'ชดเชย', alAnnual: 'พักร้อน', alSick: 'ลาป่วย', alUsedLeftFmt: 'ใช้ {u} · เหลือ {r}', alNone: '—', alSickNoJoinFmt: 'บันทึก {n} วัน',
+    /* v7.17(#27) รูปบิลหลายหน้า */
+    addPageBtn: 'เพิ่มรูป ({n}/{max})', pageMaxFmt: 'เพิ่มได้สูงสุด {max} รูป', pageRemove: 'ลบรูปนี้',
+    pageHint: '2 รูปขึ้นไปจะรวมเป็นบิลเดียว — ตรวจยอดจากหน้ารวมหน้าสุดท้าย', pageHintMulti: 'รวม {n} รูป — รวมรายการและตรวจยอดจากหน้าสุดท้าย',
+    pageCountChip: '{n} รูป', pageAddedToast: 'เพิ่มรูปแล้ว', resMultiPageNote: 'รวมเป็นบิลเดียว · ตรวจยอดจากหน้าสุดท้าย',
     /* notices */
     noticeCardTitle: 'ประกาศและคู่มือ', noticeCardCount: 'ประกาศ {n} · คู่มือ {m}', noticeToggleOpen: 'เปิด', noticeToggleClose: 'ปิด',
     noticeFilterAll: 'ทั้งหมด', noticeEmpty: 'ยังไม่มีประกาศหรือคู่มือ', noticeOpenLink: 'เปิดลิงก์',
@@ -2901,7 +3015,7 @@ var I18N = {
     staffErrName: 'Please enter a name.', staffErrDupId: 'This staff ID is already in use.', staffErrId: 'Staff ID must be letters and numbers.',
     save: 'Save', saving: 'Saving…', close: 'Close', edit: 'Edit', del: 'Delete', openTxt: 'Open',
     /* payslip */
-    payCardTitle: 'Payslip', payCardSub: 'Prorated SC 3% · comp leave included',
+    payCardTitle: 'Payslip', payCardSub: 'Confirmed values from Payroll·SC sheet',
     paySelectStaff: 'Select staff', paySelectMonth: 'Select month', payViewBtn: 'View payslip',
     payTitle: 'Payslip', payDocTitle: 'Payslip · เงินเดือน',
     payMonth: 'Month', payEmployee: 'Staff', payJob: 'Position', payStaffId: 'Staff ID',
@@ -2915,6 +3029,16 @@ var I18N = {
     payNote: '※ Base, tips and deductions show only values entered in the sheet. SC 3% is daily sales × 3% divided by eligible staff who clocked in that day, summed over days worked. SSO is base × 5% (capped at 750 THB). Comp leave follows Method A (+1 day per due designated holiday for every active staff · 1 day used only for days off taken on a holiday).',
     payScExcluded: 'SC-exempt position (marketing etc.) — share 0', payGenAt: 'Generated {ts}',
     payLoading: 'Loading…', payFail: 'Failed to load payslip.', payPrint: 'Print / Save PDF', payClose: 'Close',
+    /* v7.17(#23) invoice due D-day · due soon */
+    payDueTitle: 'Payment due soon', payDueSub: 'Due within 3 days · overdue unpaid', payDueCountFmt: '{n} items',
+    dueDaysFmt: 'D-{n}', dueToday: 'D-DAY', dueOverdueFmt: 'Overdue +{n}d', dueDateLabel: 'Due',
+    /* v7.17(#24) admin leave status */
+    adminLeaveTitle: 'Leave status (admin)', adminLeaveSub: 'Comp leave · Annual · Sick — used / left',
+    alComp: 'Comp', alAnnual: 'Annual', alSick: 'Sick', alUsedLeftFmt: 'Used {u} · Left {r}', alNone: '—', alSickNoJoinFmt: '{n} days recorded',
+    /* v7.17(#27) multi-page invoice photos */
+    addPageBtn: 'Add photo ({n}/{max})', pageMaxFmt: 'Up to {max} photos', pageRemove: 'Remove photo',
+    pageHint: '2+ photos are combined as one invoice — totals verified from the last page.', pageHintMulti: '{n} photos combined — items merged, totals verified from the last page.',
+    pageCountChip: '{n} photos', pageAddedToast: 'Photo added', resMultiPageNote: 'Combined as one invoice · totals from the last page',
     /* notices */
     noticeCardTitle: 'Notices · Manuals', noticeCardCount: '{n} notices · {m} manuals', noticeToggleOpen: 'Open', noticeToggleClose: 'Collapse',
     noticeFilterAll: 'All', noticeEmpty: 'No notices or manuals yet.', noticeOpenLink: 'Open link',
@@ -3377,7 +3501,7 @@ var I18N = {
     del: 'ဖျက်ရန်',
     openTxt: 'ဖွင့်ရန်',
     payCardTitle: 'လစာစာရွက်',
-    payCardSub: 'နေ့အလိုက် SC 3% · အစားထိုးအနားရက် ပါဝင်',
+    payCardSub: 'လစာ·SC စာရင်းဇယားမှ အတည်ပြုတန်ဖိုး',
     paySelectStaff: 'ဝန်ထမ်း ရွေးရန်',
     paySelectMonth: 'လ ရွေးရန်',
     payViewBtn: 'လစာစာရွက် ကြည့်ရန်',
@@ -3418,6 +3542,32 @@ var I18N = {
     payFail: 'လစာစာရွက် ဖွင့်ယူ၍ မရပါ။',
     payPrint: 'ပရင့်ထုတ် / PDF သိမ်း',
     payClose: 'ပိတ်ရန်',
+    /* v7.17(#23) ငွေပေးရန် နီးစပ်နေသည် */
+    payDueTitle: 'ငွေပေးရန် နီးစပ်နေသည်',
+    payDueSub: '၃ ရက်အတွင်း · ကျော်လွန်နေသော မပေးရသေးဘေလ်များ',
+    payDueCountFmt: '{n} ခု',
+    dueDaysFmt: 'D-{n}',
+    dueToday: 'D-DAY',
+    dueOverdueFmt: 'ကျော်လွန် +{n} ရက်',
+    dueDateLabel: 'ပေးရမည့်ရက်',
+    /* v7.17(#24) ခွင့်ရက်အခြေအနေ (မန်နေဂျာ) */
+    adminLeaveTitle: 'ခွင့်ရက်အခြေအနေ (မန်နေဂျာ)',
+    adminLeaveSub: 'အစားထိုးအနားရက် · နှစ်စဉ်ခွင့် · ဖျားနာခွင့် — သုံးပြီး / ကျန်',
+    alComp: 'အစားထိုး',
+    alAnnual: 'နှစ်စဉ်',
+    alSick: 'ဖျားနာ',
+    alUsedLeftFmt: 'သုံး {u} · ကျန် {r}',
+    alNone: '—',
+    alSickNoJoinFmt: 'မှတ်တမ်း {n} ရက်',
+    /* v7.17(#27) ဘေလ်ဓာတ်ပုံ စာမျက်နှာများ */
+    addPageBtn: 'ဓာတ်ပုံ ထပ်ထည့် ({n}/{max})',
+    pageMaxFmt: 'ဓာတ်ပုံ {max} ပုံအထိ ထည့်နိုင်သည်',
+    pageRemove: 'ဤပုံကို ဖယ်ရန်',
+    pageHint: '၂ ပုံနှင့်အထက်ဆိုလျှင် တစ်ခုတည်းအဖြစ် ပေါင်းပြီး နောက်ဆုံးစာမျက်နှာ စုစုပေါင်းဖြင့် စစ်ဆေးသည်။',
+    pageHintMulti: 'ပုံ {n} ပုံ ပေါင်းစပ် — ပစ္စည်းများ ပေါင်း၍ နောက်ဆုံးစာမျက်နှာ စုစုပေါင်းဖြင့် စစ်ဆေးသည်။',
+    pageCountChip: '{n} ပုံ',
+    pageAddedToast: 'ဓာတ်ပုံ ထည့်ပြီးပါပြီ',
+    resMultiPageNote: 'တစ်ခုတည်းအဖြစ် ပေါင်းစပ် · နောက်ဆုံးစာမျက်နှာ စုစုပေါင်းဖြင့် စစ်ဆေး',
     noticeCardTitle: 'ကြေညာချက်·လမ်းညွှန်',
     noticeCardCount: 'ကြေညာချက် {n} · လမ်းညွှန် {m}',
     noticeToggleOpen: 'ဖွင့်ရန်',
@@ -4046,6 +4196,7 @@ var state = {
   pin: { busy: false },
   invoice: {
     base64: '', mimeType: 'image/jpeg', fileName: '', previewUrl: '', note: '',
+    pages: [], activePage: 0,
     loading: false, inFlight: false, result: null, ocrError: null, error: '', view: 'unpaid', list: [], expandedVendor: '', cashBusy: false,
     paySheet: { open: false, row: null, vendor: '', amount: 0, method: '현금', date: '', busy: false }, vendorSheet: { open: false, vendor: '' },
     selected: {}, approval: { open: false, lang: '', view: 'msg', text: '' },
@@ -4054,7 +4205,7 @@ var state = {
     docMode: ''
   },
   att: {
-    me: null, leave: null, logs: [], allLogs: [], fixes: [],
+    me: null, logs: [], allLogs: [], fixes: [],
     gps: { status: 'checking', distance: null, lat: null, lng: null, mode: '' }, busy: false, pending: '', seq: 0,
     fix: { open: false, busy: false }
   },
@@ -4075,7 +4226,7 @@ var state = {
     attovAdmin: { open: false, busy: false }
   },
   notices: { loaded: false, loading: false, list: [], open: false, filter: 'ALL', view: { open: false, id: '' } },
-  payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '' }
+  payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '', docLang: '' }
 };
 var TH_FIX_DUMMY = null;
 
@@ -4227,6 +4378,7 @@ function setLang(lang) {
   renderResult();
   renderOcrError();
   renderInvoices();
+  renderPageStrip();
   renderApprovalSheet();
   renderLoginTexts();
   renderPinTexts();
@@ -4287,11 +4439,15 @@ function showLogin() {
   state.invoice.list = []; state.invoice.result = null; state.invoice.view = 'unpaid'; state.invoice.expandedVendor = ''; state.invoice.cashBusy = false;
   // v7.12 — 로그아웃 시 선택 사진·OCR 오류 카드·진행 상태 초기화 (다른 계정에 이전 화면이 남지 않게)
   state.invoice.base64 = ''; state.invoice.previewUrl = ''; state.invoice.fileName = '';
+  state.invoice.pages = []; state.invoice.activePage = 0;
   state.invoice.ocrError = null; state.invoice.inFlight = false; state.invoice.loading = false;
   if ($('previewWrap')) $('previewWrap').hidden = true;
+  if ($('pageTools')) $('pageTools').hidden = true;
+  if ($('pageStrip')) $('pageStrip').innerHTML = '';
   if ($('dropzone')) $('dropzone').style.display = '';
   if ($('previewImg')) $('previewImg').removeAttribute('src');
   if ($('fileInput')) $('fileInput').value = '';
+  if ($('fileInputMulti')) $('fileInputMulti').value = '';
   if ($('invoiceNote')) $('invoiceNote').value = '';
   if ($('formError')) $('formError').hidden = true;
   if ($('ocrErrorCard')) { $('ocrErrorCard').hidden = true; $('ocrErrorCard').innerHTML = ''; }
@@ -4325,7 +4481,7 @@ function showLogin() {
   state.staff.attov = { loaded: false, loading: false, data: null, staffId: '', from: '', to: '', busy: {} };
   state.staff.attovAdmin = { open: false, busy: false };
   state.att.fixes = []; state.att.fix = { open: false, busy: false };
-  state.payslip = { open: false, loading: false, data: null, staffId: '', month: '', error: '' };
+  state.payslip = { open: false, loading: false, data: null, staffId: '', month: '', error: '', docLang: '' };
   if ($('payslipOverlay')) $('payslipOverlay').hidden = true;
   closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet(); closeNoticeView(); closeSickSheet(); closeAttFixSheet(); closeAttOvAdminSheet();
   $('resultCard').hidden = true;
@@ -4579,7 +4735,7 @@ function applyAttendance(res) {
   };
   if (res.logs) state.att.logs = res.logs;
   if (res.allLogs) state.att.allLogs = res.allLogs;
-  if (res.leave !== undefined) state.att.leave = res.leave;
+  // v7.17(#24): 직원 화면 휴무 현황(대체휴무·연차·병가) 전체 숨김 — 응답의 leave 는 사용하지 않는다
   if (res.fixRequests !== undefined) state.att.fixes = res.fixRequests || [];
   renderAttendance();
   renderFixMyList();
@@ -4608,11 +4764,7 @@ function renderAttendance() {
   var warn = $('attBreakWarn');
   if (me && me.breakOver) { warn.textContent = t('attBreakWarn', { n: limit }); warn.hidden = false; }
   else warn.hidden = true;
-  /* v7.10: 내 휴무 현황 — 대체휴무·연차 잔여만 표시 (병가 항목은 직원 화면에 없음) */
-  var lv = state.att.leave;
-  var lcEl = $('myLeaveComp'), laEl = $('myLeaveAnnual');
-  if (lcEl) lcEl.textContent = (lv && lv.compRemaining !== null && lv.compRemaining !== undefined) ? t('myLeaveDaysFmt', { n: lv.compRemaining }) : t('myLeaveNone');
-  if (laEl) laEl.textContent = (lv && lv.annualRemaining !== null && lv.annualRemaining !== undefined) ? t('myLeaveDaysFmt', { n: lv.annualRemaining }) : t('myLeaveNone');
+  /* v7.17(#24): 직원 화면 '내 휴무 현황' 카드 삭제 — 휴무 잔여는 관리자(점주) 화면에서만 표시 */
   var can = {
     IN: stt === 'none',
     BREAK_OUT: stt === 'working',
@@ -5040,11 +5192,59 @@ function renderGpsBadge() {
 }
 
 /* ---------------- invoice: upload + result ---------------- */
-function setInvoiceFile(base64, mimeType, fileName, previewUrl) {
-  state.invoice.base64 = base64 || '';
-  state.invoice.mimeType = mimeType || 'image/jpeg';
-  state.invoice.fileName = fileName || 'receipt.jpg';
-  state.invoice.previewUrl = previewUrl || '';
+/* v7.17(#27) — 다중 페이지 인보이스 사진: pages[] (최대 5장) · 2장 이상은 한 건으로 합산 OCR */
+var INV_MAX_PAGES = 5;
+function invPages() { return (state.invoice.pages && state.invoice.pages.length) ? state.invoice.pages : []; }
+function invPageFromFile(file) {
+  return new Promise(function (resolve) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dataUrl = String(reader.result || '');
+      var parts = dataUrl.split(',');
+      resolve({ base64: parts[1] || '', mimeType: file.type || 'image/jpeg', fileName: file.name || 'receipt.jpg', previewUrl: dataUrl });
+    };
+    reader.onerror = function () { resolve(null); };
+    reader.readAsDataURL(file);
+  });
+}
+function invSyncLegacy() {
+  var p = invPages();
+  state.invoice.base64 = p.length ? p[0].base64 : '';
+  state.invoice.mimeType = p.length ? p[0].mimeType : 'image/jpeg';
+  state.invoice.fileName = p.length ? p[0].fileName : '';
+  state.invoice.previewUrl = p.length ? p[0].previewUrl : '';
+}
+function renderPageStrip() {
+  var pages = invPages();
+  var tools = $('pageTools'), strip = $('pageStrip'), txt = $('addPageText');
+  if (!tools || !strip) return;
+  if (!pages.length) { tools.hidden = true; strip.innerHTML = ''; return; }
+  tools.hidden = false;
+  var active = state.invoice.activePage || 0;
+  if (active >= pages.length) active = pages.length - 1;
+  if (active < 0) active = 0;
+  state.invoice.activePage = active;
+  strip.innerHTML = pages.map(function (p, i) {
+    return '<div class="page-thumb' + (i === active ? ' active' : '') + '" data-page="' + i + '">' +
+      '<img src="' + esc(p.previewUrl) + '" alt="">' +
+      '<span class="pn">' + (i + 1) + '</span>' +
+      (pages.length > 1 ? '<button type="button" class="px" data-page-del="' + i + '" aria-label="' + esc(t('pageRemove')) + '">×</button>' : '') +
+      '</div>';
+  }).join('');
+  if (txt) txt.textContent = (pages.length >= INV_MAX_PAGES) ? t('pageMaxFmt', { max: INV_MAX_PAGES }) : t('addPageBtn', { n: pages.length, max: INV_MAX_PAGES });
+  var hint = $('pageHint');
+  if (hint) hint.textContent = (pages.length > 1) ? t('pageHintMulti', { n: pages.length }) : t('pageHint');
+  var add = $('addPageBtn');
+  if (add) add.style.display = (pages.length >= INV_MAX_PAGES) ? 'none' : '';
+  var img = $('previewImg');
+  if (img && pages[active] && pages[active].previewUrl) img.src = pages[active].previewUrl;
+}
+function setInvoicePages(pages) {
+  state.invoice.pages = (pages || []).filter(function (p) { return p && p.base64; }).map(function (p) {
+    return { base64: p.base64 || '', mimeType: p.mimeType || 'image/jpeg', fileName: p.fileName || 'receipt.jpg', previewUrl: p.previewUrl || '' };
+  });
+  if ((state.invoice.activePage || 0) >= state.invoice.pages.length) state.invoice.activePage = Math.max(0, state.invoice.pages.length - 1);
+  invSyncLegacy();
   state.invoice.result = null;
   state.invoice.ocrError = null;
   state.invoice.error = '';
@@ -5059,12 +5259,26 @@ function setInvoiceFile(base64, mimeType, fileName, previewUrl) {
   $('resultCard').hidden = true;
   if ($('ocrErrorCard')) $('ocrErrorCard').hidden = true;
   $('formError').hidden = true;
+  renderPageStrip();
   $('submitBtn').disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
   var cashBtn = $('cashRegisterBtn');
   if (cashBtn) cashBtn.disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
 }
+function setInvoiceFile(base64, mimeType, fileName, previewUrl) {
+  state.invoice.activePage = 0;
+  setInvoicePages(base64 ? [{ base64: base64, mimeType: mimeType || 'image/jpeg', fileName: fileName || 'receipt.jpg', previewUrl: previewUrl || '' }] : []);
+}
+function removeInvoicePage(idx) {
+  var pages = invPages().slice();
+  if (!(idx >= 0 && idx < pages.length)) return;
+  pages.splice(idx, 1);
+  state.invoice.activePage = Math.max(0, Math.min(idx, pages.length - 1));
+  setInvoicePages(pages);
+}
 /* v7.12(#15): 성공 후 선택 파일·미리보기 초기화 (실수로 같은 사진 재등록 방지) */
 function clearInvoiceSelection() {
+  state.invoice.pages = [];
+  state.invoice.activePage = 0;
   state.invoice.base64 = '';
   state.invoice.fileName = '';
   state.invoice.previewUrl = '';
@@ -5073,8 +5287,12 @@ function clearInvoiceSelection() {
   if (img) img.removeAttribute('src');
   if (wrap) wrap.hidden = true;
   if (dz) dz.style.display = '';
+  if ($('pageTools')) $('pageTools').hidden = true;
+  if ($('pageStrip')) $('pageStrip').innerHTML = '';
   var fi = $('fileInput');
   if (fi) fi.value = '';
+  var fim = $('fileInputMulti');
+  if (fim) fim.value = '';
   var noteEl = $('invoiceNote');
   if (noteEl) noteEl.value = '';
   $('submitBtn').disabled = true;
@@ -5084,13 +5302,37 @@ function clearInvoiceSelection() {
 function onFilePicked(ev) {
   var f = ev.target.files && ev.target.files[0];
   if (!f) return;
+  ev.target.value = '';
   var reader = new FileReader();
   reader.onload = function () {
     var dataUrl = String(reader.result || '');
     var parts = dataUrl.split(',');
-    setInvoiceFile(parts[1] || '', f.type || 'image/jpeg', f.name || 'receipt.jpg', dataUrl);
+    var pages = invPages().slice();
+    if (pages.length >= INV_MAX_PAGES) { showToast(t('pageMaxFmt', { max: INV_MAX_PAGES })); return; }
+    pages.push({ base64: parts[1] || '', mimeType: f.type || 'image/jpeg', fileName: f.name || 'receipt.jpg', previewUrl: dataUrl });
+    state.invoice.activePage = pages.length - 1;
+    setInvoicePages(pages);
+    if (pages.length > 1) showToast(t('pageAddedToast'));
   };
   reader.readAsDataURL(f);
+}
+/* v7.17(#27) — '사진 추가 (n/N)' 다중 선택: 앨범에서 여러 장을 한 번에 추가(최대 5장) */
+function onMultiFilesPicked(ev) {
+  var files = Array.prototype.slice.call(ev.target.files || []);
+  ev.target.value = '';
+  if (!files.length) return;
+  var pages = invPages().slice();
+  var room = INV_MAX_PAGES - pages.length;
+  if (room <= 0) { showToast(t('pageMaxFmt', { max: INV_MAX_PAGES })); return; }
+  if (files.length > room) showToast(t('pageMaxFmt', { max: INV_MAX_PAGES }));
+  var take = files.slice(0, room);
+  Promise.all(take.map(invPageFromFile)).then(function (loaded) {
+    loaded.forEach(function (p) { if (p && p.base64) pages.push(p); });
+    if (!pages.length) return;
+    state.invoice.activePage = pages.length - 1;
+    setInvoicePages(pages);
+    showToast(t('pageAddedToast'));
+  });
 }
 function setInvoiceLoading(loading, cashMode) {
   state.invoice.loading = loading;
@@ -5125,8 +5367,14 @@ function submitInvoice(mode, allowSaleOrder) {
   setInvoiceLoading(true, cashMode);
   var note = ($('invoiceNote').value || '').trim();
   // v7.14(#18): 판매주문서·견적서 경고에서 "그래도 등록" → 6번째 인자 allowSaleOrder=true 로 재요청
+  // v7.17(#27): 2장 이상이면 7번째 인자로 2~N페이지 [{base64,mimeType,fileName}] 전달 (1장이면 생략)
+  var extraPages = invPages().slice(1).map(function (p) { return { base64: p.base64, mimeType: p.mimeType, fileName: p.fileName }; });
   var upArgs = [state.auth.token, state.invoice.base64, state.invoice.mimeType, state.invoice.fileName, note];
   if (allowSaleOrder) upArgs.push(true);
+  if (extraPages.length) {
+    if (!allowSaleOrder) upArgs.push(false);
+    upArgs.push(extraPages);
+  }
   Bridge.uploadInvoice.apply(null, upArgs).then(function (res) {
     if (res && res.ok) {
       state.invoice.result = res;
@@ -5433,6 +5681,7 @@ function renderResult() {
         '<span class="res-cat">' + esc(categoryLabel(inv.category || '기타')) + '</span>' +
       '</div>' +
       '<div class="res-grid">' + grid + '</div>' +
+      ((res.pageCount > 1) ? '<div class="res-pages-chip">' + esc(t('pageCountChip', { n: res.pageCount })) + ' · ' + esc(t('resMultiPageNote')) + '</div>' : '') +
       '<div class="res-items">' + shown + '</div>' + alertBox +
       (hideAmounts ? '<div class="res-foot" style="margin-top:9px">' + esc(t('amountsHiddenNote')) + '</div>' : '') +
       '<div class="res-foot" style="margin-top:9px">' + esc(t('resFoot')) + link + '</div>' +
@@ -6003,7 +6252,68 @@ function invBadgesHtml(inv) {
   }
   if (inv.duplicate) h += '<span class="inv-badge dup">' + esc(t('dupBadge')) + '</span>';
   if (inv.review === '확인필요') h += '<span class="inv-badge wait">' + esc(t('reviewBadge')) + '</span>';
+  h += invDueBadgeHtml(inv);
   return h;
+}
+/* ---------- v7.17(#23): 거래처 결제 조건 기반 결제 기한(D-day) 배지 · 결제 임박 칸 ---------- */
+var INV_DUE_SOON_DAYS = 3;
+function invDaysBetweenYmd(a, b) {
+  var ma = String(a || '').match(/^(\d{4})-(\d{2})-(\d{2})$/), mb = String(b || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!ma || !mb) return null;
+  var da = Date.UTC(+ma[1], +ma[2] - 1, +ma[3]), db = Date.UTC(+mb[1], +mb[2] - 1, +mb[3]);
+  return Math.round((db - da) / 86400000);
+}
+function invDueInfo(inv) {
+  if (!inv || isPaidStatus(inv.payStatus)) return null;
+  var dueDate = String(inv.dueDate || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) return null;
+  var daysLeft = (inv.dueDaysLeft !== undefined && inv.dueDaysLeft !== null) ? Number(inv.dueDaysLeft) : null;
+  if (daysLeft === null || isNaN(daysLeft)) daysLeft = invDaysBetweenYmd(todayBangkok(), dueDate);
+  if (daysLeft === null || isNaN(daysLeft)) return null;
+  var status = daysLeft < 0 ? 'overdue' : (daysLeft === 0 ? 'today' : (daysLeft <= INV_DUE_SOON_DAYS ? 'soon' : 'upcoming'));
+  return { dueDate: dueDate, daysLeft: daysLeft, status: status };
+}
+function invDueBadgeHtml(inv) {
+  var due = invDueInfo(inv);
+  if (!due) return '';
+  var cls, txt;
+  if (due.status === 'overdue') { cls = 'due-overdue'; txt = t('dueOverdueFmt', { n: Math.abs(due.daysLeft) }); }
+  else if (due.status === 'today') { cls = 'due-today'; txt = t('dueToday'); }
+  else { cls = (due.status === 'soon') ? 'due-soon' : 'due-up'; txt = t('dueDaysFmt', { n: due.daysLeft }); }
+  return '<span class="inv-badge ' + cls + '" data-due="' + esc(due.dueDate) + '" data-due-left="' + esc(due.daysLeft) + '">' + esc(txt) + '</span>';
+}
+function invDueRowHtml(inv) {
+  var due = invDueInfo(inv);
+  var vendor = vendorLabel(inv.vendorNormalized || inv.vendorOriginal || '—');
+  var metaBits = [inv.date, rawFree(inv.invoiceNumber)];
+  if (due) metaBits.push(t('dueDateLabel') + ' ' + due.dueDate);
+  return '<div class="due-item" data-row="' + esc(inv.row) + '">' +
+    '<div class="due-main"><div class="due-vendor">' + esc(vendor) + '</div>' +
+    '<div class="due-meta">' + esc(metaBits.filter(Boolean).join(' · ')) + '</div>' +
+    '<div class="due-row-badges">' + invDueBadgeHtml(inv) + '</div></div>' +
+    '<div class="due-side"><span class="due-amt">' + thb(inv.total) + '</span>' +
+    '<button type="button" class="btn-pay" data-row="' + esc(inv.row) + '">' + esc(t('payBtn')) + '</button></div></div>';
+}
+function renderPayDueCard(unpaid, uploadOnly) {
+  var card = $('payDueCard');
+  if (!card) return;
+  var items = [];
+  if (!uploadOnly && can('invoicePay')) {
+    items = (unpaid || []).filter(function (x) { var d = invDueInfo(x); return d && (d.status === 'overdue' || d.status === 'today' || d.status === 'soon'); });
+    items.sort(function (a, b) { var da = invDueInfo(a) || {}, db = invDueInfo(b) || {}; return (da.daysLeft || 0) - (db.daysLeft || 0) || String(a.date).localeCompare(String(b.date)); });
+  }
+  if (!items.length) {
+    card.hidden = true;
+    $('payDueList').innerHTML = '';
+    $('payDueChip').textContent = '0';
+    return;
+  }
+  var total = items.reduce(function (s, x) { return s + (Number(x.total) || 0); }, 0);
+  card.hidden = false;
+  $('payDueChip').textContent = t('payDueCountFmt', { n: items.length });
+  $('payDueAmt').textContent = thb(total);
+  $('payDueCnt').textContent = t('payDueCountFmt', { n: items.length });
+  $('payDueList').innerHTML = items.map(invDueRowHtml).join('');
 }
 function invoiceRowHtml(inv, compact) {
   var paid = isPaidStatus(inv.payStatus);
@@ -6061,6 +6371,7 @@ function renderInvoices() {
     $('unpaidSummary').textContent = t('unpaidSubFmt', { n: unpaid.length, amt: fmt2(unpaidTotal), total: list.length });
   }
   $('unpaidChip').textContent = unpaid.length + (state.lang === 'ko' ? '건' : (state.lang === 'en' ? ' items' : (state.lang === 'my' ? ' ခု' : ' รายการ')));
+  renderPayDueCard(unpaid, uploadOnly);
 
   // view switch (거래처별 폴더는 결제·리포트 권한이 있을 때만)
   if (!canFolders) state.invoice.view = 'unpaid';
@@ -7511,6 +7822,7 @@ function renderStaffTab() {
     $('staffList').innerHTML = '<div class="card"><div class="inv-empty">' + esc(state.staff.loading ? t('staffNoData') : t('staffNone')) + '</div></div>';
     $('adminNoticeList').innerHTML = ''; $('adminHolidayList').innerHTML = '';
     renderSickSection();
+    if ($('adminLeaveList')) $('adminLeaveList').innerHTML = '';
     return;
   }
   var staff = d.staff || [];
@@ -7555,7 +7867,36 @@ function renderStaffTab() {
         '<button type="button" class="mini-btn danger" data-act="pin">' + esc(t('staffPinResetBtn')) + '</button>' +
       '</div></div>';
   }).join('') || '<div class="card"><div class="inv-empty">' + esc(t('staffNone')) + '</div></div>';
-  renderAdminNotices(); renderAdminHolidays(); renderSickSection(); renderAttendanceOverview();
+  renderAdminNotices(); renderAdminHolidays(); renderSickSection(); renderAttendanceOverview(); renderAdminLeaveMatrix();
+}
+/* v7.17(#24) — 관리자(점주) 전용: 직원별 대체휴무 · 연차 · 병가 사용일수/잔여일수 통합 표시 */
+function renderAdminLeaveMatrix() {
+  var el = $('adminLeaveList'); if (!el) return;
+  var d = state.staff.data;
+  if (!d) { el.innerHTML = ''; return; }
+  var staff = d.staff || [];
+  var sk = d.sick || null;
+  var sickMap = {};
+  if (sk && sk.staff) sk.staff.forEach(function (x) { sickMap[String(x.staffId || '').toUpperCase()] = x; });
+  if (!staff.length) { el.innerHTML = '<div class="inv-empty">' + esc(t('staffNone')) + '</div>'; return; }
+  el.innerHTML = staff.map(function (s) {
+    var sid = String(s.id || '').toUpperCase();
+    var sk1 = sickMap[sid] || null;
+    var hasComp = (s.compRemaining !== null && s.compRemaining !== undefined);
+    var compTxt = hasComp ? t('alUsedLeftFmt', { u: Number(s.compUsed) || 0, r: s.compRemaining }) : t('alNone');
+    var hasAnn = (s.annualRemaining !== null && s.annualRemaining !== undefined);
+    var annTxt = hasAnn ? t('alUsedLeftFmt', { u: Number(s.annualUsed) || 0, r: s.annualRemaining }) : t('alNone');
+    var hasSick = !!(sk1 && sk1.hasJoin && sk1.usedDays !== null && sk1.usedDays !== undefined);
+    var sickTxt = hasSick ? t('alUsedLeftFmt', { u: Number(sk1.usedDays) || 0, r: (sk1.remaining === null || sk1.remaining === undefined) ? '—' : sk1.remaining })
+      : ((sk1 && sk1.totalDays) ? t('alSickNoJoinFmt', { n: sk1.totalDays }) : t('alNone'));
+    return '<div class="al-row" data-staff="' + esc(s.id) + '">' +
+      '<div class="al-name">' + esc(personName(s.name, s.id)) + ' <span style="color:var(--muted); font-weight:600">' + esc(s.id) + '</span></div>' +
+      '<div class="al-cols">' +
+        '<div class="al-col" data-leave="comp"><span class="al-k">' + esc(t('alComp')) + '</span><span class="al-v' + (hasComp ? '' : ' none') + '">' + esc(compTxt) + '</span></div>' +
+        '<div class="al-col" data-leave="annual"><span class="al-k">' + esc(t('alAnnual')) + '</span><span class="al-v' + (hasAnn ? '' : ' none') + '">' + esc(annTxt) + '</span></div>' +
+        '<div class="al-col" data-leave="sick"><span class="al-k">' + esc(t('alSick')) + '</span><span class="al-v' + (hasSick ? '' : ' none') + '">' + esc(sickTxt) + '</span></div>' +
+      '</div></div>';
+  }).join('');
 }
 
 /* ---------------- v7.10: 병가 기록 (점주 전용) — 입사일 기준 1년 내 N / 30일 · 연속 3일 이상 진단서 ---------------- */
@@ -8104,14 +8445,111 @@ function deleteNoticeRow(rowOrId) {
   }, function () { showToast(t('noticeSaveFail')); });
 }
 
-/* ---------------- v7: 급여명세서 (A4/모바일 인쇄) ---------------- */
+/* ---------------- v7: 급여명세서 (A4/모바일 인쇄) — v7.17(#28) 시트 확정값 · 언어 전환(한/ไทย/မြန်မာ) ---------------- */
+/* v7.17(#28) — 급여명세서 문서 언어(한/태/미얀마)별 라벨. 원화(₩/KRW)는 한국어 버전에만 표시한다. */
+var PAYSLIP_TXT = {
+  ko: {
+    docTitle: '급여명세서', month: '정산 월', employee: '직원', job: '직군', staffId: '직원 ID', days: '출근일수',
+    dayUnit: '{n}일', dayNone: '—',
+    earnings: '지급 내역', base: '기본급', sc: 'SC 배분액', mealOt: '식대+OT', deduct: '결근/가불/공제',
+    ssf: 'SSF (5%, 상한 875)', net: '실수령액', krwFmt: '참고 원화 (1 THB = {fx} KRW)',
+    memo: '비고', status: '지급상태', stPaid: '지급완료', stUnpaid: '미지급',
+    srcSheet: '급여·SC 정산 시트 확정값', srcLog: '출퇴근 로그 기준 추정값 (시트 확정값 없음)',
+    scDetail: 'SC 3% 일자별 계산 근거', colDate: '날짜', colSales: '일매출(할인후)', colPool: 'SC 풀(3%)', colStaff: '출근 인원', colShare: '내 배분액', total: '합계',
+    unentered: '미입력', scExcluded: 'SC 미대상 직군(마케팅 등) — 배분액 0',
+    genAt: '생성 {ts}', print: '인쇄 / PDF 저장', close: '닫기', langNote: '출력 언어',
+    note: '※ 급여·SC 정산 시트에 확정된 값(기본급 · SC 배분액 · 식대+OT · 결근/가불/공제 · SSF · 실수령액 · 비고)을 그대로 표시합니다. 시트 값이 비어 있을 때만 출퇴근 로그·일일 매출로 추정합니다. SSF는 기본급×5%(2026 상한 875 THB)입니다.'
+  },
+  th: {
+    docTitle: 'สลิปเงินเดือน', month: 'เดือน', employee: 'พนักงาน', job: 'ตำแหน่ง', staffId: 'รหัสพนักงาน', days: 'จำนวนวันทำงาน',
+    dayUnit: '{n} วัน', dayNone: '—',
+    earnings: 'รายการรายได้', base: 'เงินเดือนพื้นฐาน', sc: 'ส่วนแบ่ง SC', mealOt: 'ค่าอาหาร+OT', deduct: 'ขาดงาน/เบิกล่วงหน้า/หัก',
+    ssf: 'SSF ประกันสังคม (5% สูงสุด 875)', net: 'เงินสุทธิ',
+    memo: 'หมายเหตุ', status: 'สถานะการจ่าย', stPaid: 'จ่ายแล้ว', stUnpaid: 'ยังไม่จ่าย',
+    srcSheet: 'ค่าที่ยืนยันจากชีต เงินเดือน·SC', srcLog: 'ประมาณจากบันทึกเข้างาน (ไม่มีค่ายืนยันในชีต)',
+    scDetail: 'รายละเอียด SC 3% รายวัน', colDate: 'วันที่', colSales: 'ยอดขาย (หลังส่วนลด)', colPool: 'กอง SC (3%)', colStaff: 'พนักงานเข้างาน', colShare: 'ส่วนแบ่ง', total: 'รวม',
+    unentered: 'ยังไม่กรอก', scExcluded: 'ไม่ได้รับ SC (เช่น ฝ่ายการตลาด) — ส่วนแบ่ง 0',
+    genAt: 'สร้างเมื่อ {ts}', print: 'พิมพ์ / บันทึก PDF', close: 'ปิด', langNote: 'ภาษาเอกสาร',
+    note: '※ แสดงค่าที่ยืนยันในชีต เงินเดือน·SC (เงินเดือนพื้นฐาน · ส่วนแบ่ง SC · ค่าอาหาร+OT · ขาดงาน/เบิกล่วงหน้า/หัก · SSF · เงินสุทธิ · หมายเหตุ) ตามที่บันทึกไว้ จะประมาณจากบันทึกเข้างานและยอดขายรายวันเฉพาะเมื่อชีตว่าง · SSF = เงินเดือนพื้นฐาน × 5% (สูงสุด 875 บาท ปี 2026)'
+  },
+  my: {
+    docTitle: 'လစာစာရွက်', month: 'စာရင်းရှင်းသည့်လ', employee: 'ဝန်ထမ်း', job: 'တာဝန်နေရာ', staffId: 'ဝန်ထမ်း ID', days: 'အလုပ်တက်ရက်',
+    dayUnit: '{n} ရက်', dayNone: '—',
+    earnings: 'ရရှိငွေ အသေးစိတ်', base: 'အခြေခံလစာ', sc: 'SC ခွဲဝေငွ', mealOt: 'စားစရိတ်+OT', deduct: 'ပျက်ကွက်/ကြိုထုတ်/နုတ်',
+    ssf: 'SSF (၅%, အမြင့်ဆုံး 875)', net: 'လက်ခံရငွေ',
+    memo: 'မှတ်ချက်', status: 'ပေးချေမှု အခြေအနေ', stPaid: 'ပေးပြီး', stUnpaid: 'မပေးရသေးပါ',
+    srcSheet: 'လစာ·SC စာရင်းဇယားမှ အတည်ပြုတန်ဖိုး', srcLog: 'အလုပ်တက်မှတ်တမ်းမှ ခန့်မှန်းတန်ဖိုး (စာရင်းဇယားတွင် အတည်ပြုတန်ဖိုးမရှိ)',
+    scDetail: 'SC 3% နေ့အလိုက် တွက်ချက်မှု အခြေခံ', colDate: 'ရက်စွဲ', colSales: 'နေ့စဉ်ရောင်းရငွေ', colPool: 'SC စုစုပေါင်း (3%)', colStaff: 'အလုပ်တက်သည့် ဦးရေ', colShare: 'ခွဲဝေငွ', total: 'စုစုပေါင်း',
+    unentered: 'မထည့်ရသေး', scExcluded: 'SC မပါဝင်သော တာဝန်နေရာ — ခွဲဝေငွ 0',
+    genAt: 'ဖန်တီးချိန် {ts}', print: 'ပရင့်ထုတ် / PDF သိမ်း', close: 'ပိတ်ရန်', langNote: 'ဘာသာစကား',
+    note: '※ လစာ·SC စာရင်းဇယားတွင် အတည်ပြုထားသော တန်ဖိုးများ (အခြေခံလစာ · SC ခွဲဝေငွ · စားစရိတ်+OT · ပျက်ကွက်/ကြိုထုတ်/နုတ် · SSF · လက်ခံရငွေ · မှတ်ချက်) ကို တိုက်ရိုက်ပြသသည်။ စာရင်းဇယားတွင် ကွက်လပ်ဖြစ်မှသာ အလုပ်တက်မှတ်တမ်းနှင့် နေ့စဉ်အရောင်းမှ ခန့်မှန်းသည်။ SSF = အခြေခံလစာ × ၅% (၂၀၂၆ အမြင့်ဆုံး 875 ဘတ်)'
+  }
+};
+/* 비고(시트 한국어 메모) → 태국어·미얀마어 표기 (표준 용어 치환 후 남은 한글 제거 · 한글 0건 보장) */
+var PAY_MEMO_GLOSS = [
+  ['법정OT', 'OT ตามกฎหมาย', 'ဥပဒေအရ OT'],
+  ['식대', 'ค่าอาหาร', 'စားစရိတ်'],
+  ['퇴사', 'ลาออก', 'နုတ်ထွက်'],
+  ['결근', 'ขาดงาน', 'ပျက်ကွက်'],
+  ['일할', 'ตามสัดส่วน', 'အချိုးကျ'],
+  ['메이드 고정급', 'แม่บ้าน เงินเดือนคงที่', 'အိမ်အကူ ပုံသေလစာ'],
+  ['마케팅', 'การตลาด', 'စျေးကွက်ရှာဖွေရေး'],
+  ['급여 미포함', 'ไม่รวมเงินเดือน', 'လစာမပါဝင်'],
+  ['미포함', 'ไม่รวม', 'မပါဝင်'],
+  ['급여', 'เงินเดือน', 'လစာ'],
+  ['일', 'วัน', 'ရက်'],
+  ['월', 'เดือน', 'လ']
+];
+function psMemoText(memo, lang) {
+  var s = String(memo == null ? '' : memo);
+  if (lang === 'ko') return s;
+  var idx = (lang === 'my') ? 2 : 1;
+  var out = s;
+  for (var i = 0; i < PAY_MEMO_GLOSS.length; i++) out = out.split(PAY_MEMO_GLOSS[i][0]).join(PAY_MEMO_GLOSS[i][idx]);
+  out = (lang === 'th') ? thClean(out) : myFree(out);
+  return String(out || '').replace(/\s{2,}/g, ' ').trim();
+}
+function payslipDocLang() {
+  var dl = state.payslip && state.payslip.docLang;
+  if (dl === 'ko' || dl === 'th' || dl === 'my') return dl;
+  return state.lang === 'th' ? 'th' : (state.lang === 'my' ? 'my' : 'ko');
+}
+function psLocalName(name, fallback, lang) {
+  var s = String(name == null ? '' : name).trim();
+  if (lang === 'ko') return s || String(fallback || '');
+  var m = s.match(/\(([^)]+)\)/);
+  var inner = m ? m[1].trim() : '';
+  if (inner && !hasHangul(inner)) return inner;
+  var cleaned = (lang === 'th') ? thClean(s) : myFree(s);
+  cleaned = String(cleaned || '').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim();
+  return (cleaned && cleaned !== '—') ? cleaned : String(fallback || 'Staff');
+}
+function psJobLabel(job, lang) {
+  var s = String(job || '');
+  if (lang === 'th') return TH_JOB_MAP[s] !== undefined ? TH_JOB_MAP[s] : thClean(s);
+  if (lang === 'my') return MY_JOB_MAP[s] !== undefined ? MY_JOB_MAP[s] : myFree(s);
+  return s;
+}
+function applyPayslipChrome(lang, PT) {
+  var seg = $('psLangSeg');
+  if (seg) {
+    var btns = seg.querySelectorAll('button[data-pslang]');
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-pslang') === lang);
+  }
+  var note = $('psLangNote');
+  if (note) note.textContent = (lang === 'ko') ? '한국어' : (lang === 'th' ? 'ไทย' : 'မြန်မာ');
+  var cb = $('psCloseBtn'), pb = $('psPrintBtn');
+  if (cb) cb.textContent = PT.close;
+  if (pb) pb.textContent = PT.print;
+}
 function closePayslip() {
   state.payslip.open = false; state.payslip.data = null; state.payslip.error = '';
   var ov = $('payslipOverlay'); if (ov) ov.hidden = true;
 }
 function openPayslip(staffId, month) {
   if (!staffId) return;
-  state.payslip = { open: true, loading: true, data: null, staffId: staffId, month: month || '', error: '' };
+  var dlang = (state.lang === 'th') ? 'th' : (state.lang === 'my' ? 'my' : 'ko');
+  state.payslip = { open: true, loading: true, data: null, staffId: staffId, month: month || '', error: '', docLang: dlang };
   $('payslipOverlay').hidden = false;
   $('payslipOverlay').scrollTop = 0;
   $('psDoc').innerHTML = '<div class="inv-empty">' + esc(t('payLoading')) + '</div>';
@@ -8128,6 +8566,9 @@ function psMoney(v) { return thb(v); }
 function renderPayslip() {
   var ov = $('payslipOverlay'); var doc = $('psDoc');
   if (!ov || !doc) return;
+  var lang = payslipDocLang();
+  var PT = PAYSLIP_TXT[lang] || PAYSLIP_TXT.ko;
+  applyPayslipChrome(lang, PT);
   if (!state.payslip.open) { ov.hidden = true; return; }
   if (state.payslip.loading) { doc.innerHTML = '<div class="inv-empty">' + esc(t('payLoading')) + '</div>'; return; }
   if (state.payslip.error || !state.payslip.data) {
@@ -8136,52 +8577,52 @@ function renderPayslip() {
   }
   var d = state.payslip.data;
   var st = d.staff || {};
-  var dn = personName(st.name, st.id);
+  var dn = psLocalName(st.name, st.id, lang);
   var monthTxt = d.month;
-  var comp = d.compLeave || { earned: 0, used: 0, remaining: 0, dates: [] };
-  var baseTxt = d.baseEntered ? psMoney(d.baseSalary) : ('— (' + t('payUnentered') + ')');
+  var srcSheet = (d.source === 'sheet' || d.scFromSheet === true);
+  var baseTxt = d.baseEntered ? psMoney(d.baseSalary) : ('— (' + PT.unentered + ')');
+  var daysN = (d.daysWorked !== undefined && d.daysWorked !== null) ? d.daysWorked : ((d.daysAttended || 0) > 0 ? d.daysAttended : null);
+  var daysTxt = (daysN === null) ? PT.dayNone : PT.dayUnit.replace('{n}', daysN);
+  var psStatusRaw = String(d.payStatus || '').trim();
+  var psStatusTxt = '';
+  if (psStatusRaw) psStatusTxt = (psStatusRaw === '지급완료' || psStatusRaw === 'paid') ? PT.stPaid : PT.stUnpaid;
   var html = '';
-  html += '<div class="ps-head"><div><div class="ps-company">Elder Burger Thonglor</div><div class="ps-doc-title">' + esc(t('payDocTitle')) + '</div></div>' +
-    '<div class="ps-meta">' + esc(t('payMonth') + ' ' + monthTxt) + '<br>' + esc(t('payGenAt', { ts: d.generatedAt || '' })) + '</div></div>';
+  html += '<div class="ps-head"><div><div class="ps-company">Elder Burger Thonglor</div><div class="ps-doc-title">' + esc(PT.docTitle) + '</div></div>' +
+    '<div class="ps-meta">' + esc(PT.month + ' ' + monthTxt) + '<br>' + esc(PT.genAt.replace('{ts}', d.generatedAt || '')) + '</div></div>';
   html += '<div class="ps-grid">' +
-    psKv(t('payEmployee'), dn) + psKv(t('payJob'), jobLabel(st.job)) +
-    psKv(t('payStaffId'), st.id || '') + psKv(t('payDays'), t('payDayUnit', { n: d.daysAttended })) +
+    psKv(PT.employee, dn) + psKv(PT.job, psJobLabel(st.job, lang)) +
+    psKv(PT.staffId, st.id || '') + psKv(PT.days, daysTxt) +
     '</div>';
-  html += '<div class="ps-sec-title">' + esc(t('payEarnings')) + '</div>';
-  html += psKv(t('payBase'), baseTxt);
-  html += psKv(t('paySc'), psMoney(d.scTotal));
-  html += psKv(t('payTips'), psMoney(d.tips));
-  html += psKv(t('payDeduct'), '-฿' + fmt2(d.deduction));
-  html += psKv(t('paySso'), '-฿' + fmt2(d.sso));
-  if (!d.scEligible) html += '<div class="ps-note">' + esc(t('payScExcluded')) + '</div>';
-  html += '<div class="ps-total"><div><div class="k">' + esc(t('payNet')) + '</div></div>' +
+  html += '<div style="text-align:right"><span class="ps-src">' + esc(srcSheet ? PT.srcSheet : PT.srcLog) + '</span>' +
+    (psStatusTxt ? '<span class="ps-status">' + esc(PT.status + ' · ' + psStatusTxt) + '</span>' : '') + '</div>';
+  html += '<div class="ps-sec-title">' + esc(PT.earnings) + '</div>';
+  html += psKv(PT.base, baseTxt);
+  html += psKv(PT.sc, psMoney(d.scTotal));
+  html += psKv(PT.mealOt, psMoney(d.mealOt !== undefined ? d.mealOt : 0));
+  html += psKv(PT.deduct, '-฿' + fmt2(d.deduction));
+  html += psKv(PT.ssf, '-฿' + fmt2(d.ssf !== undefined ? d.ssf : d.sso));
+  if (!d.scEligible) html += '<div class="ps-note">' + esc(PT.scExcluded) + '</div>';
+  html += '<div class="ps-total"><div><div class="k">' + esc(PT.net) + '</div></div>' +
     '<div style="text-align:right"><div class="v">' + esc(psMoney(d.net)) + '</div>' +
-    '<div class="krw">' + esc(krw(d.krw)) + ' · ' + esc(t('payKrwFmt', { fx: d.fx })) + '</div></div></div>';
-  html += '<div class="ps-sec-title">' + esc(t('payComp')) + '</div>';
-  html += '<div class="ps-grid">' +
-    psKv(t('payCompEarned'), t('payCompUnit', { n: comp.earned })) +
-    psKv(t('payCompUsed'), t('payCompUnit', { n: comp.used })) +
-    psKv(t('payCompRemain'), t('payCompUnit', { n: comp.remaining })) +
-    '</div>';
-  if (comp.dates && comp.dates.length) {
-    var dts = comp.dates.map(function (x) {
-      var nm = state.lang === 'th' ? (x.nameTh || x.nameEn || '') : ((state.lang === 'en' || state.lang === 'my') ? (x.nameEn || x.nameTh || '') : (x.nameKo || x.nameTh || x.nameEn || ''));
-      return x.date + ' ' + nm;
-    }).join(' / ');
-    html += '<div class="ps-dates">' + esc(t('payCompDates') + ': ' + dts) + '</div>';
+    ((lang === 'ko') ? ('<div class="krw">' + esc(krw(d.krw)) + ' · ' + esc(PT.krwFmt.replace('{fx}', d.fx)) + '</div>') : '') + '</div></div>';
+  if (d.memo) {
+    html += '<div class="ps-sec-title">' + esc(PT.memo) + '</div>';
+    html += '<div class="ps-memo" data-raw-memo="1">' + esc(psMemoText(d.memo, lang)) + '</div>';
   }
-  html += '<div class="ps-sec-title">' + esc(t('payScDetail')) + '</div>';
   var det = d.details || [];
-  if (det.length) {
-    html += '<table class="ps-tbl"><thead><tr><th>' + esc(t('payColDate')) + '</th><th>' + esc(t('payColSales')) + '</th><th>' + esc(t('payColPool')) + '</th><th>' + esc(t('payColStaff')) + '</th><th>' + esc(t('payColShare')) + '</th></tr></thead><tbody>';
-    det.forEach(function (x) {
-      html += '<tr><td>' + esc(x.date) + '</td><td>' + esc(fmt2(x.baseSales)) + '</td><td>' + esc(fmt2(x.pool)) + '</td><td>' + esc(String(x.staffCount)) + '</td><td>' + esc(fmt2(x.share)) + '</td></tr>';
-    });
-    html += '<tr class="total"><td>' + esc(t('payTotal')) + '</td><td></td><td></td><td></td><td>' + esc(fmt2(d.scTotal)) + '</td></tr></tbody></table>';
-  } else {
-    html += '<div class="ps-note">' + esc(t('payUnentered')) + '</div>';
+  if (!srcSheet) {
+    html += '<div class="ps-sec-title">' + esc(PT.scDetail) + '</div>';
+    if (det.length) {
+      html += '<table class="ps-tbl"><thead><tr><th>' + esc(PT.colDate) + '</th><th>' + esc(PT.colSales) + '</th><th>' + esc(PT.colPool) + '</th><th>' + esc(PT.colStaff) + '</th><th>' + esc(PT.colShare) + '</th></tr></thead><tbody>';
+      det.forEach(function (x) {
+        html += '<tr><td>' + esc(x.date) + '</td><td>' + esc(fmt2(x.baseSales)) + '</td><td>' + esc(fmt2(x.pool)) + '</td><td>' + esc(String(x.staffCount)) + '</td><td>' + esc(fmt2(x.share)) + '</td></tr>';
+      });
+      html += '<tr class="total"><td>' + esc(PT.total) + '</td><td></td><td></td><td></td><td>' + esc(fmt2(d.scTotal)) + '</td></tr></tbody></table>';
+    } else {
+      html += '<div class="ps-note">' + esc(PT.unentered) + '</div>';
+    }
   }
-  html += '<div class="ps-note">' + esc(t('payNote')) + '</div>';
+  html += '<div class="ps-note">' + esc(PT.note) + '</div>';
   doc.innerHTML = html;
 }
 
@@ -8934,6 +9375,19 @@ function bindEvents() {
   });
   // invoice upload
   $('fileInput').addEventListener('change', onFilePicked);
+  // v7.17(#27): 다중 페이지 사진 추가 + 페이지 스트립(선택/제거)
+  if ($('fileInputMulti')) $('fileInputMulti').addEventListener('change', onMultiFilesPicked);
+  if ($('pageStrip')) $('pageStrip').addEventListener('click', function (ev) {
+    var del = ev.target.closest ? ev.target.closest('[data-page-del]') : null;
+    if (del) { removeInvoicePage(Number(del.getAttribute('data-page-del'))); return; }
+    var th = ev.target.closest ? ev.target.closest('.page-thumb') : null;
+    if (th) { state.invoice.activePage = Number(th.getAttribute('data-page')) || 0; renderPageStrip(); }
+  });
+  // v7.17(#23): 결제 임박 전용 칸의 즉시 '결제 완료' 버튼
+  if ($('payDueList')) $('payDueList').addEventListener('click', function (ev) {
+    var btn = ev.target.closest ? ev.target.closest('.btn-pay') : null;
+    if (btn) { openPaySheet(btn.getAttribute('data-row')); return; }
+  });
   var sampleBtn = $('sampleBtn');
   if (sampleBtn) sampleBtn.addEventListener('click', function () {
     setInvoiceFile(SAMPLE_RECEIPT_BASE64, 'image/png', 'sample_receipt.png', SAMPLE_RECEIPT_DATAURL);
@@ -9231,6 +9685,13 @@ function bindEvents() {
   $('payslipOpenBtn').addEventListener('click', function () { openPayslip($('payslipStaff').value, $('payslipMonth').value); });
   $('psCloseBtn').addEventListener('click', closePayslip);
   $('psPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  // v7.17(#28): 급여명세서 출력 언어 전환 (한 / ไทย / မြန်မာ)
+  if ($('psLangSeg')) $('psLangSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('[data-pslang]') : null;
+    if (!b) return;
+    state.payslip.docLang = b.getAttribute('data-pslang');
+    renderPayslip();
+  });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
     if ($('imgLightbox') && !$('imgLightbox').hidden) { closeNoticeLightbox(); return; }
