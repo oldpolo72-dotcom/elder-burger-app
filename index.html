@@ -201,6 +201,18 @@ input[type="date"]::-webkit-datetime-edit{max-width:100%; overflow:hidden}
 .btn-cash[hidden]{display:none}
 .cash-register-hint{margin-top:7px; padding:8px 10px; border-radius:11px; background:var(--green-bg); color:var(--green); font-size:10px; font-weight:600; line-height:1.45; text-align:center}
 .cash-register-hint[hidden]{display:none}
+/* v7.18: OCR 등록 버튼 3종 — ① 미결제(네이비) ② 계좌이체 결제(틸) ③ 현금 결제(초록) */
+.btn-transfer{
+  display:flex; align-items:center; justify-content:center; gap:7px; width:100%; height:46px;
+  margin-top:8px; border-radius:15px; background:#0E7490; color:#fff; font-size:13.5px; font-weight:700;
+  box-shadow:0 4px 0 #0B5A70; transition:transform .08s, box-shadow .08s, opacity .15s;
+}
+.btn-transfer:active{transform:translateY(2px); box-shadow:0 2px 0 #0B5A70}
+.btn-transfer:disabled{opacity:.4; box-shadow:none; transform:none}
+.btn-transfer[hidden]{display:none}
+.transfer-register-hint{margin-top:7px; padding:8px 10px; border-radius:11px; background:#DDF1F5; color:#0B5A70; font-size:10px; font-weight:600; line-height:1.45; text-align:center}
+.transfer-register-hint[hidden]{display:none}
+.pay-method-note{margin-top:7px; padding:7px 10px; border-radius:10px; background:var(--sand); color:var(--muted); font-size:10px; font-weight:600; line-height:1.45; text-align:center}
 .res-cash-wrap{margin-top:10px}
 .res-cash-note{margin-top:6px; font-size:10px; font-weight:600; color:var(--green); text-align:center}
 .form-error{margin-top:9px; padding:9px 11px; border-radius:11px; background:var(--red-bg); color:var(--red); font-size:11.5px; font-weight:600}
@@ -1376,13 +1388,18 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
           <input id="invoiceNote" class="text-input" type="text" maxlength="80" data-i18n-ph="notePlaceholder" placeholder="예: 냉장고 납품분">
         </div>
         <div class="unpaid-rule-chip" data-i18n="unpaidRuleHint">등록하면 외상 · 미결제로 저장 → 결제 완료를 누르면 결제수단·결제일이 기록되고 거래처 폴더로 이동합니다.</div>
+        <!-- v7.18: 3버튼 등록 — ① 미결제(외상) ② 계좌이체 결제(선결제·시재 미차감) ③ 현금 결제(시재 차감) -->
         <button type="button" class="btn-primary" id="submitBtn" disabled>
           <span id="submitText" data-i18n="submitBtn">OCR 인식 후 미결제로 등록</span>
         </button>
+        <button type="button" class="btn-transfer" id="transferRegisterBtn" disabled>
+          <span id="transferRegisterText" data-i18n="transferRegisterBtn">계좌이체 결제 등록</span>
+        </button>
+        <div class="transfer-register-hint" id="transferRegisterHint" data-i18n="transferRegisterHint">결제완료 · 계좌이체(선결제)로 바로 등록 — 마크로·프레시캣 등 선결제 인보이스 · 현금 시재 차감 없음 · 결제일은 영수증 날짜(비어 있으면 오늘)</div>
         <button type="button" class="btn-cash" id="cashRegisterBtn" disabled>
           <span id="cashRegisterText" data-i18n="cashRegisterBtn">현금 결제 등록</span>
         </button>
-        <div class="cash-register-hint" id="cashRegisterHint" data-i18n="cashRegisterHint">결제완료 · 현금으로 바로 등록 — 결제일은 영수증 날짜(비어 있으면 오늘)</div>
+        <div class="cash-register-hint" id="cashRegisterHint" data-i18n="cashRegisterHint">결제완료 · 현금으로 바로 등록 — 현금 시재에서 자동 차감 · 결제일은 영수증 날짜(비어 있으면 오늘)</div>
         <div class="form-error" id="formError" hidden></div>
       </div>
 
@@ -1781,9 +1798,10 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
     <div class="field">
       <div class="field-label" data-i18n="payMethodLabel2">결제수단 선택</div>
       <div class="seg" id="payMethodSeg">
-        <button type="button" data-method="현금" class="seg-btn active" data-i18n="pay_cash">현금</button>
-        <button type="button" data-method="계좌이체" class="seg-btn" data-i18n="pay_transfer">이체</button>
+        <button type="button" data-method="계좌이체" class="seg-btn active" data-i18n="pay_transfer">계좌이체</button>
+        <button type="button" data-method="현금" class="seg-btn" data-i18n="pay_cash">현금</button>
       </div>
+      <div class="pay-method-note" id="payMethodNote" data-i18n="payMethodNote">기본: 계좌이체(현금 시재 차감 없음) · 시재 현금으로 낸 건만 현금 선택</div>
     </div>
     <div class="field" style="margin-bottom:0">
       <div class="field-label" data-i18n="paidDateLabel">결제일</div>
@@ -2268,9 +2286,11 @@ var Bridge = {
   changePin: function (token, currentPin, newPin) { return gsRun('changePin', token, currentPin, newPin); },
   getMyAttendance: function (token) { return gsRun('getMyAttendance', token); },
   checkAttendance: function (token, action, lat, lng, deviceId, note) { return gsRun('checkAttendance', token, action, lat, lng, deviceId, note); },
-  uploadInvoice: function (token, base64, mimeType, fileName, note, allowSaleOrder, extraPages) {
+  uploadInvoice: function (token, base64, mimeType, fileName, note, allowSaleOrder, extraPages, payMode) {
     var args = [token, base64, mimeType, fileName, note, allowSaleOrder === true];
     if (extraPages && extraPages.length) args.push(extraPages);   // v7.17(#27) 다중 페이지(2~N장)
+    else if (payMode) args.push(null);                             // v7.18: 8번째 인자 payMode 자리 유지
+    if (payMode) args.push(payMode);                              // v7.18: '현금' | '계좌이체' 즉시 결제
     return gsRun.apply(null, ['uploadInvoice'].concat(args));
   },
   markInvoicePaid: function (token, rowOrInv, payMethod, paidDate) { return gsRun('markInvoicePaid', token, rowOrInv, payMethod, paidDate); },
@@ -2351,10 +2371,13 @@ var I18N = {
     uploadTitle: '영수증 촬영 · 사진 선택', uploadSub: '카메라로 바로 찍거나 앨범에서 선택', uploadChange: '다른 사진 선택',
     sampleBtn: '샘플 영수증으로 체험',
     noteLabel: '메모 (선택)', notePlaceholder: '예: 냉장고 납품분',
-    unpaidRuleHint: '등록하면 외상 · 미결제로 저장 → 결제 완료를 누르면 결제수단·결제일이 기록되고 거래처 폴더로 이동합니다.',
+    unpaidRuleHint: '등록 방법 3가지 — ① 미결제(외상): 나중에 결제 처리(기본 계좌이체) · ② 계좌이체 결제 등록: 마크로·프레시캣 등 선결제 인보이스(현금 시재 차감 없음) · ③ 현금 결제 등록: 시재에서 현금으로 낸 건(현금 시재 자동 차감)',
     submitBtn: 'OCR 인식 후 미결제로 등록', submitLoading: '인식 및 검산 중...', selectImageFirst: '먼저 영수증 사진을 선택해 주세요.',
+    transferRegisterBtn: '계좌이체 결제 등록', transferLoading: '인식 및 검산 중...',
+    transferRegisterHint: '결제완료 · 계좌이체(선결제)로 바로 등록 — 마크로·프레시캣 등 선결제 인보이스 · 현금 시재 차감 없음 · 결제일은 영수증 날짜(비어 있으면 오늘)',
+    toastTransferSaved: '결제완료 · 계좌이체로 등록되었습니다', transferPayFail: '계좌이체 결제 등록에 실패했습니다.',
     cashRegisterBtn: '현금 결제 등록', cashLoading: '인식 및 검산 중...',
-    cashRegisterHint: '결제완료 · 현금으로 바로 등록 — 결제일은 영수증 날짜(비어 있으면 오늘)',
+    cashRegisterHint: '결제완료 · 현금으로 바로 등록 — 현금 시재에서 자동 차감 · 결제일은 영수증 날짜(비어 있으면 오늘)',
     toastCashSaved: '결제완료 · 현금으로 등록되었습니다', cashPayFail: '현금 결제 등록에 실패했습니다.', resSavedPaid: '결제완료로 등록되었습니다',
     resSaved: '미결제로 등록되었습니다', resDup: '중복 의심 — 확인 필요', resNew: '신규', resDupBadge: '중복 의심',
     resWaitBadge: '외상 · 미결제', resPaidBadge: '결제완료',
@@ -2395,7 +2418,7 @@ var I18N = {
     unpaidTitle: '미결제 대기함', unpaidSubFmt: '미결제 {n}건 · ฿{amt} / 전체 {total}건',
     wait: '미결제', paid: '결제완료', credit: '외상',
     payBtn: '결제 완료', onlyManagerPay: '결제 처리는 결제 권한이 있는 직원만', paySheetTitle: '결제 완료 처리',
-    payMethodLabel2: '결제수단 선택', paidDateLabel: '결제일', payConfirm: '결제 처리', payLoading: '처리 중…', cancel: '취소',
+    payMethodLabel2: '결제수단 선택', payMethodNote: '기본: 계좌이체(현금 시재 차감 없음) · 시재 현금으로 낸 건만 현금 선택', paidDateLabel: '결제일', payConfirm: '결제 처리', payLoading: '처리 중…', cancel: '취소',
     payDone: '결제 완료 — {vendor} 폴더로 이동했습니다', payFail: '결제 처리에 실패했습니다.', alreadyPaid: '이미 결제 완료된 인보이스입니다.',
     vendorsTitle: '거래처별 폴더', vendorsSubFmt: '결제 완료 {n}건 · ฿{amt} · 폴더 {f}개',
     folderItems: '{n}건', folderEmpty: '결제 완료된 인보이스가 아직 없습니다.', noInvoices: '등록된 인보이스가 없습니다.',
@@ -2633,10 +2656,13 @@ var I18N = {
     uploadTitle: 'ถ่ายรูปบิล · เลือกรูปภาพ', uploadSub: 'ถ่ายจากกล้องหรือเลือกจากอัลบั้ม', uploadChange: 'เลือกรูปอื่น',
     sampleBtn: 'ลองด้วยบิลตัวอย่าง',
     noteLabel: 'บันทึกช่วยจำ (ไม่บังคับ)', notePlaceholder: 'เช่น ของส่งรอบเช้า',
-    unpaidRuleHint: 'บันทึกเป็น “เครดิต · ยังไม่จ่าย” ก่อน → กดชำระเงินแล้วจึงบันทึกช่องทาง/วันที่ และย้ายเข้าแฟ้มร้านค้า',
+    unpaidRuleHint: '3 วิธีบันทึก — ① ยังไม่จ่าย (เครดิต): บันทึกก่อนแล้วค่อยกดชำระ (ค่าเริ่มต้น โอนเงิน) · ② บันทึกจ่ายเงินโอน: บิลที่จ่ายล่วงหน้า เช่น Makro/Freshket (ไม่หักเงินสดในลิ้นชัก) · ③ บันทึกจ่ายเงินสด: จ่ายจากเงินสดในลิ้นชัก (หักจากเงินสดอัตโนมัติ)',
     submitBtn: 'สแกน OCR แล้วบันทึกเป็น “ยังไม่จ่าย”', submitLoading: 'กำลังตรวจสอบ...', selectImageFirst: 'กรุณาเลือกรูปบิลก่อน',
+    transferRegisterBtn: 'บันทึกจ่ายเงินโอน', transferLoading: 'กำลังตรวจสอบ...',
+    transferRegisterHint: 'บันทึกเป็น “ชำระแล้ว · โอนเงิน” ทันที — บิลที่จ่ายล่วงหน้า เช่น Makro/Freshket · ไม่หักเงินสดในลิ้นชัก · วันที่ชำระใช้วันที่ในบิล (ถ้าไม่มีใช้ของวันนี้)',
+    toastTransferSaved: 'บันทึก “ชำระแล้ว · โอนเงิน” แล้ว', transferPayFail: 'บันทึกจ่ายเงินโอนไม่สำเร็จ',
     cashRegisterBtn: 'บันทึกจ่ายเงินสด', cashLoading: 'กำลังตรวจสอบ...',
-    cashRegisterHint: 'บันทึกเป็น “ชำระแล้ว · เงินสด” ทันที · วันที่ชำระใช้วันที่ในบิล (ถ้าไม่มีใช้ของวันนี้)',
+    cashRegisterHint: 'บันทึกเป็น “ชำระแล้ว · เงินสด” ทันที — หักจากเงินสดในลิ้นชักอัตโนมัติ · วันที่ชำระใช้วันที่ในบิล (ถ้าไม่มีใช้ของวันนี้)',
     toastCashSaved: 'บันทึก “ชำระแล้ว · เงินสด” แล้ว', cashPayFail: 'บันทึกจ่ายเงินสดไม่สำเร็จ', resSavedPaid: 'บันทึกเป็นชำระแล้ว',
     resSaved: 'บันทึกเป็นยังไม่จ่ายแล้ว', resDup: 'อาจซ้ำ — ตรวจสอบอีกครั้ง', resNew: 'ใหม่', resDupBadge: 'อาจซ้ำ',
     resWaitBadge: 'เครดิต · ยังไม่จ่าย', resPaidBadge: 'ชำระแล้ว',
@@ -2677,7 +2703,7 @@ var I18N = {
     unpaidTitle: 'ถังรายการยังไม่จ่าย', unpaidSubFmt: 'ยังไม่จ่าย {n} รายการ · ฿{amt} / ทั้งหมด {total} รายการ',
     wait: 'ค้างชำระ', paid: 'ชำระแล้ว', credit: 'เครดิต',
     payBtn: 'ชำระเงิน', onlyManagerPay: 'ชำระได้เฉพาะพนักงานที่มีสิทธิ์ชำระเงิน', paySheetTitle: 'ยืนยันการชำระเงิน',
-    payMethodLabel2: 'เลือกช่องทางชำระ', paidDateLabel: 'วันที่ชำระ', payConfirm: 'ยืนยันชำระ', payLoading: 'กำลังบันทึก…', cancel: 'ยกเลิก',
+    payMethodLabel2: 'เลือกช่องทางชำระ', payMethodNote: 'ค่าเริ่มต้น: โอนเงิน (ไม่หักเงินสดในลิ้นชัก) · เลือกเงินสดเฉพาะที่จ่ายจากเงินสดในลิ้นชัก', paidDateLabel: 'วันที่ชำระ', payConfirm: 'ยืนยันชำระ', payLoading: 'กำลังบันทึก…', cancel: 'ยกเลิก',
     payDone: 'ชำระแล้ว — ย้ายเข้าแฟ้ม {vendor}', payFail: 'ชำระเงินไม่สำเร็จ', alreadyPaid: 'บิลนี้ชำระแล้ว',
     vendorsTitle: 'แฟ้มตามร้านค้า', vendorsSubFmt: 'ชำระแล้ว {n} รายการ · ฿{amt} · {f} แฟ้ม',
     folderItems: '{n} รายการ', folderEmpty: 'ยังไม่มีบิลที่ชำระแล้ว', noInvoices: 'ยังไม่มีบิลในระบบ',
@@ -2916,10 +2942,13 @@ var I18N = {
     uploadTitle: 'Take or choose receipt photo', uploadSub: 'Use the camera or pick from your album', uploadChange: 'Choose another photo',
     sampleBtn: 'Try with a sample receipt',
     noteLabel: 'Memo (optional)', notePlaceholder: 'e.g. fridge delivery',
-    unpaidRuleHint: 'Saved as credit · unpaid → when you tap payment complete, the method and date are recorded and it moves to the vendor folder.',
+    unpaidRuleHint: '3 ways to register — ① Unpaid (credit): pay later (default: bank transfer) · ② Register bank transfer: pre-paid invoices such as Makro/Freshket (cash drawer NOT deducted) · ③ Register cash: paid from the cash drawer (deducted from cash automatically)',
     submitBtn: 'Scan (OCR) and save as unpaid', submitLoading: 'Scanning & verifying...', selectImageFirst: 'Please choose a receipt photo first.',
+    transferRegisterBtn: 'Register bank transfer payment', transferLoading: 'Scanning & verifying...',
+    transferRegisterHint: 'Paid · bank transfer — pre-paid invoices such as Makro/Freshket · cash drawer NOT deducted · payment date is the receipt date (today if empty)',
+    toastTransferSaved: 'Saved as paid · bank transfer', transferPayFail: 'Failed to register bank transfer payment.',
     cashRegisterBtn: 'Register cash payment', cashLoading: 'Scanning & verifying...',
-    cashRegisterHint: 'Paid · cash — payment date is the receipt date (today if empty)',
+    cashRegisterHint: 'Paid · cash — deducted from the cash drawer automatically · payment date is the receipt date (today if empty)',
     toastCashSaved: 'Saved as paid · cash', cashPayFail: 'Failed to register cash payment.', resSavedPaid: 'Saved as paid',
     resSaved: 'Saved as unpaid', resDup: 'Possible duplicate — needs review', resNew: 'New', resDupBadge: 'Possible duplicate',
     resWaitBadge: 'Credit · unpaid', resPaidBadge: 'Paid',
@@ -2960,7 +2989,7 @@ var I18N = {
     unpaidTitle: 'Unpaid inbox', unpaidSubFmt: '{n} unpaid · ฿{amt} / {total} total',
     wait: 'Unpaid', paid: 'Paid', credit: 'Credit',
     payBtn: 'Mark paid', onlyManagerPay: 'Only staff with payment permission can process payments', paySheetTitle: 'Complete payment',
-    payMethodLabel2: 'Payment method', paidDateLabel: 'Payment date', payConfirm: 'Confirm payment', payLoading: 'Processing…', cancel: 'Cancel',
+    payMethodLabel2: 'Payment method', payMethodNote: 'Default: bank transfer (cash drawer not deducted) · choose cash only when paid from the cash drawer', paidDateLabel: 'Payment date', payConfirm: 'Confirm payment', payLoading: 'Processing…', cancel: 'Cancel',
     payDone: 'Payment complete — moved to {vendor} folder', payFail: 'Payment failed.', alreadyPaid: 'This invoice is already paid.',
     vendorsTitle: 'Vendor folders', vendorsSubFmt: '{n} paid · ฿{amt} · {f} folders',
     folderItems: '{n} items', folderEmpty: 'No paid invoices yet.', noInvoices: 'No invoices yet.',
@@ -3236,13 +3265,18 @@ var I18N = {
     sampleBtn: 'နမူနာဘေလ်ဖြင့် စမ်းသုံးရန်',
     noteLabel: 'မှတ်ချက် (ရွေးချယ်နိုင်သည်)',
     notePlaceholder: 'ဥပမာ: ရေခဲသေတ္တာ ပစ္စည်း',
-    unpaidRuleHint: 'မှတ်တမ်းတင်လျှင် အကြွေး·မပေးရသေးအဖြစ် သိမ်းသည် → "ငွေပေးချေပြီး" ကိုနှိပ်လျှင် ငွေပေးချေနည်းနှင့် ရက်စွဲကို မှတ်တမ်းတင်ပြီး ကုန်သည်ဆိုင်ဖိုဒါသို့ ရွှေ့သည်။',
+    unpaidRuleHint: 'မှတ်တမ်းတင်နည်း ၃ မျိုး — ① မပေးရသေး (အကြွေး): နောက်မှ ငွေပေးချေမှု အတည်ပြုရန် (မူလ ဘဏ်လွှဲ) · ② ဘဏ်လွှဲ ငွေပေးချေမှု မှတ်တမ်းတင်ရန်: Makro/Freshket စသည့် ကြိုတင်ပေးချေထားသော ဘေလ်များ (ငွေသားလက်ကျန် မနုတ်ပါ) · ③ ငွေသား ငွေပေးချေမှု မှတ်တမ်းတင်ရန်: ငွေသားလိပ်သိမ်းမှ ပေးချေသည့်ဘေလ်များ (ငွေသားလက်ကျန် အလိုအလျောက် နုတ်သည်)',
     submitBtn: 'OCR ဖတ်ပြီး မပေးရသေးအဖြစ် မှတ်တမ်းတင်ရန်',
     submitLoading: 'ဖတ်ရှုစစ်ဆေးနေသည်...',
     selectImageFirst: 'ဦးစွာ ဘေလ်ဓာတ်ပုံ ရွေးပါ။',
     cashRegisterBtn: 'ငွေသားဖြင့် ပေးချေပြီး မှတ်တမ်းတင်ရန်',
+    transferRegisterBtn: 'ဘဏ်လွှဲဖြင့် ပေးချေပြီး မှတ်တမ်းတင်ရန်',
+    transferLoading: 'ဖတ်ရှုစစ်ဆေးနေသည်...',
+    transferRegisterHint: 'ပေးချေပြီး · ဘဏ်လွှဲဖြင့် တိုက်ရိုက်မှတ်တမ်းတင်ရန် — Makro/Freshket စသည့် ကြိုတင်ပေးချေထားသော ဘေလ်များ · ငွေသားလက်ကျန် မနုတ်ပါ · ပေးချေသည့်ရက်သည် ဘေလ်ပါရက်စွဲ (မရှိလျှင် ယနေ့)',
+    toastTransferSaved: 'ပေးချေပြီး · ဘဏ်လွှဲအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
+    transferPayFail: 'ဘဏ်လွှဲဖြင့် ပေးချေမှု မှတ်တမ်းတင်ခြင်း မအောင်မြင်ပါ။',
     cashLoading: 'ဖတ်ရှုစစ်ဆေးနေသည်...',
-    cashRegisterHint: 'ပေးချေပြီး · ငွေသားဖြင့် တိုက်ရိုက်မှတ်တမ်းတင်ရန် — ပေးချေသည့်ရက်သည် ဘေလ်ပါရက်စွဲ (မရှိလျှင် ယနေ့)',
+    cashRegisterHint: 'ပေးချေပြီး · ငွေသားဖြင့် တိုက်ရိုက်မှတ်တမ်းတင်ရန် — ငွေသားလိပ်သိမ်းမှ အလိုအလျောက် နုတ်သည် · ပေးချေသည့်ရက်သည် ဘေလ်ပါရက်စွဲ (မရှိလျှင် ယနေ့)',
     toastCashSaved: 'ပေးချေပြီး · ငွေသားအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
     cashPayFail: 'ငွေသားပေးချေမှု မှတ်တမ်းတင်ခြင်း မအောင်မြင်ပါ။',
     resSavedPaid: 'ပေးချေပြီးအဖြစ် မှတ်တမ်းတင်ပြီးပါပြီ',
@@ -3320,6 +3354,7 @@ var I18N = {
     onlyManagerPay: 'ငွေပေးချေမှုကို ငွေပေးချေခွင့်ရှိသော ဝန်ထမ်းများသာ ဆောင်ရွက်နိုင်သည်',
     paySheetTitle: 'ငွေပေးချေမှု အတည်ပြုရန်',
     payMethodLabel2: 'ငွေပေးချေနည်း ရွေးရန်',
+    payMethodNote: 'မူလ: ဘဏ်လွှဲ (ငွေသားလက်ကျန် မနုတ်ပါ) · ငွေသားလိပ်သိမ်းမှ ပေးချေသည့်အခါသာ ငွေသားရွေးပါ',
     paidDateLabel: 'ပေးချေသည့်ရက်',
     payConfirm: 'ပေးချေမှု အတည်ပြုရန်',
     payLoading: 'လုပ်ဆောင်နေသည်…',
@@ -4452,6 +4487,7 @@ function showLogin() {
   if ($('formError')) $('formError').hidden = true;
   if ($('ocrErrorCard')) { $('ocrErrorCard').hidden = true; $('ocrErrorCard').innerHTML = ''; }
   if ($('submitBtn')) $('submitBtn').disabled = true;
+  if ($('transferRegisterBtn')) $('transferRegisterBtn').disabled = true;
   if ($('cashRegisterBtn')) $('cashRegisterBtn').disabled = true;
   state.invoice.vendorSheet = { open: false, vendor: '' };
   state.invoice.selected = {}; state.invoice.approval = { open: false, lang: '', view: 'msg', text: '' };
@@ -4597,6 +4633,9 @@ function applyPermissionUI() {
   var rule = document.querySelector('.unpaid-rule-chip');
   if (rule) rule.textContent = uploadOnly ? t('uploadOnlyHint') : t('unpaidRuleHint');
   // v7.6: 현금 결제 등록은 결제 처리 권한까지 있을 때만 (등록만 하는 직원은 미결제 등록만)
+  // v7.18: 계좌이체 결제 등록(신규 틸 버튼)도 동일하게 결제 처리 권한 필요
+  var transferBtn = $('transferRegisterBtn'); if (transferBtn) transferBtn.hidden = !(upload && pay);
+  var transferHint = $('transferRegisterHint'); if (transferHint) transferHint.hidden = !(upload && pay);
   var cashBtn = $('cashRegisterBtn'); if (cashBtn) cashBtn.hidden = !(upload && pay);
   var cashHint = $('cashRegisterHint'); if (cashHint) cashHint.hidden = !(upload && pay);
   var titleEl = document.querySelector('#invListCard .inv-list-title');
@@ -5261,6 +5300,8 @@ function setInvoicePages(pages) {
   $('formError').hidden = true;
   renderPageStrip();
   $('submitBtn').disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
+  var trBtn = $('transferRegisterBtn');
+  if (trBtn) trBtn.disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
   var cashBtn = $('cashRegisterBtn');
   if (cashBtn) cashBtn.disabled = !state.invoice.base64 || state.invoice.loading || state.invoice.inFlight;
 }
@@ -5296,6 +5337,8 @@ function clearInvoiceSelection() {
   var noteEl = $('invoiceNote');
   if (noteEl) noteEl.value = '';
   $('submitBtn').disabled = true;
+  var trBtn = $('transferRegisterBtn');
+  if (trBtn) trBtn.disabled = true;
   var cashBtn = $('cashRegisterBtn');
   if (cashBtn) cashBtn.disabled = true;
 }
@@ -5334,18 +5377,26 @@ function onMultiFilesPicked(ev) {
     showToast(t('pageAddedToast'));
   });
 }
-function setInvoiceLoading(loading, cashMode) {
+function setInvoiceLoading(loading, payMode) {
   state.invoice.loading = loading;
+  var mode = (payMode === 'cash' || payMode === 'transfer') ? payMode : '';
   var btn = $('submitBtn');
-  btn.classList.toggle('loading', loading && !cashMode);
+  btn.classList.toggle('loading', loading && !mode);
   btn.disabled = loading || state.invoice.inFlight || !state.invoice.base64;
-  if ($('submitText')) $('submitText').innerHTML = (loading && !cashMode) ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('submitLoading'))) : esc(t('submitBtn'));
+  if ($('submitText')) $('submitText').innerHTML = (loading && !mode) ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('submitLoading'))) : esc(t('submitBtn'));
+  var trBtn = $('transferRegisterBtn');
+  if (trBtn) {
+    trBtn.classList.toggle('loading', loading && mode === 'transfer');
+    trBtn.disabled = loading || state.invoice.inFlight || !state.invoice.base64;
+    var tt = $('transferRegisterText');
+    if (tt) tt.innerHTML = (loading && mode === 'transfer') ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('transferLoading'))) : esc(t('transferRegisterBtn'));
+  }
   var cashBtn = $('cashRegisterBtn');
   if (cashBtn) {
-    cashBtn.classList.toggle('loading', loading && !!cashMode);
+    cashBtn.classList.toggle('loading', loading && mode === 'cash');
     cashBtn.disabled = loading || state.invoice.inFlight || !state.invoice.base64;
     var ct = $('cashRegisterText');
-    if (ct) ct.innerHTML = (loading && cashMode) ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('cashLoading'))) : esc(t('cashRegisterBtn'));
+    if (ct) ct.innerHTML = (loading && mode === 'cash') ? ('<span class="scan-spin" aria-hidden="true"></span>' + esc(t('cashLoading'))) : esc(t('cashRegisterBtn'));
   }
 }
 /* v7.6: 결제일은 영수증 날짜, 비어 있으면 오늘 방콕 날짜(YYYY-MM-DD) */
@@ -5356,42 +5407,44 @@ function receiptDateOrToday(d) {
 }
 function submitInvoice(mode, allowSaleOrder) {
   var cashMode = (mode === 'cash');
+  var transferMode = (mode === 'transfer');
+  var paidMode = cashMode || transferMode;
+  var payMethod = cashMode ? '현금' : (transferMode ? '계좌이체' : '');
   if (!state.invoice.base64) { showToast(t('selectImageFirst')); return; }
   if (state.invoice.loading || state.invoice.inFlight) return;   // v7.12(#15): 요청 완료 전 재클릭·재호출 완전 차단
   if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
-  if (cashMode && !can('invoicePay')) { showToast(t('onlyManagerPay')); return; }
+  if (paidMode && !can('invoicePay')) { showToast(t('onlyManagerPay')); return; }
   $('formError').hidden = true;
   state.invoice.ocrError = null;
   if ($('ocrErrorCard')) { $('ocrErrorCard').hidden = true; $('ocrErrorCard').innerHTML = ''; }
   state.invoice.inFlight = true;
-  setInvoiceLoading(true, cashMode);
+  setInvoiceLoading(true, mode);
   var note = ($('invoiceNote').value || '').trim();
   // v7.14(#18): 판매주문서·견적서 경고에서 "그래도 등록" → 6번째 인자 allowSaleOrder=true 로 재요청
   // v7.17(#27): 2장 이상이면 7번째 인자로 2~N페이지 [{base64,mimeType,fileName}] 전달 (1장이면 생략)
+  // v7.18: 8번째 인자 payMethod('현금'|'계좌이체') → OCR 저장과 같은 호출에서 결제완료 처리 (미결제는 생략)
   var extraPages = invPages().slice(1).map(function (p) { return { base64: p.base64, mimeType: p.mimeType, fileName: p.fileName }; });
   var upArgs = [state.auth.token, state.invoice.base64, state.invoice.mimeType, state.invoice.fileName, note];
-  if (allowSaleOrder) upArgs.push(true);
-  if (extraPages.length) {
-    if (!allowSaleOrder) upArgs.push(false);
-    upArgs.push(extraPages);
-  }
+  if (allowSaleOrder || extraPages.length || payMethod) upArgs.push(!!allowSaleOrder);
+  if (extraPages.length || payMethod) upArgs.push(extraPages.length ? extraPages : null);
+  if (payMethod) upArgs.push(payMethod);
   Bridge.uploadInvoice.apply(null, upArgs).then(function (res) {
     if (res && res.ok) {
       state.invoice.result = res;
       state.invoice.inFlight = false;
       clearInvoiceSelection();   // 성공 후 파일·미리보기 초기화
-      if (cashMode) {
-        // v7.6: OCR 저장 직후 같은 인보이스 행을 결제수단 현금 · 지급상태 결제완료로 등록
+      if (paidMode && !isPaidStatus(res.invoice && res.invoice.payStatus)) {
+        // 구버전 백엔드 폴백: uploadInvoice 가 미결제로 저장했으면 markInvoicePaid 로 결제 처리
         state.invoice.cashBusy = true;
         renderResult();
         var card = $('resultCard'); card.hidden = false;
-        registerResultCash(true);
+        registerResultPay(payMethod, true);
         return;
       }
       setInvoiceLoading(false);
       renderResult();
       var card2 = $('resultCard'); card2.hidden = false;
-      showToast(t('toastSaved'));
+      showToast(paidMode ? (cashMode ? t('toastCashSaved') : t('toastTransferSaved')) : t('toastSaved'));
       loadInvoices();
       setTimeout(function () { card2.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     } else if (res && (res.errorCode === 'INVALID_SESSION' || res.errorCode === 'NO_SESSION')) {
@@ -5405,11 +5458,17 @@ function submitInvoice(mode, allowSaleOrder) {
       state.invoice.result = null;
       $('resultCard').hidden = true;
       state.invoice.ocrError = res;
-      state.invoice.docMode = (res.errorCode === 'DOC_TYPE_WARNING') ? (cashMode ? 'cash' : 'unpaid') : '';
+      state.invoice.docMode = (res.errorCode === 'DOC_TYPE_WARNING') ? (cashMode ? 'cash' : (transferMode ? 'transfer' : 'unpaid')) : '';
       renderOcrError();
       var ec = $('ocrErrorCard');
       if (ec) { ec.hidden = false; setTimeout(function () { ec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60); }
       showToast(res.errorCode === 'DUPLICATE_FILE' ? t('dupFileToast') : (res.errorCode === 'DUPLICATE_INVOICE' ? t('dupInvToast') : (res.errorCode === 'DOC_TYPE_WARNING' ? t('docTypeToast') : t('ocrMismatchToast'))));
+    } else if (res && (res.error === 'FORBIDDEN' || res.errorCode === 'FORBIDDEN')) {
+      state.invoice.inFlight = false;
+      setInvoiceLoading(false);
+      $('formError').textContent = (res.message || res.error) ? (res.message || res.error) : t('onlyManagerPay');
+      $('formError').hidden = false;
+      showToast(t('onlyManagerPay'));
     } else {
       state.invoice.inFlight = false;
       setInvoiceLoading(false);
@@ -5525,7 +5584,9 @@ function forceRegisterSaleOrder() {
   var err = state.invoice.ocrError;
   if (!err || err.errorCode !== 'DOC_TYPE_WARNING' || state.invoice.inFlight) return;
   if (!state.invoice.base64) { showToast(t('selectImageFirst')); return; }
-  var mode = (state.invoice.docMode === 'cash' && can('invoicePay')) ? 'cash' : 'unpaid';
+  var mode = 'unpaid';
+  if (state.invoice.docMode === 'cash' && can('invoicePay')) mode = 'cash';
+  else if (state.invoice.docMode === 'transfer' && can('invoicePay')) mode = 'transfer';
   var b = $('ocrDocForceBtn'); if (b) b.disabled = true;
   submitInvoice(mode, true);
 }
@@ -5543,12 +5604,20 @@ function retakeFromOcrError() {
   var fi = $('fileInput');
   if (fi) { fi.value = ''; fi.click(); }
 }
-/* v7.6: OCR 결과 화면의 인보이스를 현금 결제완료로 등록 (markInvoicePaid 기존 API 경로) */
+/* v7.6: OCR 결과 화면의 인보이스를 현금 결제완료로 등록 (markInvoicePaid 기존 API 경로)
+ * v7.18: 계좌이체 결제 등록도 같은 경로(registerResultPay('계좌이체')) — 시재는 SUMIFS(현금·결제완료)만 차감 */
 function registerResultCash(fromUpload) {
+  return registerResultPay('현금', fromUpload);
+}
+function registerResultPay(method, fromUpload) {
   var res = state.invoice.result;
   if (!res || !res.invoice) return;
   if (state.invoice.cashBusy && !fromUpload) return;
   if (!state.auth.token) { showToast(t('loginSessionExpired')); return; }
+  var payMethod = (method === '계좌이체') ? '계좌이체' : '현금';
+  var isTransfer = (payMethod === '계좌이체');
+  var failMsg = function () { return isTransfer ? t('transferPayFail') : t('cashPayFail'); };
+  var okMsg = function () { return isTransfer ? t('toastTransferSaved') : t('toastCashSaved'); };
   var inv = res.invoice;
   if (isPaidStatus(inv.payStatus)) { showToast(t('alreadyPaid')); return; }
   var row = (inv.row != null && inv.row !== '') ? inv.row : res.row;
@@ -5559,18 +5628,18 @@ function registerResultCash(fromUpload) {
     state.invoice.cashBusy = false;
     setInvoiceLoading(false);
     renderResult();
-    showToast(msg || t('cashPayFail'));
+    showToast(msg || failMsg());
   };
-  Bridge.markInvoicePaid(state.auth.token, row, '현금', payDate).then(function (mr) {
+  Bridge.markInvoicePaid(state.auth.token, row, payMethod, payDate).then(function (mr) {
     if (mr && mr.ok) {
       state.invoice.cashBusy = false;
-      inv.paymentMethod = mr.payMethod || '현금';
+      inv.paymentMethod = mr.payMethod || payMethod;
       inv.payStatus = mr.status || '결제완료';
       inv.paidDate = mr.paidDate || payDate;
       if (mr.storage) inv.storage = mr.storage;
       setInvoiceLoading(false);
       renderResult();
-      showToast(t('toastCashSaved'));
+      showToast(okMsg());
       loadInvoices();
       var card = $('resultCard');
       if (card && !card.hidden) setTimeout(function () { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
@@ -5589,11 +5658,11 @@ function registerResultCash(fromUpload) {
       showToast(t('alreadyPaid'));
       loadInvoices();
     } else {
-      fail((mr && (mr.message || mr.error)) ? (mr.message || mr.error) : t('cashPayFail'));
+      fail((mr && (mr.message || mr.error)) ? (mr.message || mr.error) : failMsg());
       loadInvoices();
     }
   }, function (err) {
-    fail(String(err && err.message || err) || t('cashPayFail'));
+    fail(String(err && err.message || err) || failMsg());
   });
 }
 function sevLabel(sev, type) {
@@ -5662,6 +5731,10 @@ function renderResult() {
   if (!paid && state.auth.staff && can('invoicePay')) {
     var cashBusy = !!state.invoice.cashBusy;
     cashBlock = '<div class="res-cash-wrap">' +
+      '<button type="button" class="btn-transfer" id="resultTransferBtn"' + (cashBusy ? ' disabled' : '') + '>' +
+        '<span id="resultTransferText">' + esc(cashBusy ? t('transferLoading') : t('transferRegisterBtn')) + '</span>' +
+      '</button>' +
+      '<div class="res-transfer-note" id="resultTransferNote" style="margin-top:6px; font-size:10px; font-weight:600; color:#0B5A70; text-align:center">' + esc(t('transferRegisterHint')) + '</div>' +
       '<button type="button" class="btn-cash" id="resultCashBtn"' + (cashBusy ? ' disabled' : '') + '>' +
         '<span id="resultCashText">' + esc(cashBusy ? t('cashLoading') : t('cashRegisterBtn')) + '</span>' +
       '</button>' +
@@ -6695,12 +6768,12 @@ function openPaySheet(row) {
   var inv = (state.invoice.list || []).filter(function (x) { return String(x.row) === String(row); })[0];
   if (!inv) return;
   if (isPaidStatus(inv.payStatus)) { showToast(t('alreadyPaid')); return; }
-  state.invoice.paySheet = { open: true, row: inv.row, vendor: inv.vendorNormalized || inv.vendorOriginal || '', amount: inv.total, method: '현금', date: todayBangkok(), busy: false };
+  state.invoice.paySheet = { open: true, row: inv.row, vendor: inv.vendorNormalized || inv.vendorOriginal || '', amount: inv.total, method: '계좌이체', date: todayBangkok(), busy: false };
   $('paySheetVendor').textContent = (inv.vendorOriginal || '') + (inv.vendorNormalized && inv.vendorNormalized !== inv.vendorOriginal ? ' → ' + inv.vendorNormalized : '') + ' · ' + (inv.invoiceNumber || '');
   $('paySheetAmount').textContent = thb(inv.total);
   $('paidDate').value = state.invoice.paySheet.date;
   var segs = document.querySelectorAll('#payMethodSeg .seg-btn');
-  for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('active', segs[i].getAttribute('data-method') === '현금');
+  for (var i = 0; i < segs.length; i++) segs[i].classList.toggle('active', segs[i].getAttribute('data-method') === '계좌이체');
   $('paySheet').hidden = false;
   $('payBackdrop').hidden = false;
   $('payConfirm').disabled = false;
@@ -9393,6 +9466,7 @@ function bindEvents() {
     setInvoiceFile(SAMPLE_RECEIPT_BASE64, 'image/png', 'sample_receipt.png', SAMPLE_RECEIPT_DATAURL);
   });
   $('submitBtn').addEventListener('click', function () { submitInvoice('unpaid'); });
+  if ($('transferRegisterBtn')) $('transferRegisterBtn').addEventListener('click', function () { submitInvoice('transfer'); });
   $('cashRegisterBtn').addEventListener('click', function () { submitInvoice('cash'); });
   if ($('ocrErrorCard')) $('ocrErrorCard').addEventListener('click', function (ev) {
     var tgt = ev.target;
@@ -9403,7 +9477,9 @@ function bindEvents() {
   });
   $('resultCard').addEventListener('click', function (ev) {
     var b = ev.target.closest ? ev.target.closest('#resultCashBtn') : null;
-    if (b && !b.disabled) registerResultCash(false);
+    if (b && !b.disabled) registerResultPay('현금', false);
+    var tb = ev.target.closest ? ev.target.closest('#resultTransferBtn') : null;
+    if (tb && !tb.disabled) registerResultPay('계좌이체', false);
   });
   // invoice segment
   var segBtns = document.querySelectorAll('#invSeg button');
