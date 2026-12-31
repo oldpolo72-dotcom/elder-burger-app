@@ -2450,7 +2450,7 @@ var I18N = {
     repWarn: 'D-30 경고', repWarnSub: '비자·계약 만료 임박', repMix: '결제수단 비중', repMixSub: '{range} 누적 매출 기준',
     repDaily: '일별 매출 ({range})', repDailyOver: '목표 초과', repWarnList: '만료 임박 직원', repWarnSub2: '계약 · 비자/WP D-Day',
     repPayroll: '인건비 실수령', repNoWarn: '경고 대상 없음',
-    subExpense: '인보이스 장부', subUnpaid: '{n}건 · 확인필요 {r}건', subCash: '{date} 마감 · {status}',
+    subExpense: '인보이스 장부', subUnpaid: '{n}건 · 확인필요 {r}건', subCash: '{date} 실사 · {status}',
     subMonth: '월 목표 ฿{goal}의 {pct} · 잔여 ฿{rem}', subSource: '기준일 {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: '데모 데이터',
     footAfterPayroll: '인건비 차감 후 손익 ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: '기본급 ฿{basic} + SC ฿{sc} − SSO ฿{sso} = 실수령 ฿{net} · 지급대기 {n}명',
     contractD: '계약 D-{d}', visaD: '비자 D-{d}', dDayToday: 'D-DAY', expired: '만료', cardPay: '카드', cashPay: '현금',
@@ -2732,7 +2732,7 @@ var I18N = {
     repWarn: 'เตือน D-30', repWarnSub: 'วีซ่า/สัญญาใกล้หมด', repMix: 'สัดส่วนช่องทางชำระ', repMixSub: 'ยอดขายสะสม {range}',
     repDaily: 'ยอดขายรายวัน ({range})', repDailyOver: 'เกินเป้า', repWarnList: 'พนักงานใกล้หมดอายุ', repWarnSub2: 'สัญญา · วีซ่า/WP D-Day',
     repPayroll: 'ค่าแรงสุทธิ', repNoWarn: 'ไม่มีรายการเตือน',
-    subExpense: 'บัญชีใบเสร็จ', subUnpaid: '{n} รายการ · ตรวจสอบ {r}', subCash: 'ปิด {date} · {status}',
+    subExpense: 'บัญชีใบเสร็จ', subUnpaid: '{n} รายการ · ตรวจสอบ {r}', subCash: 'นับจริง {date} · {status}',
     subMonth: 'เป้าเดือน ฿{goal} ทำได้ {pct} · เหลืออีก ฿{rem}', subSource: 'ข้อมูล ณ {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: 'ข้อมูลเดโม',
     footAfterPayroll: 'กำไรหลังหักค่าแรง ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: 'เงินเดือน ฿{basic} + SC ฿{sc} − SSO ฿{sso} = สุทธิ ฿{net} · รอจ่าย {n} คน',
     contractD: 'สัญญา D-{d}', visaD: 'วีซ่า D-{d}', dDayToday: 'D-DAY', expired: 'หมดอายุ', cardPay: 'บัตร', cashPay: 'เงินสด',
@@ -3021,7 +3021,7 @@ var I18N = {
     repWarn: 'D-30 alerts', repWarnSub: 'Visa / contract expiring soon', repMix: 'Payment mix', repMixSub: 'Based on {range} sales',
     repDaily: 'Daily sales ({range})', repDailyOver: 'Over target', repWarnList: 'Expiring soon', repWarnSub2: 'Contract · visa/WP D-Day',
     repPayroll: 'Net payroll', repNoWarn: 'No alerts',
-    subExpense: 'Invoice ledger', subUnpaid: '{n} · {r} need review', subCash: '{date} closing · {status}',
+    subExpense: 'Invoice ledger', subUnpaid: '{n} · {r} need review', subCash: '{date} counted · {status}',
     subMonth: '{pct} of monthly target ฿{goal} · ฿{rem} left', subSource: 'As of {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: 'Demo data',
     footAfterPayroll: 'Profit after payroll ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: 'Base ฿{basic} + SC ฿{sc} − SSO ฿{sso} = Net ฿{net} · {n} pending',
     contractD: 'Contract D-{d}', visaD: 'Visa D-{d}', dDayToday: 'D-DAY', expired: 'Expired', cardPay: 'Card', cashPay: 'Cash',
@@ -3468,7 +3468,7 @@ var I18N = {
     repNoWarn: 'သတိပေးရမည့်အရာ မရှိ',
     subExpense: 'ဘေလ်စာရင်း',
     subUnpaid: '{n} ခု · စစ်ဆေးရန်လို {r} ခု',
-    subCash: '{date} ပိတ်သိမ်း · {status}',
+    subCash: '{date} ရေတွက်ပြီး · {status}',
     subMonth: 'လပစ်မှတ် ฿{goal} ၏ {pct} · ကျန်သေး ฿{rem}',
     subSource: 'အခြေခံရက် {date} · {src}',
     srcLive: 'LIVE · Google Sheets',
@@ -6917,7 +6917,11 @@ function renderReport() {
   $('miniUnpaidSub').textContent = t('subUnpaid', { n: k.unpaidCount, r: (k.reviewCount != null ? k.reviewCount : 0) });
   $('miniCash').textContent = (k.cashDiff < 0 ? '-฿' : '฿') + fmt2(Math.abs(k.cashDiff));
   var cashStatusText = (k.cashStatus === '주의') ? L('주의', 'ระวัง', 'Caution', 'သတိထားပါ') : ((k.cashStatus === '정상') ? L('정상', 'ปกติ', 'OK', 'ပုံမှန်') : ((k.cashStatus === '미확인') ? L('미확인', 'ยังไม่ตรวจ', 'Unchecked', 'မစစ်ဆေးရသေး') : rawFree(k.cashStatus || '—')));
-  $('miniCashSub').textContent = t('subCash', { date: (s.asOf || '').slice(5).replace('-', '/'), status: cashStatusText });
+  // v7.19: 현금 시재 차액 카드 라벨은 매출 마감일(s.asOf)이 아니라 실제 현금 실사일(k.cashDate)을 표시한다.
+  //        실사일이 없으면(미입력·구버전 응답) 날짜를 지어내지 않고 상태 문구만 표시한다.
+  var cashDateRaw = String(k.cashDate || '').slice(0, 10);
+  var cashDateLabel = /^\d{4}-\d{2}-\d{2}$/.test(cashDateRaw) ? cashDateRaw.slice(5).replace('-', '/') : '';
+  $('miniCashSub').textContent = cashDateLabel ? t('subCash', { date: cashDateLabel, status: cashStatusText }) : cashStatusText;
   $('miniWarn').textContent = (state.lang === 'ko' ? (k.warnCount + '명') : (state.lang === 'en' ? (k.warnCount + ' staff') : (state.lang === 'my' ? (k.warnCount + ' ဦး') : (k.warnCount + ' คน'))));
 
   var mix = s.paymentMix || [];
