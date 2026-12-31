@@ -1028,6 +1028,130 @@ body.img-lightbox-open{overflow:hidden}
 .ps-memo{font-size:10.5px; color:#333; margin-top:4px; line-height:1.55; word-break:break-word}
 @media print{ .ps-lang-row{display:none !important} }
 
+/* ---------- v7.20: 대표 결재용 급여 지급 결재서 (A4 1페이지 · 원클릭 인쇄/PDF) ---------- */
+.sal-entry-btn{display:flex; align-items:center; gap:10px; width:100%; padding:11px 13px; margin-top:8px; border-radius:15px; background:#14324F; border:1.5px solid #14324F; border-left:4px solid #B3862F; color:#fff; text-align:left; box-shadow:0 4px 0 #0E2338}
+.sal-entry-btn[hidden]{display:none !important}
+.sal-entry-btn:active{transform:translateY(2px); box-shadow:0 2px 0 #0E2338}
+.sal-entry-ico{width:34px; height:34px; border-radius:11px; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; flex-shrink:0}
+.sal-entry-ico svg{width:18px; height:18px; display:block}
+.sal-entry-body{flex:1; min-width:0; display:flex; flex-direction:column}
+.sal-entry-t{font-size:12.5px; font-weight:800; line-height:1.3}
+.sal-entry-s{font-size:9.5px; font-weight:600; color:#C5D4E4; margin-top:1px; line-height:1.3}
+.sal-overlay{position:fixed; inset:0; z-index:96; background:rgba(20,24,30,.62); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(10px + env(safe-area-inset-top)) 8px 40px; display:flex; flex-direction:column; align-items:center}
+.sal-overlay[hidden]{display:none !important}
+.sal-toolbar{display:flex; align-items:center; gap:6px; width:100%; max-width:820px; margin-bottom:8px}
+.sal-toolbar button{flex:1 1 auto; min-height:40px; padding:0 10px; border-radius:11px; font-size:12px; font-weight:800; background:#fff; color:var(--ink); box-shadow:0 2px 8px rgba(0,0,0,.2); white-space:nowrap}
+.sal-toolbar button.primary{background:var(--denim); color:#fff; flex:1.5 1 auto}
+.sal-fx{display:flex; align-items:center; gap:4px; background:#fff; border-radius:11px; padding:0 7px; min-height:40px; font-size:10.5px; font-weight:700; color:var(--muted); box-shadow:0 2px 8px rgba(0,0,0,.2); white-space:nowrap}
+.sal-fx input{width:54px; height:30px; border:1px solid var(--line); border-radius:7px; padding:0 4px; font-size:12px; font-weight:800; text-align:right; color:var(--ink); background:#fff}
+.sal-scroll{width:100%; display:flex; justify-content:center}
+.sal-fit{position:relative; overflow:hidden; background:#fff; box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sal-doc{width:210mm; transform-origin:top left; background:#fff}
+.sal-note-msg{color:#fff; font-size:12px; padding:40px 10px; text-align:center}
+.sal-doc *{box-sizing: border-box;}
+.sal-doc{font-family: 'Noto Sans CJK KR', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+color: #1e2631; font-size: 9.3pt; line-height: 1.35;
+-webkit-print-color-adjust: exact; print-color-adjust: exact;
+font-variant-numeric: tabular-nums;}
+.sal-doc .page{width: 210mm; height: 297mm; padding: 9mm 11mm 6.5mm 11mm;
+display: flex; flex-direction: column; overflow: hidden; background: #ffffff;
+border-top: 2.6mm solid #14324f;}
+.sal-doc .doc-head{display: flex; justify-content: space-between; align-items: flex-start;
+border-bottom: 1.4pt solid #14324f; padding-bottom: 2.2mm;}
+.sal-doc .eyebrow{font-size: 6.6pt; letter-spacing: .09em; color: #9a7430; font-weight: 800;}
+.sal-doc h1{font-size: 16pt; font-weight: 900; color: #14324f; margin: 0.9mm 0 0.5mm; letter-spacing: -0.02em;}
+.sal-doc .doc-title{font-size: 11.2pt; font-weight: 800; color: #1b2735; letter-spacing: -0.01em;}
+.sal-doc .doc-title small{font-weight: 500; color: #5b6776; font-size: 8pt; margin-left: 1.2mm;}
+.sal-doc table.appr{border-collapse: collapse; width: 78mm; table-layout: fixed; margin-left: 4mm;}
+.sal-doc table.appr th{background: #14324f; color: #ffffff; font-size: 7.3pt; font-weight: 700;
+border: 0.7pt solid #14324f; padding: 1.05mm 0.4mm 0.95mm; line-height: 1.22; letter-spacing: .01em;}
+.sal-doc table.appr th span{font-weight: 500; font-size: 6.8pt; color: #d7e2ee;}
+.sal-doc table.appr td{border: 0.7pt solid #14324f; text-align: center;}
+.sal-doc table.appr td.stamp{height: 12.4mm; vertical-align: middle;}
+.sal-doc table.appr td.stamp .ph{font-size: 6pt; color: #b7c1cc; letter-spacing: .08em;}
+.sal-doc table.appr td.dt{font-size: 6.5pt; color: #48586a; height: 3.6mm;}
+.sal-doc .meta{display: grid; grid-template-columns: 31mm 1fr 27mm 0.84fr; border: 0.7pt solid #c9d2dc; border-radius: 1.5mm; margin-top: 2.3mm; background: #f8f9fb;}
+.sal-doc .meta .m{padding: 1.35mm 2.4mm 1.3mm; border-right: 0.6pt solid #dbe1e8; min-width: 0;}
+.sal-doc .meta .m:last-child{border-right: none;}
+.sal-doc .meta .k{font-size: 6.7pt; color: #5f6c7c; font-weight: 700; letter-spacing: .01em;}
+.sal-doc .meta .v{font-size: 8.3pt; font-weight: 800; color: #14324f; margin-top: .35mm; line-height: 1.28;}
+.sal-doc .meta .v small{display: block; font-weight: 600; font-size: 6.55pt; color: #5f6c7c; margin-top: .2mm; letter-spacing: -0.01em;}
+.sal-doc .request{margin-top: 2.3mm; background: #f2f6fa; border-left: 1.1mm solid #b3862f;
+padding: 1.8mm 2.8mm 1.7mm 2.6mm; font-size: 8.45pt; color: #22303f; line-height: 1.42;}
+.sal-doc .request b{color: #14324f; font-weight: 900; margin-right: 1.6mm;}
+.sal-doc .cards{display: flex; gap: 1.7mm; margin-top: 2.3mm;}
+.sal-doc .card{flex: 1 1 0; border: 0.7pt solid #c9d2dc; border-radius: 1.5mm; padding: 1.75mm 2.2mm 1.65mm; background: #ffffff; min-width: 0;}
+.sal-doc .card:first-child{flex: 1.28 1 0;}
+.sal-doc .card .lbl{font-size: 6.9pt; color: #5f6c7c; font-weight: 800; white-space: nowrap;}
+.sal-doc .card .val{font-size: 11pt; font-weight: 900; color: #14324f; margin-top: .45mm; white-space: nowrap; line-height: 1.15; letter-spacing: -0.01em;}
+.sal-doc .card .val small{font-size: 6.8pt; font-weight: 700; color: #5f6c7c; margin-left: .7mm; letter-spacing: 0;}
+.sal-doc .card .krw{font-size: 7.3pt; color: #7b6636; font-weight: 700; margin-top: .45mm; white-space: nowrap;}
+.sal-doc .card.primary{background: #14324f; border-color: #14324f;}
+.sal-doc .card.primary .lbl{color: #c5d4e4;}
+.sal-doc .card.primary .val{color: #ffffff; font-size: 13.4pt;}
+.sal-doc .card.primary .val small{color: #c5d4e4;}
+.sal-doc .card.primary .krw{color: #f0d498; font-size: 7.7pt;}
+.sal-doc .sec{display: flex; justify-content: space-between; align-items: flex-end; margin: 3.1mm 0 1.3mm;}
+.sal-doc .sec .t{font-size: 9.2pt; font-weight: 900; color: #14324f; letter-spacing: -0.01em;}
+.sal-doc .sec .t span{display: inline-block; width: 1.3mm; height: 3.1mm; background: #b3862f; margin-right: 1.4mm; vertical-align: -0.35mm;}
+.sal-doc .sec .u{font-size: 6.9pt; color: #5f6c7c;}
+.sal-doc table.pay{width: 100%; border-collapse: collapse; table-layout: fixed;}
+.sal-doc table.pay thead th{background: #14324f; color: #ffffff; font-weight: 700; font-size: 7.3pt;
+padding: 1.6mm 1.0mm 1.5mm; line-height: 1.22; border-right: 0.6pt solid #3c5873; text-align: center; vertical-align: middle;}
+.sal-doc table.pay thead th:last-child{border-right: none;}
+.sal-doc table.pay thead th .h2{display: block; font-size: 6.35pt; font-weight: 500; color: #bcd0e4; margin-top: .25mm;}
+.sal-doc table.pay tbody td{border-bottom: 0.55pt solid #d9e0e8; padding: 1.45mm 1.25mm 1.4mm; vertical-align: middle;}
+.sal-doc table.pay tbody tr:nth-child(even) td{background: #f7f9fb;}
+.sal-doc td.cno{text-align: center; font-size: 7.4pt; color: #6b7888; font-weight: 700;}
+.sal-doc td.name{text-align: left; line-height: 1.2;}
+.sal-doc td.name .nm{display: block; font-size: 9pt; font-weight: 800; color: #14324f; white-space: nowrap;}
+.sal-doc td.name .pos{display: block; font-size: 6.5pt; color: #6b7888; margin-top: .25mm; white-space: nowrap;}
+.sal-doc td.num{text-align: right;}
+.sal-doc td.num .main{font-size: 8.7pt; font-weight: 700; color: #1b2735; white-space: nowrap; line-height: 1.2;}
+.sal-doc td.num .sub{font-size: 5.95pt; color: #6f7c8c; white-space: nowrap; margin-top: .3mm; line-height: 1.15; letter-spacing: -0.015em;}
+.sal-doc td.num .dash{color: #aab4bf; font-weight: 500;}
+.sal-doc td.net{font-weight: 900; color: #14324f; font-size: 8.9pt; white-space: nowrap;}
+.sal-doc td.krw{font-size: 7.8pt; color: #5a6674; white-space: nowrap;}
+.sal-doc td.rmk{font-size: 6.85pt; color: #3b4756; line-height: 1.28; text-align: left; letter-spacing: -0.01em; word-break: keep-all; overflow-wrap: anywhere;}
+.sal-doc table.pay tfoot td{background: #e9eef4; border-top: 1.1pt solid #14324f; border-bottom: 1.1pt solid #14324f;
+padding: 1.45mm 1.25mm 1.35mm; font-weight: 900; color: #14324f; font-size: 9pt; vertical-align: middle;}
+.sal-doc table.pay tfoot td.tlab{text-align: center; font-size: 8.6pt; letter-spacing: .02em;}
+.sal-doc table.pay tfoot td .sub{font-size: 6.2pt; font-weight: 600; color: #4d5d70; white-space: nowrap; margin-top: .25mm;}
+.sal-doc table.pay tfoot td.net{font-size: 9.4pt;}
+.sal-doc table.pay tfoot td.krw{font-size: 8.1pt; font-weight: 800; color: #14324f;}
+.sal-doc .notes{margin-top: 2.8mm; border: 0.7pt solid #c9d2dc; border-radius: 1.5mm; padding: 2.1mm 2.9mm 1.9mm; background: #fbfcfd;}
+.sal-doc .notes .hd{font-size: 8.1pt; font-weight: 900; color: #14324f; margin-bottom: 0.9mm; letter-spacing: .01em;}
+.sal-doc .notes .hd span{display: inline-block; width: 1.3mm; height: 2.8mm; background: #b3862f; margin-right: 1.4mm; vertical-align: -0.3mm;}
+.sal-doc .note-line{display: flex; font-size: 7.5pt; color: #2a3544; line-height: 1.46; margin-bottom: 0.85mm; word-break: keep-all; overflow-wrap: anywhere;}
+.sal-doc .note-line:last-child{margin-bottom: 0;}
+.sal-doc .note-line .n{flex: 0 0 4.3mm; color: #a57a2a; font-weight: 900;}
+.sal-doc .note-line .tx{flex: 1 1 auto;}
+.sal-doc .note-line .tx b{color: #14324f; font-weight: 800;}
+.sal-doc .note-line .tx b.fn{white-space: nowrap;}
+.sal-doc .cbox .l1{word-break: keep-all;}
+.sal-doc table.pay tfoot td:not(:first-child){border-left: 0.55pt solid #c3cdd9;}
+.sal-doc .confirm{display: flex; gap: 2mm; margin-top: auto;}
+.sal-doc .cbox{flex: 1 1 0; border: 0.8pt solid #14324f; border-radius: 1.5mm; padding: 1.7mm 2.6mm 1.5mm;}
+.sal-doc .cbox .t{font-size: 7.8pt; font-weight: 900; color: #14324f; margin-bottom: 0.7mm; letter-spacing: .01em;}
+.sal-doc .cbox .l1{font-size: 7.7pt; color: #22303f;}
+.sal-doc .cbox .l2{display: flex; justify-content: space-between; align-items: flex-end; font-size: 7.1pt; color: #5f6c7c; margin-top: 1.5mm;}
+.sal-doc .cbox .l2 .fill{color: #14324f; font-weight: 700;}
+.sal-doc .chk{font-size: 8pt; color: #14324f; margin-right: 0.8mm;}
+.sal-doc .foot{display: flex; justify-content: space-between; align-items: center; margin-top: 1.8mm;
+border-top: 0.55pt solid #d9e0e8; padding-top: 1.25mm; font-size: 6.3pt; color: #8491a1; letter-spacing: .01em;}
+@media print{
+  @page sal-approval-a4 { size: 210mm 297mm; margin: 0; }
+  body.sal-approval-open{background:#fff !important}
+  body.sal-approval-open > #app{display:none !important}
+  body.sal-approval-open > .sal-overlay{position:static !important; display:block !important; background:#fff !important; padding:0 !important; overflow:visible !important}
+  body.sal-approval-open > .sal-overlay[hidden]{display:none !important}
+  body.sal-approval-open .sal-toolbar{display:none !important}
+  body.sal-approval-open .sal-scroll{display:block !important}
+  body.sal-approval-open .sal-fit{width:auto !important; height:auto !important; overflow:visible !important; box-shadow:none !important}
+  body.sal-approval-open .sal-doc{transform:none !important; width:210mm !important; page:sal-approval-a4}
+  body.sal-approval-open .toast{display:none !important}
+}
+
 /* ---------- v7.8: 발주 관리 (발주 탭) ---------- */
 .bottom-nav.nav-5{grid-template-columns:repeat(5,1fr); gap:3px; padding-left:8px; padding-right:8px}
 .bottom-nav.nav-5 .nav-btn{font-size:9px}
@@ -1552,6 +1676,14 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
         </span>
       </button>
 
+      <button type="button" class="sal-entry-btn sal-approval-entry" id="salaryApprovalReportBtn" hidden>
+        <span class="sal-entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></span>
+        <span class="sal-entry-body">
+          <span class="sal-entry-t" data-i18n="salBtn">대표 결재용 급여 PDF</span>
+          <span class="sal-entry-s" data-i18n="salBtnSub">A4 1페이지 · 한 번 누르면 인쇄/PDF</span>
+        </span>
+      </button>
+
       <div class="rep-hero">
         <div class="rep-hero-top">
           <span data-i18n="repHeroLabel">누적 매출</span>
@@ -1670,6 +1802,13 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
           <select id="payslipMonth" class="sel-input" aria-label="month"></select>
         </div>
         <button type="button" class="btn-primary" id="payslipOpenBtn" style="height:44px; margin-top:0"><span data-i18n="payViewBtn">급여명세서 보기</span></button>
+        <button type="button" class="sal-entry-btn sal-approval-entry" id="salaryApprovalBtn" hidden>
+          <span class="sal-entry-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M8.5 13h7M8.5 16.5h5"/></svg></span>
+          <span class="sal-entry-body">
+            <span class="sal-entry-t" data-i18n="salBtn">대표 결재용 급여 PDF</span>
+            <span class="sal-entry-s" data-i18n="salBtnSub">A4 1페이지 · 한 번 누르면 인쇄/PDF</span>
+          </span>
+        </button>
       </div>
       <!-- v7.17(#24): 관리자(점주) 전용 — 직원별 대체휴무 · 연차 · 병가 사용일수/잔여일수 통합 표시 -->
       <div class="card admin-sec-card admin-leave-card" id="adminLeaveCard">
@@ -2202,6 +2341,18 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
   <div class="ps-doc" id="psDoc"></div>
 </div>
 
+<!-- ================= v7.20: 대표 결재용 급여 지급 결재서 (A4 1페이지 · 인쇄/PDF) ================= -->
+<div class="sal-overlay" id="salaryApprovalOverlay" hidden role="dialog" aria-modal="true" aria-label="대표 결재용 급여 결재서">
+  <div class="sal-toolbar" id="salToolbar">
+    <button type="button" id="salCloseBtn">닫기</button>
+    <label class="sal-fx" for="salFxInput"><span data-i18n="salFx">환율</span><input id="salFxInput" type="number" step="0.01" min="1" inputmode="decimal" value="39.21" aria-label="환율"><span data-i18n="salFxUnit">원</span></label>
+    <button type="button" id="salPrintBtn" class="primary">인쇄 / PDF 저장</button>
+  </div>
+  <div class="sal-scroll">
+    <div class="sal-fit" id="salFit"><div class="sal-doc" id="salDoc"></div></div>
+  </div>
+</div>
+
 <!-- ================= v7.15(#19): 공지 첨부 이미지 확대 라이트박스 ================= -->
 <div class="img-lightbox" id="imgLightbox" hidden role="dialog" aria-modal="true" aria-label="이미지 확대" data-i18n-aria="imgLightboxLabel">
   <button type="button" class="img-lightbox-close" id="imgLightboxClose" data-i18n="imgLightboxClose">닫기</button>
@@ -2303,6 +2454,7 @@ var Bridge = {
   saveStaffMember: function (token, payload) { return gsRun('saveStaffMember', token, payload); },
   resetStaffPin: function (token, id) { return gsRun('resetStaffPin', token, id); },
   getPayslip: function (token, staffId, month) { return gsRun('getPayslip', token, staffId, month); },
+  getSalaryApproval: function (token, month) { return gsRun('getSalaryApproval', token, month); },
   getNotices: function (token) { return gsRun('getNotices', token); },
   saveHoliday: function (token, payload) { return gsRun('saveHoliday', token, payload); },
   deleteHoliday: function (token, key) { return gsRun('deleteHoliday', token, key); },
@@ -2487,6 +2639,10 @@ var I18N = {
     payNote: '※ 기본급·팁·공제는 시트에 입력된 값만 표시합니다. SC 3%는 일일 매출×3%를 그날 SC 대상 출근 인원수로 나눈 금액의 출근일 합계입니다. SSO는 기본급×5%(상한 750 THB)입니다. 대체휴무는 방식 A(도래한 지정 공휴일마다 재직 직원 전원 +1일 · 공휴일로 쉰 날만 사용 1일 차감)로 계산합니다.',
     payScExcluded: 'SC 미대상 직군(마케팅 등) — 배분액 0', payGenAt: '생성 {ts}',
     payLoading: '불러오는 중…', payFail: '급여명세서를 불러오지 못했습니다.', payPrint: '인쇄 / PDF 저장', payClose: '닫기',
+    /* v7.20 대표 결재용 급여 PDF */
+    salBtn: '대표 결재용 급여 PDF', salBtnSub: 'A4 1페이지 · 한 번 누르면 인쇄/PDF',
+    salClose: '닫기', salPrint: '인쇄 / PDF 저장', salFx: '환율', salFxUnit: '원', salFxDirect: '직접 입력',
+    salLoading: '급여 결재서를 준비하는 중…', salFail: '대표 결재용 급여 결재서를 불러오지 못했습니다.',
     /* v7.17(#23) 인보이스 결제 기한 D-day · 결제 임박 */
     payDueTitle: '결제 임박', payDueSub: 'D-3 이내 · 연체 미결제', payDueCountFmt: '{n}건',
     dueDaysFmt: 'D-{n}', dueToday: 'D-DAY', dueOverdueFmt: '연체 +{n}일', dueDateLabel: '결제기한',
@@ -2769,6 +2925,10 @@ var I18N = {
     payNote: '※ เงินเดือนพื้นฐาน ทิป และรายการหัก แสดงเฉพาะค่าที่กรอกในชีต · SC 3% คำนวณจาก ยอดขายรายวัน × 3% ÷ จำนวนพนักงานที่เข้างานและรับ SC ในวันนั้น แล้วรวมเฉพาะวันที่พนักงานเข้างาน · ประกันสังคม = เงินเดือนพื้นฐาน × 5% (สูงสุด 750 บาท) · วันหยุดชดเชยคำนวณแบบวิธี A (พนักงานทุกคนได้ +1 วันเมื่อถึงวันหยุดที่กำหนด · หัก 1 วันเฉพาะวันที่ได้หยุดจริง)',
     payScExcluded: 'ไม่ได้รับ SC (เช่น ฝ่ายการตลาด) — ส่วนแบ่ง 0', payGenAt: 'สร้างเมื่อ {ts}',
     payLoading: 'กำลังโหลด…', payFail: 'โหลดสลิปเงินเดือนไม่สำเร็จ', payPrint: 'พิมพ์ / บันทึก PDF', payClose: 'ปิด',
+    /* v7.20 PDF อนุมัติเงินเดือน (ผู้บริหาร) */
+    salBtn: 'PDF อนุมัติเงินเดือน', salBtnSub: 'A4 1 หน้า · แตะครั้งเดียวพิมพ์/บันทึก PDF',
+    salClose: 'ปิด', salPrint: 'พิมพ์ / บันทึก PDF', salFx: 'อัตราแลกเปลี่ยน', salFxUnit: 'วอน', salFxDirect: 'กรอกเอง',
+    salLoading: 'กำลังเตรียมเอกสารอนุมัติเงินเดือน…', salFail: 'โหลดเอกสารอนุมัติเงินเดือนไม่สำเร็จ',
     /* v7.17(#23) กำหนดชำระ D-day · ใกล้ครบกำหนด */
     payDueTitle: 'ใกล้ครบกำหนดชำระ', payDueSub: 'เหลือ ≤3 วัน · เกินกำหนด (ยังไม่จ่าย)', payDueCountFmt: '{n} รายการ',
     dueDaysFmt: 'D-{n}', dueToday: 'D-DAY', dueOverdueFmt: 'เกินกำหนด +{n} วัน', dueDateLabel: 'ครบกำหนด',
@@ -3058,6 +3218,10 @@ var I18N = {
     payNote: '※ Base, tips and deductions show only values entered in the sheet. SC 3% is daily sales × 3% divided by eligible staff who clocked in that day, summed over days worked. SSO is base × 5% (capped at 750 THB). Comp leave follows Method A (+1 day per due designated holiday for every active staff · 1 day used only for days off taken on a holiday).',
     payScExcluded: 'SC-exempt position (marketing etc.) — share 0', payGenAt: 'Generated {ts}',
     payLoading: 'Loading…', payFail: 'Failed to load payslip.', payPrint: 'Print / Save PDF', payClose: 'Close',
+    /* v7.20 executive payroll approval PDF */
+    salBtn: 'Executive payroll approval PDF', salBtnSub: 'A4 1 page · one tap to print / save PDF',
+    salClose: 'Close', salPrint: 'Print / Save PDF', salFx: 'Rate', salFxUnit: 'KRW', salFxDirect: 'Custom',
+    salLoading: 'Preparing payroll approval…', salFail: 'Failed to load the payroll approval sheet.',
     /* v7.17(#23) invoice due D-day · due soon */
     payDueTitle: 'Payment due soon', payDueSub: 'Due within 3 days · overdue unpaid', payDueCountFmt: '{n} items',
     dueDaysFmt: 'D-{n}', dueToday: 'D-DAY', dueOverdueFmt: 'Overdue +{n}d', dueDateLabel: 'Due',
@@ -3577,6 +3741,16 @@ var I18N = {
     payFail: 'လစာစာရွက် ဖွင့်ယူ၍ မရပါ။',
     payPrint: 'ပရင့်ထုတ် / PDF သိမ်း',
     payClose: 'ပိတ်ရန်',
+    /* v7.20 လစာအတည်ပြု PDF (အမှုဆောင်) */
+    salBtn: 'လစာအတည်ပြု PDF',
+    salBtnSub: 'A4 ၁ စာမျက်နှာ · တစ်ချက်နှိပ်ပြီး ပရင့်/PDF',
+    salClose: 'ပိတ်ရန်',
+    salPrint: 'ပရင့်ထုတ် / PDF သိမ်း',
+    salFx: 'ငွေလဲနှုန်း',
+    salFxUnit: 'ဝမ်',
+    salFxDirect: 'ကိုယ်တိုင်ထည့်',
+    salLoading: 'လစာအတည်ပြုစာရွက် ပြင်ဆင်နေသည်…',
+    salFail: 'လစာအတည်ပြုစာရွက်ကို ဖွင့်၍မရပါ။',
     /* v7.17(#23) ငွေပေးရန် နီးစပ်နေသည် */
     payDueTitle: 'ငွေပေးရန် နီးစပ်နေသည်',
     payDueSub: '၃ ရက်အတွင်း · ကျော်လွန်နေသော မပေးရသေးဘေလ်များ',
@@ -4261,7 +4435,8 @@ var state = {
     attovAdmin: { open: false, busy: false }
   },
   notices: { loaded: false, loading: false, list: [], open: false, filter: 'ALL', view: { open: false, id: '' } },
-  payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '', docLang: '' }
+  payslip: { open: false, loading: false, data: null, staffId: '', month: '', error: '', docLang: '' },
+  salaryApproval: { open: false, loading: false, data: null, error: '', fx: '39.21' }
 };
 var TH_FIX_DUMMY = null;
 
@@ -4424,6 +4599,7 @@ function setLang(lang) {
   renderAttendanceOverview();
   renderPayslip();
   renderExecReport();
+  renderSalaryApproval();
   renderStaffFormTexts();
   renderExpenseDetail();
   renderOrdering();
@@ -4519,6 +4695,9 @@ function showLogin() {
   state.att.fixes = []; state.att.fix = { open: false, busy: false };
   state.payslip = { open: false, loading: false, data: null, staffId: '', month: '', error: '', docLang: '' };
   if ($('payslipOverlay')) $('payslipOverlay').hidden = true;
+  state.salaryApproval = { open: false, loading: false, data: null, error: '', fx: '39.21' };
+  if ($('salaryApprovalOverlay')) $('salaryApprovalOverlay').hidden = true;
+  document.body.classList.remove('sal-approval-open');
   closeStaffSheet(); closeHolidaySheet(); closeNoticeSheet(); closeNoticeView(); closeSickSheet(); closeAttFixSheet(); closeAttOvAdminSheet();
   $('resultCard').hidden = true;
   closePaySheet();
@@ -4642,6 +4821,9 @@ function applyPermissionUI() {
   if (titleEl) titleEl.textContent = uploadOnly ? t('unpaidTitleStaff') : t('unpaidTitle');
   var execBtn = $('execReportOpenBtn');
   if (execBtn) execBtn.hidden = !(isOwner() || report);
+  // v7.20: 대표 결재용 급여 PDF — 점주(대표/셰프) 전용 · 데모 모드에서는 숨김
+  var salBtns = document.querySelectorAll('.sal-approval-entry');
+  for (var si = 0; si < salBtns.length; si++) salBtns[si].hidden = !(isOwner() && !IS_DEMO);
 }
 function renderUserStrip() {
   var staff = state.auth.staff;
@@ -8703,6 +8885,261 @@ function renderPayslip() {
   doc.innerHTML = html;
 }
 
+/* ---------------- v7.20: 대표 결재용 급여 지급 결재서 (A4 1페이지 · 원클릭 인쇄/PDF) ---------------- */
+var SAL_APPROVAL_FX_DEFAULT = 39.21;
+var SAL_APPROVAL_FX_NOTE = '하나은행 2026-12-31 09:54 KST 매매기준율';
+function salApprovalFx() {
+  var v = parseFloat(state.salaryApproval && state.salaryApproval.fx);
+  if (!isFinite(v) || v <= 0) v = SAL_APPROVAL_FX_DEFAULT;
+  return v;
+}
+function salApprovalFxTxt(v) { return String(Math.round(Number(v) * 1000) / 1000); }
+function salApprovalDow(ymd) {
+  var p = String(ymd || '').split('-');
+  if (p.length < 3) return '';
+  var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()] || '';
+}
+function salApprovalDotDate(ymd) {
+  var p = String(ymd || '').split('-');
+  if (p.length < 3) return '';
+  return p[0] + '. ' + Number(p[1]) + '. ' + Number(p[2]) + '.';
+}
+function salApprovalAllowSub(r) {
+  if (!(Number(r.allowance) > 0)) return '';
+  var p = [];
+  if (Number(r.food) > 0) p.push('식대 ' + (Number(r.food) % 1 ? fmt2(r.food) : fmt0(r.food)));
+  if (Number(r.ot) > 0) p.push('OT ' + (Number(r.otHours) ? (String(r.otHours) + 'h ') : '') + (Number(r.ot) % 1 ? fmt2(r.ot) : fmt0(r.ot)));
+  return p.join('·');
+}
+function salApprovalDeductSub(r) {
+  if (!(Number(r.deduct) > 0)) return '';
+  var p = [];
+  if (Number(r.ssf) > 0) p.push('SSF ' + fmt2(r.ssf));
+  if (Number(r.unpaid) > 0) p.push('무급 ' + (Number(r.unpaid) % 1 ? fmt2(r.unpaid) : fmt0(r.unpaid)));
+  return p.join('·');
+}
+function buildSalaryApprovalHtml(D) {
+  var fx = salApprovalFx();
+  var rows = D.rows || [];
+  var tot = D.totals || {};
+  var per = D.period || {};
+  var n = tot.count || rows.length;
+  var ym = String(D.month || '');
+  var yy = ym.slice(0, 4), mo = Number(ym.slice(5, 7));
+  var ymTitle = yy + '년 ' + mo + '월';
+  var payday = String(D.payday || '');
+  var pShort = per.short || '';
+  var pDays = per.days || 0;
+  var krws = rows.map(function (r) { return Math.round(Number(r.net || 0) * fx); });
+  var totKrw = krws.reduce(function (a, b) { return a + b; }, 0);
+  var fxTxt = salApprovalFxTxt(fx);
+  var fxNote = (Math.abs(fx - SAL_APPROVAL_FX_DEFAULT) < 0.0001) ? SAL_APPROVAL_FX_NOTE : '직접 입력 환율';
+  var blankDate = yy + '. ' + mo + '. &nbsp;&nbsp;. &nbsp;&nbsp;.';
+
+  var rowsHtml = '';
+  rows.forEach(function (r, i) {
+    var baseSub = r.illDays ? '<div class="sub">일할 ' + esc(String(r.illDays)) + '/30일</div>' : '';
+    var scCell = (Number(r.sc) > 0) ? ('<td class="num"><div class="main">' + fmt2(r.sc) + '</div></td>') : '<td class="num"><span class="dash">–</span></td>';
+    var allowSub = salApprovalAllowSub(r);
+    var allowCell = (Number(r.allowance) > 0)
+      ? ('<td class="num"><div class="main">' + fmt2(r.allowance) + '</div>' + (allowSub ? '<div class="sub">' + esc(allowSub) + '</div>' : '') + '</td>')
+      : '<td class="num"><span class="dash">–</span></td>';
+    var dedSub = salApprovalDeductSub(r);
+    var dedCell = (Number(r.deduct) > 0)
+      ? ('<td class="num"><div class="main">' + fmt2(r.deduct) + '</div>' + (dedSub ? '<div class="sub">' + esc(dedSub) + '</div>' : '') + '</td>')
+      : '<td class="num"><span class="dash">–</span></td>';
+    rowsHtml += '<tr>' +
+      '<td class="cno">' + (i + 1) + '</td>' +
+      '<td class="name"><span class="nm">' + esc(r.name) + '</span><span class="pos">' + esc(r.role) + '</span></td>' +
+      '<td class="num"><div class="main">' + fmt2(r.base) + '</div>' + baseSub + '</td>' +
+      scCell + allowCell + dedCell +
+      '<td class="num net">' + fmt2(r.net) + '</td>' +
+      '<td class="num krw">' + fmt0(krws[i]) + '</td>' +
+      '<td class="rmk">' + esc(r.remarkShort || '') + '</td>' +
+      '</tr>';
+  });
+
+  var cardsHtml =
+    '<div class="card primary"><div class="lbl">총 실수령액 (' + esc(String(n)) + '명)</div><div class="val">' + fmt2(tot.net) + '<small>THB</small></div><div class="krw">약 ' + esc(krw(totKrw)) + '</div></div>' +
+    '<div class="card"><div class="lbl">기본급 합계</div><div class="val">' + fmt2(tot.base) + '<small>THB</small></div><div class="krw">약 ' + esc(krw(Math.round(Number(tot.base || 0) * fx))) + '</div></div>' +
+    '<div class="card"><div class="lbl">서비스 차지 합계</div><div class="val">' + fmt2(tot.sc) + '<small>THB</small></div><div class="krw">약 ' + esc(krw(Math.round(Number(tot.sc || 0) * fx))) + '</div></div>' +
+    '<div class="card"><div class="lbl">식대·OT 수당 합계</div><div class="val">' + fmt2(tot.allowance) + '<small>THB</small></div><div class="krw">약 ' + esc(krw(Math.round(Number(tot.allowance || 0) * fx))) + '</div></div>' +
+    '<div class="card"><div class="lbl">공제 합계 (−)</div><div class="val">' + fmt2(tot.deduct) + '<small>THB</small></div><div class="krw">약 ' + esc(krw(Math.round(Number(tot.deduct || 0) * fx))) + '</div></div>';
+
+  var notesHtml = '';
+  (D.notes || []).forEach(function (x, i) {
+    notesHtml += '<div class="note-line"><div class="n">' + (i + 1) + '</div><div class="tx"><b>' + esc(x.b) + '</b> ' + esc(x.tx) + '</div></div>';
+  });
+
+  var h = '';
+  h += '<div class="page">';
+  h += '  <header class="doc-head">';
+  h += '    <div>';
+  h += '      <div class="eyebrow">ELDER BURGER THONGLOR · 내부 결재 문서</div>';
+  h += '      <h1>엘더버거 통로 (Elder Burger Thonglor)</h1>';
+  h += '      <div class="doc-title">' + esc(ymTitle) + ' 급여 지급 결재서<small>' + esc(ymTitle) + '분 · 지급 예정일 ' + esc(payday) + '</small></div>';
+  h += '    </div>';
+  h += '    <table class="appr">';
+  h += '      <tr><th>기안<br><span>셰프(데이비드)</span></th><th>검토<br><span>&nbsp;</span></th><th>결재<br><span>대표님</span></th></tr>';
+  h += '      <tr><td class="stamp"><span class="ph">(서명/인)</span></td><td class="stamp"><span class="ph">(서명/인)</span></td><td class="stamp"><span class="ph">(서명/인)</span></td></tr>';
+  h += '      <tr><td class="dt">' + esc(salApprovalDotDate(payday)) + '</td><td class="dt">' + yy + '. &nbsp;. &nbsp;.</td><td class="dt">' + yy + '. &nbsp;. &nbsp;.</td></tr>';
+  h += '    </table>';
+  h += '  </header>';
+
+  h += '  <section class="meta">';
+  h += '    <div class="m"><div class="k">지급 예정일</div><div class="v">' + esc(payday) + (payday ? ' (' + esc(salApprovalDow(payday)) + ')' : '') + '<small>급여일 당일 이체</small></div></div>';
+  h += '    <div class="m"><div class="k">급여 산정 기간</div><div class="v">' + esc(per.start || '') + ' ~ ' + esc(per.end || '') + '<small>' + esc(String(pDays)) + '일 근태 기준 (기본급·식대·OT)</small><small>서비스 차지 ' + esc(pShort) + ' 포함</small></div></div>';
+  h += '    <div class="m"><div class="k">지급 대상</div><div class="v">' + esc(String(n)) + '명<small>기안자 제외</small></div></div>';
+  h += '    <div class="m"><div class="k">적용 환율</div><div class="v">1 THB = ' + esc(fxTxt) + '원<small>' + esc(fxNote) + '</small></div></div>';
+  h += '  </section>';
+
+  h += '  <section class="request">';
+  h += '    <b>기안 요지</b>' + esc(ymTitle) + ' 급여(' + esc(String(n)) + '명) 총 지급액 <b>' + fmt2(tot.net) + ' THB(약 ' + esc(krw(totKrw)) + ')</b>를 아래 직원별 내역과 같이 지급하고자 결재를 요청드립니다.';
+  h += '  </section>';
+
+  h += '  <section class="cards">' + cardsHtml + '</section>';
+
+  h += '  <div class="sec">';
+  h += '    <div class="t"><span></span>1. 직원별 지급 내역 (' + esc(String(n)) + '명)</div>';
+  h += '    <div class="u">단위: THB · 원화는 참고 환산 (1 THB = ' + esc(fxTxt) + '원) · 공제는 (−) 차감</div>';
+  h += '  </div>';
+
+  h += '  <table class="pay">';
+  h += '    <colgroup>';
+  h += '      <col style="width:5.4mm"><col style="width:26.5mm"><col style="width:18.2mm"><col style="width:16.2mm">';
+  h += '      <col style="width:27.5mm"><col style="width:27.0mm"><col style="width:20.6mm"><col style="width:17.6mm"><col style="width:28.9mm">';
+  h += '    </colgroup>';
+  h += '    <thead>';
+  h += '      <tr>';
+  h += '        <th>No.</th>';
+  h += '        <th>성명 (직책)</th>';
+  h += '        <th>기본급</th>';
+  h += '        <th>서비스 차지<span class="h2">' + esc(pShort) + '</span></th>';
+  h += '        <th>수당 (식대·OT)</th>';
+  h += '        <th>공제 (−)<span class="h2">SSF·무급휴가</span></th>';
+  h += '        <th>실수령액<span class="h2">THB</span></th>';
+  h += '        <th>원화 참고<span class="h2">₩</span></th>';
+  h += '        <th>비고</th>';
+  h += '      </tr>';
+  h += '    </thead>';
+  h += '    <tbody>' + rowsHtml + '</tbody>';
+  h += '    <tfoot>';
+  h += '      <tr>';
+  h += '        <td class="tlab" colspan="2">합계 (' + esc(String(n)) + '명)</td>';
+  h += '        <td class="num">' + fmt2(tot.base) + '</td>';
+  h += '        <td class="num">' + fmt2(tot.sc) + '</td>';
+  h += '        <td class="num">' + fmt2(tot.allowance) + '<div class="sub">식대 ' + fmt0(tot.food) + '·OT ' + fmt0(tot.ot) + '</div></td>';
+  h += '        <td class="num">' + fmt2(tot.deduct) + '<div class="sub">SSF ' + fmt2(tot.ssf) + '·무급 ' + fmt0(tot.unpaid) + '</div></td>';
+  h += '        <td class="num net">' + fmt2(tot.net) + '</td>';
+  h += '        <td class="num krw">' + fmt0(totKrw) + '</td>';
+  h += '        <td></td>';
+  h += '      </tr>';
+  h += '    </tfoot>';
+  h += '  </table>';
+
+  h += '  <section class="notes">';
+  h += '    <div class="hd"><span></span>특이사항 및 참고</div>';
+  h += notesHtml;
+  h += '  </section>';
+
+  h += '  <section class="confirm">';
+  h += '    <div class="cbox">';
+  h += '      <div class="t">이체 확인 (급여 담당)</div>';
+  h += '      <div class="l1"><span class="chk">□</span>이체 완료 &nbsp;<span class="chk">□</span>미이체 &nbsp;—&nbsp; ' + esc(String(n)) + '명 · ' + fmt2(tot.net) + ' THB</div>';
+  h += '      <div class="l2"><span>이체일: <span class="fill">' + blankDate + '</span></span><span>확인자: <span class="fill">______________</span> (인)</span></div>';
+  h += '    </div>';
+  h += '    <div class="cbox">';
+  h += '      <div class="t">대표님 결재</div>';
+  h += '      <div class="l1">위 ' + esc(ymTitle) + ' 급여 ' + fmt2(tot.net) + ' THB(약 ' + esc(krw(totKrw)) + ')의 지급을 승인합니다.</div>';
+  h += '      <div class="l2"><span>결재일: <span class="fill">' + blankDate + '</span></span><span>서명: <span class="fill">______________</span> (인)</span></div>';
+  h += '    </div>';
+  h += '  </section>';
+
+  h += '  <div class="foot">';
+  h += '    <span>엘더버거 통로 (Elder Burger Thonglor) · ' + esc(ymTitle) + ' 급여 지급 결재서 · 내부 결재용</span>';
+  h += '    <span>데이터: Google Sheet 「급여·SC 정산」 실시간 확정값 · 1 / 1</span>';
+  h += '  </div>';
+  h += '</div>';
+  return h;
+}
+function salApprovalFit() {
+  var doc = $('salDoc'), fit = $('salFit'), ov = $('salaryApprovalOverlay');
+  if (!doc || !fit || !ov) return;
+  if (!state.salaryApproval || !state.salaryApproval.open) return;
+  if (!doc.querySelector || !doc.querySelector('.page')) { fit.style.width = 'auto'; fit.style.height = 'auto'; doc.style.transform = 'none'; return; }
+  doc.style.transform = 'none';
+  var W = doc.offsetWidth || 794;
+  var H = doc.offsetHeight || 1123;
+  var avail = Math.max(240, (ov.clientWidth || window.innerWidth || 390) - 16);
+  var k = Math.min(1, avail / W);
+  fit.style.width = Math.round(W * k) + 'px';
+  fit.style.height = Math.round(H * k) + 'px';
+  doc.style.transform = (k < 0.999) ? ('scale(' + k + ')') : 'none';
+}
+function applySalaryApprovalChrome() {
+  if ($('salCloseBtn')) $('salCloseBtn').textContent = t('salClose');
+  if ($('salPrintBtn')) $('salPrintBtn').textContent = t('salPrint');
+}
+function renderSalaryApproval() {
+  var ov = $('salaryApprovalOverlay'), doc = $('salDoc');
+  if (!ov || !doc) return;
+  var st = state.salaryApproval || (state.salaryApproval = { open: false, loading: false, data: null, error: '', fx: '39.21' });
+  applySalaryApprovalChrome();
+  if (!st.open) { ov.hidden = true; document.body.classList.remove('sal-approval-open'); return; }
+  ov.hidden = false;
+  document.body.classList.add('sal-approval-open');
+  if (st.loading) { doc.innerHTML = '<div class="sal-note-msg">' + esc(t('salLoading')) + '</div>'; salApprovalFit(); return; }
+  if (st.error || !st.data) {
+    doc.innerHTML = '<div class="sal-note-msg">' + esc(t('salFail')) + (st.error ? ' · ' + esc(st.error) : '') + '</div>';
+    salApprovalFit();
+    return;
+  }
+  doc.innerHTML = buildSalaryApprovalHtml(st.data);
+  var inp = $('salFxInput');
+  if (inp && document.activeElement !== inp) inp.value = salApprovalFxTxt(salApprovalFx());
+  salApprovalFit();
+}
+function openSalaryApproval() {
+  if (!isOwner() || IS_DEMO) return;
+  var prevFx = (state.salaryApproval && state.salaryApproval.fx) || String(SAL_APPROVAL_FX_DEFAULT);
+  state.salaryApproval = { open: true, loading: true, data: null, error: '', fx: prevFx };
+  var inp = $('salFxInput'); if (inp) inp.value = prevFx;
+  renderSalaryApproval();
+  var ov = $('salaryApprovalOverlay'); if (ov) ov.scrollTop = 0;
+  if (!state.auth.token || !Bridge.getSalaryApproval) { state.salaryApproval.loading = false; state.salaryApproval.error = t('salFail'); renderSalaryApproval(); return; }
+  Bridge.getSalaryApproval(state.auth.token, '').then(function (res) {
+    if (!state.salaryApproval || !state.salaryApproval.open) return;
+    state.salaryApproval.loading = false;
+    if (res && res.ok) { state.salaryApproval.data = res; renderSalaryApproval(); }
+    else if (res && res.error === 'FORBIDDEN') { closeSalaryApproval(); showToast(t('tabLocked')); }
+    else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) { closeSalaryApproval(); handleSessionExpired(); }
+    else { state.salaryApproval.error = (res && (res.message || res.error)) ? (res.message || res.error) : t('salFail'); renderSalaryApproval(); }
+  }, function (err) {
+    if (!state.salaryApproval || !state.salaryApproval.open) return;
+    state.salaryApproval.loading = false;
+    state.salaryApproval.error = String(err && err.message || err) || t('salFail');
+    renderSalaryApproval();
+  });
+}
+function closeSalaryApproval() {
+  var fxNow = String(salApprovalFx());
+  state.salaryApproval = { open: false, loading: false, data: null, error: '', fx: fxNow };
+  var ov = $('salaryApprovalOverlay'); if (ov) ov.hidden = true;
+  document.body.classList.remove('sal-approval-open');
+}
+function setSalaryApprovalFx(val) {
+  var v = parseFloat(String(val).replace(',', '.'));
+  if (!isFinite(v) || v <= 0) v = SAL_APPROVAL_FX_DEFAULT;
+  v = Math.round(v * 1000) / 1000;
+  if (!state.salaryApproval) state.salaryApproval = { open: false, loading: false, data: null, error: '', fx: String(v) };
+  state.salaryApproval.fx = String(v);
+  if (state.salaryApproval.open && state.salaryApproval.data) {
+    $('salDoc').innerHTML = buildSalaryApprovalHtml(state.salaryApproval.data);
+    salApprovalFit();
+  }
+}
+
 /* ---------------- v7.8: 발주 관리 (발주 탭) — v7.9 품목명 3중 분리 · 보관 구역 6종 · 검색 · 재확인/단가 수정 ---------------- */
 var ORD_ZONES = ['건식창고', '냉장고', '냉동고', '홀비품', '음료', '창고'];
 var TH_ORDER_ZONE_MAP = { '건식창고': 'คลังของแห้ง', '냉장고': 'ตู้เย็น', '냉동고': 'ตู้แช่แข็ง', '홀비품': 'อุปกรณ์หน้าร้าน', '음료': 'เครื่องดื่ม', '창고': 'คลังสินค้า' };
@@ -9772,9 +10209,17 @@ function bindEvents() {
     state.payslip.docLang = b.getAttribute('data-pslang');
     renderPayslip();
   });
+  // v7.20: 대표 결재용 급여 PDF — 점주(대표/셰프) 전용 · 원클릭 인쇄/PDF
+  if ($('salaryApprovalBtn')) $('salaryApprovalBtn').addEventListener('click', openSalaryApproval);
+  if ($('salaryApprovalReportBtn')) $('salaryApprovalReportBtn').addEventListener('click', openSalaryApproval);
+  if ($('salCloseBtn')) $('salCloseBtn').addEventListener('click', closeSalaryApproval);
+  if ($('salPrintBtn')) $('salPrintBtn').addEventListener('click', function () { try { window.print(); } catch (e) { /* ignore */ } });
+  if ($('salFxInput')) $('salFxInput').addEventListener('change', function () { setSalaryApprovalFx(this.value); });
+  window.addEventListener('resize', function () { if (state.salaryApproval && state.salaryApproval.open) salApprovalFit(); });
   document.addEventListener('keydown', function (ev) {
     if (ev.key !== 'Escape') return;
     if ($('imgLightbox') && !$('imgLightbox').hidden) { closeNoticeLightbox(); return; }
+    if (state.salaryApproval && state.salaryApproval.open) { closeSalaryApproval(); return; }
     if (state.payslip.open) closePayslip();
     else if (state.order.form && state.order.form.open) closeOrdForm();
     else if (state.notices.view && state.notices.view.open) closeNoticeView();
