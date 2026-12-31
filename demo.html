@@ -3484,7 +3484,7 @@ var I18N = {
     repPayroll: '인건비 실수령', repNoWarn: '경고 대상 없음',
     subExpense: '인보이스 장부', subUnpaid: '{n}건 · 확인필요 {r}건', subCash: '{date} 실사 · {status}',
     subMonth: '월 목표 ฿{goal}의 {pct} · 잔여 ฿{rem}', subSource: '기준일 {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: '데모 데이터',
-    footAfterPayroll: '인건비 차감 후 손익 ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: '기본급 ฿{basic} + SC ฿{sc} − SSO ฿{sso} = 실수령 ฿{net} · 지급대기 {n}명',
+    footAfterPayroll: '인건비 차감 후 손익 ฿{v}', footAfterPayrollK: '₩{v}', footPayrollIncluded: '급여 지출 반영 완료', payrollLine: '기본급 ฿{basic} + SC ฿{sc} − SSO ฿{sso} = 실수령 ฿{net} · 지급대기 {n}명',
     contractD: '계약 D-{d}', visaD: '비자 D-{d}', dDayToday: 'D-DAY', expired: '만료', cardPay: '카드', cashPay: '현금',
     pay_cash: '현금', pay_transfer: '계좌이체', pay_credit: '외상',
     /* v7 staff admin */
@@ -3770,7 +3770,7 @@ var I18N = {
     repPayroll: 'ค่าแรงสุทธิ', repNoWarn: 'ไม่มีรายการเตือน',
     subExpense: 'บัญชีใบเสร็จ', subUnpaid: '{n} รายการ · ตรวจสอบ {r}', subCash: 'นับจริง {date} · {status}',
     subMonth: 'เป้าเดือน ฿{goal} ทำได้ {pct} · เหลืออีก ฿{rem}', subSource: 'ข้อมูล ณ {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: 'ข้อมูลเดโม',
-    footAfterPayroll: 'กำไรหลังหักค่าแรง ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: 'เงินเดือน ฿{basic} + SC ฿{sc} − SSO ฿{sso} = สุทธิ ฿{net} · รอจ่าย {n} คน',
+    footAfterPayroll: 'กำไรหลังหักค่าแรง ฿{v}', footAfterPayrollK: '₩{v}', footPayrollIncluded: 'รวมค่าแรงในค่าใช้จ่ายแล้ว', payrollLine: 'เงินเดือน ฿{basic} + SC ฿{sc} − SSO ฿{sso} = สุทธิ ฿{net} · รอจ่าย {n} คน',
     contractD: 'สัญญา D-{d}', visaD: 'วีซ่า D-{d}', dDayToday: 'D-DAY', expired: 'หมดอายุ', cardPay: 'บัตร', cashPay: 'เงินสด',
     pay_cash: 'เงินสด', pay_transfer: 'โอน', pay_credit: 'เครดิต',
     /* v7 staff admin */
@@ -4063,7 +4063,7 @@ var I18N = {
     repPayroll: 'Net payroll', repNoWarn: 'No alerts',
     subExpense: 'Invoice ledger', subUnpaid: '{n} · {r} need review', subCash: '{date} counted · {status}',
     subMonth: '{pct} of monthly target ฿{goal} · ฿{rem} left', subSource: 'As of {date} · {src}', srcLive: 'LIVE · Google Sheets', srcDemo: 'Demo data',
-    footAfterPayroll: 'Profit after payroll ฿{v}', footAfterPayrollK: '₩{v}', payrollLine: 'Base ฿{basic} + SC ฿{sc} − SSO ฿{sso} = Net ฿{net} · {n} pending',
+    footAfterPayroll: 'Profit after payroll ฿{v}', footAfterPayrollK: '₩{v}', footPayrollIncluded: 'Payroll already in expenses', payrollLine: 'Base ฿{basic} + SC ฿{sc} − SSO ฿{sso} = Net ฿{net} · {n} pending',
     contractD: 'Contract D-{d}', visaD: 'Visa D-{d}', dDayToday: 'D-DAY', expired: 'Expired', cardPay: 'Card', cashPay: 'Cash',
     pay_cash: 'Cash', pay_transfer: 'Bank transfer', pay_credit: 'Credit',
     /* v7 staff admin */
@@ -4519,6 +4519,7 @@ var I18N = {
     srcDemo: 'ဒီမိုဒေတာ',
     footAfterPayroll: 'လုပ်အားခနုတ်ပြီးနောက် အမြတ်အစွန်း ฿{v}',
     footAfterPayrollK: '₩{v}',
+    footPayrollIncluded: 'လုပ်အားခကို အသုံးစရိတ်တွင် ထည့်ပြီးဖြစ်သည်',
     payrollLine: 'အခြေခံလစာ ฿{basic} + SC ฿{sc} − SSO ฿{sso} = အသားတင် ฿{net} · ပေးရန်စောင့် {n} ဦး',
     contractD: 'စာချုပ် D-{d}',
     visaD: 'ဗီဇာ D-{d}',
@@ -8023,7 +8024,10 @@ function renderReport() {
 
   $('repPayrollSub').textContent = thb(k.payrollNet);
   $('repPayrollLine').textContent = t('payrollLine', { basic: fmt0(k.payrollBasic), sc: fmt0(k.scTotal), sso: fmt0(k.ssoTotal), net: fmt0(k.payrollNet), n: k.payrollUnpaidCount != null ? k.payrollUnpaidCount : 2 });
-  $('repFoot').textContent = t('footAfterPayroll', { v: fmt2(k.afterPayrollProfit) }) + ' (' + t('footAfterPayrollK', { v: fmt0(k.afterPayrollProfit * (s.fx || 39.2)) }) + ')';
+  var repFootTxt = t('footAfterPayroll', { v: fmt2(k.afterPayrollProfit) }) + ' (' + t('footAfterPayrollK', { v: fmt0(k.afterPayrollProfit * (s.fx || 39.2)) }) + ')';
+  // v7.21: 급여가 이미 지출 통합에 반영된 달에는 중복 차감하지 않았다는 뜻을 짧게 표시
+  if (k.payrollInExpense) repFootTxt += ' · ' + t('footPayrollIncluded');
+  $('repFoot').textContent = repFootTxt;
   renderExpenseDetail();
 }
 function mixLabel(label) {
@@ -8483,8 +8487,12 @@ function buildExecModel() {
   var totalExpense = k ? execNumOrNull(k.totalExpense) : null;
   var netProfit = k ? execNumOrNull(k.netProfit) : null;
   if (netProfit == null && totalSales != null && totalExpense != null) netProfit = totalSales - totalExpense;
-  var target = k ? execNumOrNull(k.cumTarget) : null;
-  var ach = k ? execNumOrNull(k.achievement) : null;
+  // v7.21: 경영 보고서 '총 매출' 목표는 일별 목표 누적(cumTarget · 실적 입력일까지만 합산 → 월중에는 월 목표보다 작음)이 아니라
+  //        월 목표(설정 시트 B5 = monthlyTarget) 기준으로 표시한다. (예: 12/30 기준 860,000 → 월 목표 900,000 · 940,966.80/900,000 = 104.6%)
+  var monthTarget721 = k ? execNumOrNull(k.monthlyTarget) : null;
+  var useMonthTarget721 = (monthTarget721 != null && monthTarget721 > 0);
+  var target = useMonthTarget721 ? monthTarget721 : (k ? execNumOrNull(k.cumTarget) : null);
+  var ach = useMonthTarget721 ? (k ? execNumOrNull(k.monthProgress) : null) : (k ? execNumOrNull(k.achievement) : null);
   if (ach == null && totalSales != null && target != null && target > 0) ach = totalSales / target;
   // v7.15(#21) — 보고서 기준월 (summary.month → asOf → 방콕 오늘)
   var reportMonth = String(s.month || '').slice(0, 7);
