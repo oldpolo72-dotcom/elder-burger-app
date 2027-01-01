@@ -788,10 +788,12 @@ body.img-lightbox-open{overflow:hidden}
 .ps-note{font-size:9.5px; color:#666; margin-top:12px; line-height:1.55}
 .ps-dates{font-size:10.5px; color:#333; margin-top:4px; line-height:1.6}
 /* ---------- v7.4: 월간 마감 경영 보고서 modal/document ---------- */
-.exec-overlay{position:fixed; inset:0; z-index:90; background:rgba(29,27,25,.55); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(12px + env(safe-area-inset-top)) 10px calc(42px + env(safe-area-inset-bottom))}
+/* v7.23: 반투명(rgba) 배경 → 불투명 배경으로 교체. 툴바 뒤로 앱 본문이 비쳐 보이지 않는다 */
+.exec-overlay{position:fixed; inset:0; z-index:90; background:#E9EEF3; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:0 10px calc(42px + env(safe-area-inset-bottom))}
 .exec-overlay[hidden]{display:none !important}
 .exec-shell{max-width:760px; margin:0 auto}
-.exec-toolbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+/* v7.23: 툴바(기간 선택 바·언어·인쇄/PDF·닫기) 전체를 덮는 불투명 스티키 바 — 스크롤해도 맨 위에 고정 */
+.exec-toolbar{position:sticky; top:0; z-index:6; display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 -10px 10px; padding:calc(10px + env(safe-area-inset-top)) 10px 10px; background:#F8FAFC; border-bottom:1px solid #C9D2DC; box-shadow:0 2px 8px rgba(15,23,42,.14)}
 /* v7.22: 기간 선택 바 (월 선택 / 기간 지정) — 인쇄 시 툴바와 함께 숨김 */
 .exec-period{flex:1 1 100%; display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:16px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .exec-mode-seg{display:flex; gap:2px; padding:3px; border-radius:12px; background:var(--sand)}
@@ -936,6 +938,63 @@ body.img-lightbox-open{overflow:hidden}
   body.apr-form-open .apr-tbl tr, body.apr-form-open .apr-approve tr{page-break-inside:avoid}
   body.apr-form-open .toast, body.apr-form-open .sheet-backdrop{display:none !important}
 }
+/* ---------- v7.23: 비고 · 미납금 · 정상 운영 기준 & BEP (월간 마감 경영 보고서 아래쪽) ---------- */
+.ex-notes{margin-top:8px}
+.ex-notes-title{margin:9px 0 3px; flex-wrap:wrap}
+/* 혼용(한·태)은 라벨이 길어 오른쪽 금액 칸을 줄이고 줄바꿈을 허용한다 */
+.ex-notes-mix .ex-nrow{grid-template-columns:minmax(0,1fr) minmax(0,46%)}
+.ex-notes-mix .ex-nr-r{white-space:normal}
+.ex-notes-mix .ex-nr-v{white-space:nowrap}
+.ex-notes-mix .ex-nr-sub{white-space:normal; word-break:break-word}
+.ex-notes-mix .ex-nbh-sub{flex-basis:100%}
+.ex-nblock{border:1px solid #C3D0DE; border-radius:7px; background:#FBFCFE; padding:5px 8px 4px; margin-top:5px}
+.ex-nblock.arrears{border-color:#E1CFB3; border-left:3px solid #C07A2C; background:#FCF9F3}
+.ex-nblock.fixed{border-color:#C3D0DE; border-left:3px solid #1E3A5F; background:#F6F9FC}
+.ex-nblock.profit{border-color:#C9D6C1; border-left:3px solid #2F6B45; background:#F4F9F5}
+.ex-nblock.bep{border-color:#BFD6C6; border-left:3px solid #1E6B34; background:#F3F9F5}
+.ex-nbh{display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; margin-bottom:2px}
+.ex-nbh-t{font-size:9.4px; font-weight:800; color:#1B365D; line-height:1.3}
+.ex-nblock.arrears .ex-nbh-t{color:#8A5417}
+.ex-nblock.profit .ex-nbh-t,.ex-nblock.bep .ex-nbh-t{color:#1E4D30}
+.ex-nbh-sub{font-size:7.4px; font-weight:600; color:#5A6877; line-height:1.3}
+.ex-nrow{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 8px; align-items:start; padding:3px 0; border-bottom:1px dotted #C9D2DC}
+.ex-nrow:last-child{border-bottom:0}
+.ex-nr-l{min-width:0}
+.ex-nr-k{display:block; font-size:8.5px; font-weight:700; color:#1F2A37; line-height:1.35}
+.ex-nr-note{display:block; font-size:7.2px; font-weight:500; color:#6B7A8C; line-height:1.38; margin-top:1px; word-break:break-word}
+.ex-nr-r{text-align:right; white-space:nowrap}
+.ex-nr-v{display:block; font-size:8.9px; font-weight:800; color:#111; font-variant-numeric:tabular-nums; line-height:1.32}
+.ex-nr-sub{display:block; font-size:7.2px; color:#5A6877; line-height:1.38; font-variant-numeric:tabular-nums}
+.ex-nr-v.pos{color:#1E6B34}
+.ex-nr-v.neg{color:#9C2A15}
+.ex-nst.ok{color:#1E6B34; font-weight:700}
+.ex-nst.warn{color:#8A5417; font-weight:700}
+.ex-nst.ref{color:#6B7A8C}
+.ex-nrow.headrow{border-bottom:1px solid #D8C6A5; padding-bottom:2px}
+.ex-nrow.headrow .ex-nr-k{font-size:8.2px; font-weight:800; color:#8A5417}
+.ex-nrow.total{border-top:1px solid #D8C6A5; border-bottom:0; margin-top:1px; padding-top:4px}
+.ex-nrow.total .ex-nr-k{font-weight:800; color:#6B4310}
+.ex-nrow.sum{border-top:1px solid #B9C9BE; border-bottom:0; margin-top:2px; padding-top:4px}
+.ex-nrow.sum .ex-nr-k{font-weight:800; color:#123A22}
+.ex-nrow.sum .ex-nr-v{font-size:9.8px}
+.ex-nrow.subline{display:block; border-bottom:0; padding:1px 0 3px}
+.ex-tbl.ex-tbl-bep{font-size:8.3px; margin-top:2px}
+.ex-tbl.ex-tbl-bep th{font-size:7.9px}
+.ex-tbl-bep td.num{text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap}
+.ex-tbl-bep td.bepv{font-weight:800; color:#123A22}
+.ex-bep-vs{font-size:8px; font-weight:700; color:#1E4D30; line-height:1.4; margin-top:4px; padding:3px 6px; border-radius:6px; background:#E6F1E9}
+.ex-bep-vs.under{color:#8A2B12; background:#FBEDE7}
+.ex-notes-warn{font-size:8px; font-weight:600; color:#5A6877; line-height:1.4; margin-top:4px}
+.ex-notes-foot{font-size:7.2px; color:#5A6877; line-height:1.42; margin-top:5px; border-top:1px solid #D8DEE6; padding-top:4px}
+@media (max-width:430px){
+  .ex-nr-k{font-size:8.1px}
+  .ex-nr-v{font-size:8.5px}
+  .ex-nr-note,.ex-nr-sub{font-size:6.9px}
+  .ex-tbl.ex-tbl-bep{font-size:7.4px}
+  .ex-tbl.ex-tbl-bep th{font-size:7.1px}
+  .ex-tbl-bep th,.ex-tbl-bep td{padding:2px 3px}
+  .ex-bep-vs{font-size:7.5px}
+}
 /* ---------- v7.4: 월간 마감 경영 보고서 A4 print (body.exec-report-open 일 때만) ---------- */
 @media print{
   @page{size:A4; margin:10mm}
@@ -964,6 +1023,18 @@ body.img-lightbox-open{overflow:hidden}
   body.exec-report-open .ex-pnl-badge{font-size:8.4px}
   body.exec-report-open .ex-pnl-sub{font-size:7.6px}
   body.exec-report-open .toast{display:none !important}
+  /* v7.23: 비고(미납금·정상 운영 기준 & BEP) 인쇄 — 블록 통째로 잘리지 않게 · 제목만 페이지 끝에 남지 않게 */
+  body.exec-report-open .ex-notes-title{page-break-after:avoid; break-after:avoid}
+  body.exec-report-open .ex-notes .ex-nblock{page-break-inside:avoid; break-inside:avoid; page-break-before:auto}
+  body.exec-report-open .ex-notes{page-break-inside:auto; break-inside:auto}
+  body.exec-report-open .ex-nblock{padding:4px 7px 3px; margin-top:4px}
+  body.exec-report-open .ex-nbh-t{font-size:9.6px}
+  body.exec-report-open .ex-nr-k{font-size:8.8px}
+  body.exec-report-open .ex-nr-v{font-size:9.2px}
+  body.exec-report-open .ex-nr-note, body.exec-report-open .ex-nr-sub{font-size:7.4px}
+  body.exec-report-open .ex-tbl.ex-tbl-bep{font-size:8.6px}
+  body.exec-report-open .ex-bep-vs{font-size:8.3px}
+  body.exec-report-open .ex-notes-foot{font-size:7.4px}
 }
 /* ---------- v7.8: 수지출 → 지출 내역 대분류별 분리 보기 ---------- */
 .exp-detail-card{padding:0; overflow:hidden}
@@ -7352,7 +7423,50 @@ var EXEC_TXT = {
     chkUnpaidNone: '미결제 없음',
     chkNoInv: '인보이스 목록이 없어 절감 포인트를 산출하지 못했습니다 — 확인 전.',
     noInvTable: '인보이스 목록 없음 — 확인 전',
-    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 인보이스 날짜가 기준월 이전이거나 비고에 전월 거래일·전월분·미납·후결제가 명시된 건으로 자동 분류합니다.'
+    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 인보이스 날짜가 기준월 이전이거나 비고에 전월 거래일·전월분·미납·후결제가 명시된 건으로 자동 분류합니다.',
+    ntTitle: '비고 · 미납금 · 정상 운영 기준 & BEP',
+    ntSrc: '기준: 시트 설정 (값만 바꾸면 자동 반영)',
+    ntArrTitle: '① 총 미납금 현황',
+    ntArrSub: '당월 손익과 분리 — 참고',
+    ntMall: '몰 임대료·공과금 미납',
+    ntMallNote: '12/08 통지서 · 계약 JAV2512000015 · 연체료 미포함',
+    ntMallNet: '세전 {g} · WHT 3% 차감 실송금 {v}',
+    ntSky: 'SKY ALLIANCE (세무) 미지급',
+    ntSkyDetail: '11월 {a} (이전사 검토 {b} 포함) + 12월 {c} (중복 {d} · 증액 {e} 확인 전 보류) + 2026 세무조정 {f}',
+    ntOther: '기타 미지급 확인 대상',
+    ntOtherRemit: '실송금 {v}',
+    ntOtherDue: '만료 {d}',
+    ntArrTotal: '미납 참고 합계 (세전 단순 합)',
+    ntFixTitle: '② 당월 정상 고정비 발생분',
+    ntFixSub: '이번 달 지출에 이미 들어간 금액은 빼고 계산',
+    ntRent: '월세 4항목 (실송금 기준)',
+    ntRentGross: '세전 {v}',
+    ntTax: '세무·기장료 (월 정기분)',
+    ntPayroll: '급여 (당월 실집계)',
+    ntUtil: '전기·수도 참고 (11/30 통지서)',
+    ntStLogged: '지출에 이미 반영됨 · 추가 0',
+    ntStUnlogged: '미반영 → {v} 추가 반영',
+    ntStPartial: '일부 반영 {l} → 미반영 {u}',
+    ntStRef: '별도 참고 · 미반영',
+    ntPxTitle: '③ 정상 운영 기준 예상 손익',
+    ntBase: '시트 영업 손익 (매출 − 지출)',
+    ntMinus: '− 미반영 월세 {rent} · 세무·기장료 {tax}',
+    ntProfitNoUtil: '정상 운영 기준 예상 손익 (전기·수도 제외)',
+    ntProfitUtil: '전기·수도 참고 {v}까지 반영 시',
+    ntBepTitle: '④ 월 매출 BEP (손익분기점)',
+    ntBepSub: '공헌이익률 {m}% · 월 고정비 ÷ 공헌이익률',
+    ntBepCol1: '구분',
+    ntBepCol2: '월 고정비',
+    ntBepCol3: '월 매출 BEP',
+    ntBepRow1: '고정비 (급여 + 월세 실송금 + 세무·기장료)',
+    ntBepRow2: '+ 전기·수도 참고 포함',
+    ntBepRow3: '세전 월세 기준 (+ 전기·수도)',
+    ntVs: '이번 기간 매출 {sales} → BEP {bep} 대비 {p} ({d})',
+    ntOver: '초과 {v}',
+    ntUnder: '부족 {v}',
+    ntNoProfit: '※ 기간 보기에서는 월 고정비 차감·BEP 비교를 생략합니다 (월 보기에서 확인).',
+    ntNoData: '※ 이 기간에는 매출·지출 데이터가 없어 정상 운영 기준 예상 손익을 표시하지 않습니다.',
+    ntFoot: '※ 미납금은 당월 손익에 넣지 않은 참고 금액입니다. 급여는 지출 통합에 이미 반영된 금액이라 손익에서 다시 빼지 않습니다. 모든 값은 시트 설정에서 바꿀 수 있습니다.'
   },
   th: {
     langMix: 'ไทย+เกาหลี', printBtn: 'พิมพ์ / บันทึก PDF', closeBtn: 'ปิด',
@@ -7409,7 +7523,50 @@ var EXEC_TXT = {
     chkUnpaidNone: 'ไม่มียอดค้างชำระ',
     chkNoInv: 'ยังไม่มีรายการใบเสร็จ จึงยังคำนวณจุดประหยัดไม่ได้ — รอตรวจสอบ',
     noInvTable: 'ยังไม่มีรายการใบเสร็จ — รอตรวจสอบ',
-    foot: 'รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมา (รายการก่อนเดือนนี้ · ของเดือนก่อน · ซื้อเชื่อชำระภายหลัง) แยกอัตโนมัติตามวันที่และหมายเหตุ'
+    foot: 'รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมา (รายการก่อนเดือนนี้ · ของเดือนก่อน · ซื้อเชื่อชำระภายหลัง) แยกอัตโนมัติตามวันที่และหมายเหตุ',
+    ntTitle: 'หมายเหตุ · ยอดค้างชำระ · เกณฑ์ดำเนินงานปกติ & BEP',
+    ntSrc: 'ที่มา: ชีตตั้งค่า (แก้ค่าแล้วมีผลอัตโนมัติ)',
+    ntArrTitle: '① ยอดค้างชำระรวม',
+    ntArrSub: 'แยกจากกำไร/ขาดทุนของงวดนี้ — อ้างอิง',
+    ntMall: 'ค่าเช่าห้างและค่าสาธารณูปโภคค้างชำระ',
+    ntMallNote: 'หนังสือแจ้งเตือน 12/08 · สัญญา JAV2512000015 · ไม่รวมค่าปรับล่าช้า',
+    ntMallNet: 'ก่อนหัก {g} · โอนสุทธิหลังหัก WHT 3% {v}',
+    ntSky: 'SKY ALLIANCE (บัญชี·ภาษี) ค้างชำระ',
+    ntSkyDetail: 'พ.ย. {a} (รวมค่าตรวจสอบของสำนักงานเดิม {b}) + ธ.ค. {c} (ซ้ำ {d} · เพิ่มขึ้น {e} รอตรวจสอบ) + ปรับปรุงภาษีปี 2026 {f}',
+    ntOther: 'เจ้าหนี้รายอื่นที่ต้องตรวจสอบ',
+    ntOtherRemit: 'โอนสุทธิ {v}',
+    ntOtherDue: 'ครบกำหนด {d}',
+    ntArrTotal: 'รวมยอดค้างอ้างอิง (ก่อนหัก · รวมแบบง่าย)',
+    ntFixTitle: '② ต้นทุนคงที่ประจำเดือนที่เกิดขึ้น',
+    ntFixSub: 'รายการที่อยู่ในค่าใช้จ่ายเดือนนี้แล้วจะไม่นับซ้ำ',
+    ntRent: 'ค่าเช่า 4 รายการ (ยอดโอนสุทธิ)',
+    ntRentGross: 'ก่อนหัก {v}',
+    ntTax: 'ค่าทำบัญชี·ภาษี (รายเดือน)',
+    ntPayroll: 'เงินเดือน (ยอดจริงเดือนนี้)',
+    ntUtil: 'ค่าไฟ·ค่าน้ำ อ้างอิง (ใบแจ้ง 11/30)',
+    ntStLogged: 'อยู่ในค่าใช้จ่ายแล้ว · เพิ่ม 0',
+    ntStUnlogged: 'ยังไม่บันทึก → เพิ่ม {v}',
+    ntStPartial: 'บันทึกบางส่วน {l} → ยังไม่บันทึก {u}',
+    ntStRef: 'อ้างอิงเท่านั้น · ยังไม่บันทึก',
+    ntPxTitle: '③ กำไรตามเกณฑ์ดำเนินงานปกติ',
+    ntBase: 'กำไรดำเนินงานตามชีต (รายได้ − รายจ่าย)',
+    ntMinus: '− ค่าเช่าที่ยังไม่บันทึก {rent} · ค่าทำบัญชี/ภาษี {tax}',
+    ntProfitNoUtil: 'กำไรตามเกณฑ์ปกติ (ไม่รวมค่าไฟ·ค่าน้ำ)',
+    ntProfitUtil: 'รวมค่าไฟ·ค่าน้ำอ้างอิง {v}',
+    ntBepTitle: '④ BEP ยอดขายต่อเดือน (จุดคุ้มทุน)',
+    ntBepSub: 'อัตรากำไรส่วนเกิน {m}% · ต้นทุนคงที่ ÷ อัตรากำไรส่วนเกิน',
+    ntBepCol1: 'รายการ',
+    ntBepCol2: 'ต้นทุนคงที่/เดือน',
+    ntBepCol3: 'BEP/เดือน',
+    ntBepRow1: 'ต้นทุนคงที่ (เงินเดือน + ค่าเช่าสุทธิ + ค่าทำบัญชี/ภาษี)',
+    ntBepRow2: '+ รวมค่าไฟ·ค่าน้ำอ้างอิง',
+    ntBepRow3: 'ค่าเช่าก่อนหัก (+ ค่าไฟ·ค่าน้ำ)',
+    ntVs: 'ยอดขายงวดนี้ {sales} → เทียบ BEP {bep} = {p} ({d})',
+    ntOver: 'เกิน {v}',
+    ntUnder: 'ขาด {v}',
+    ntNoProfit: '※ มุมมองช่วงวันที่จะข้ามการหักต้นทุนคงที่รายเดือนและการเทียบ BEP (ดูในมุมมองรายเดือน)',
+    ntNoData: '※ งวดนี้ไม่มีข้อมูลรายได้และรายจ่าย จึงไม่แสดงกำไรตามเกณฑ์ดำเนินงานปกติ',
+    ntFoot: '※ ยอดค้างชำระเป็นข้อมูลอ้างอิงที่ไม่ได้รวมในกำไร/ขาดทุนนี้ · เงินเดือนอยู่ในค่าใช้จ่ายแล้วจึงไม่หักซ้ำ · แก้ไขค่าได้ที่ชีตตั้งค่า'
   },
   mix: {
     langMix: '혼용(한·태) / ไทย+เกาหลี', printBtn: '인쇄 / PDF 저장 · พิมพ์ / บันทึก PDF', closeBtn: '닫기 / ปิด',
@@ -7466,7 +7623,50 @@ var EXEC_TXT = {
     chkUnpaidNone: '미결제 없음 / ไม่มียอดค้างชำระ',
     chkNoInv: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
     noInvTable: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
-    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 날짜·비고 기준 자동 분류. / รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมาแยกอัตโนมัติตามวันที่และหมายเหตุ'
+    foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 날짜·비고 기준 자동 분류. / รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมาแยกอัตโนมัติตามวันที่และหมายเหตุ',
+    ntTitle: '비고 · 미납금 · 정상 운영 기준 & BEP / หมายเหตุ · ยอดค้างชำระ · เกณฑ์ดำเนินงานปกติ & BEP',
+    ntSrc: '기준: 시트 설정 (값만 바꾸면 자동 반영) / ที่มา: ชีตตั้งค่า (แก้ค่าแล้วมีผลอัตโนมัติ)',
+    ntArrTitle: '① 총 미납금 현황 / ① ยอดค้างชำระรวม',
+    ntArrSub: '당월 손익과 분리 — 참고 / แยกจากกำไร/ขาดทุนของงวดนี้ — อ้างอิง',
+    ntMall: '몰 임대료·공과금 미납 / ค่าเช่าห้างและค่าสาธารณูปโภคค้างชำระ',
+    ntMallNote: '12/08 통지서 · 계약 JAV2512000015 · 연체료 미포함 / หนังสือแจ้งเตือน 12/08 · สัญญา JAV2512000015 · ไม่รวมค่าปรับล่าช้า',
+    ntMallNet: '세전 {g} · WHT 3% 차감 실송금 {v} / ก่อนหัก {g} · โอนสุทธิหลังหัก WHT 3% {v}',
+    ntSky: 'SKY ALLIANCE (세무) 미지급 / SKY ALLIANCE (บัญชี·ภาษี) ค้างชำระ',
+    ntSkyDetail: '11월 {a} (이전사 검토 {b} 포함) + 12월 {c} (중복 {d} · 증액 {e} 확인 전 보류) + 2026 세무조정 {f} / พ.ย. {a} (รวมค่าตรวจสอบของสำนักงานเดิม {b}) + ธ.ค. {c} (ซ้ำ {d} · เพิ่มขึ้น {e} รอตรวจสอบ) + ปรับปรุงภาษีปี 2026 {f}',
+    ntOther: '기타 미지급 확인 대상 / เจ้าหนี้รายอื่นที่ต้องตรวจสอบ',
+    ntOtherRemit: '실송금 {v} / โอนสุทธิ {v}',
+    ntOtherDue: '만료 {d} / ครบกำหนด {d}',
+    ntArrTotal: '미납 참고 합계 (세전 단순 합) / รวมยอดค้างอ้างอิง (ก่อนหัก · รวมแบบง่าย)',
+    ntFixTitle: '② 당월 정상 고정비 발생분 / ② ต้นทุนคงที่ประจำเดือนที่เกิดขึ้น',
+    ntFixSub: '이번 달 지출에 이미 들어간 금액은 빼고 계산 / รายการที่อยู่ในค่าใช้จ่ายเดือนนี้แล้วจะไม่นับซ้ำ',
+    ntRent: '월세 4항목 (실송금 기준) / ค่าเช่า 4 รายการ (ยอดโอนสุทธิ)',
+    ntRentGross: '세전 {v} / ก่อนหัก {v}',
+    ntTax: '세무·기장료 (월 정기분) / ค่าทำบัญชี·ภาษี (รายเดือน)',
+    ntPayroll: '급여 (당월 실집계) / เงินเดือน (ยอดจริงเดือนนี้)',
+    ntUtil: '전기·수도 참고 (11/30 통지서) / ค่าไฟ·ค่าน้ำ อ้างอิง (ใบแจ้ง 11/30)',
+    ntStLogged: '지출에 이미 반영됨 · 추가 0 / อยู่ในค่าใช้จ่ายแล้ว · เพิ่ม 0',
+    ntStUnlogged: '미반영 → {v} 추가 반영 / ยังไม่บันทึก → เพิ่ม {v}',
+    ntStPartial: '일부 반영 {l} → 미반영 {u} / บันทึกบางส่วน {l} → ยังไม่บันทึก {u}',
+    ntStRef: '별도 참고 · 미반영 / อ้างอิงเท่านั้น · ยังไม่บันทึก',
+    ntPxTitle: '③ 정상 운영 기준 예상 손익 / ③ กำไรตามเกณฑ์ดำเนินงานปกติ',
+    ntBase: '시트 영업 손익 (매출 − 지출) / กำไรดำเนินงานตามชีต (รายได้ − รายจ่าย)',
+    ntMinus: '− 미반영 월세 {rent} · 세무·기장료 {tax} / − ค่าเช่าที่ยังไม่บันทึก {rent} · ค่าทำบัญชี/ภาษี {tax}',
+    ntProfitNoUtil: '정상 운영 기준 예상 손익 (전기·수도 제외) / กำไรตามเกณฑ์ปกติ (ไม่รวมค่าไฟ·ค่าน้ำ)',
+    ntProfitUtil: '전기·수도 참고 {v}까지 반영 시 / รวมค่าไฟ·ค่าน้ำอ้างอิง {v}',
+    ntBepTitle: '④ 월 매출 BEP (손익분기점) / ④ BEP ยอดขายต่อเดือน (จุดคุ้มทุน)',
+    ntBepSub: '공헌이익률 {m}% · 월 고정비 ÷ 공헌이익률 / อัตรากำไรส่วนเกิน {m}% · ต้นทุนคงที่ ÷ อัตรากำไรส่วนเกิน',
+    ntBepCol1: '구분 / รายการ',
+    ntBepCol2: '월 고정비 / ต้นทุนคงที่/เดือน',
+    ntBepCol3: '월 매출 BEP / BEP/เดือน',
+    ntBepRow1: '고정비 (급여 + 월세 실송금 + 세무·기장료) / ต้นทุนคงที่ (เงินเดือน + ค่าเช่าสุทธิ + ค่าทำบัญชี/ภาษี)',
+    ntBepRow2: '+ 전기·수도 참고 포함 / + รวมค่าไฟ·ค่าน้ำอ้างอิง',
+    ntBepRow3: '세전 월세 기준 (+ 전기·수도) / ค่าเช่าก่อนหัก (+ ค่าไฟ·ค่าน้ำ)',
+    ntVs: '이번 기간 매출 {sales} → BEP {bep} 대비 {p} ({d}) / ยอดขายงวดนี้ {sales} → เทียบ BEP {bep} = {p} ({d})',
+    ntOver: '초과 {v} / เกิน {v}',
+    ntUnder: '부족 {v} / ขาด {v}',
+    ntNoProfit: '※ 기간 보기에서는 월 고정비 차감·BEP 비교를 생략합니다 (월 보기에서 확인). / ※ มุมมองช่วงวันที่จะข้ามการหักต้นทุนคงที่รายเดือนและการเทียบ BEP (ดูในมุมมองรายเดือน)',
+    ntNoData: '※ 이 기간에는 매출·지출 데이터가 없어 정상 운영 기준 예상 손익을 표시하지 않습니다. / ※ งวดนี้ไม่มีข้อมูลรายได้และรายจ่าย จึงไม่แสดงกำไรตามเกณฑ์ดำเนินงานปกติ',
+    ntFoot: '※ 미납금은 당월 손익에 넣지 않은 참고 금액입니다. 급여는 지출 통합에 이미 반영된 금액이라 손익에서 다시 빼지 않습니다. 모든 값은 시트 설정에서 바꿀 수 있습니다. / ※ ยอดค้างชำระเป็นข้อมูลอ้างอิงที่ไม่ได้รวมในกำไร/ขาดทุนนี้ · เงินเดือนอยู่ในค่าใช้จ่ายแล้วจึงไม่หักซ้ำ · แก้ไขค่าได้ที่ชีตตั้งค่า'
   },
   en: {
     langMix: 'Korean+Thai', printBtn: 'Print / Save PDF', closeBtn: 'Close',
@@ -7523,7 +7723,50 @@ var EXEC_TXT = {
     chkUnpaidNone: 'No unpaid items',
     chkNoInv: 'No invoice list — cannot compute savings points yet (pending check).',
     noInvTable: 'No invoice list — pending check',
-    foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded. Carryover items (prior-period · previous-month · unpaid or later-paid credit) are classified automatically from the date and memo.'
+    foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded. Carryover items (prior-period · previous-month · unpaid or later-paid credit) are classified automatically from the date and memo.',
+    ntTitle: 'Notes · arrears · normal-operation basis & BEP',
+    ntSrc: 'Source: Settings sheet (edit values → applied automatically)',
+    ntArrTitle: '① Total arrears',
+    ntArrSub: 'separate from this period P&L — reference',
+    ntMall: 'Mall rent & utilities unpaid',
+    ntMallNote: '12/08 notice · contract JAV2512000015 · late fees excluded',
+    ntMallNet: 'gross {g} · net after 3% WHT {v}',
+    ntSky: 'SKY ALLIANCE (tax & accounting) unpaid',
+    ntSkyDetail: 'Nov {a} (incl. prior-firm review {b}) + Dec {c} (duplicate {d} · increase {e} on hold) + 2026 tax adjustment {f}',
+    ntOther: 'Other payables to check',
+    ntOtherRemit: 'remit {v}',
+    ntOtherDue: 'due {d}',
+    ntArrTotal: 'Total arrears (gross, simple sum)',
+    ntFixTitle: '② Monthly fixed costs accrued this month',
+    ntFixSub: 'amounts already inside this month expenses are not counted twice',
+    ntRent: 'Rent, 4 items (net remittance)',
+    ntRentGross: 'gross {v}',
+    ntTax: 'Tax & bookkeeping fee (monthly)',
+    ntPayroll: 'Payroll (actual this month)',
+    ntUtil: 'Utilities reference (11/30 notice)',
+    ntStLogged: 'already in expenses · add 0',
+    ntStUnlogged: 'not yet logged → add {v}',
+    ntStPartial: 'partly logged {l} → still unlogged {u}',
+    ntStRef: 'reference only · not logged',
+    ntPxTitle: '③ Normal-operation profit',
+    ntBase: 'Sheet operating profit (sales − expenses)',
+    ntMinus: '− unlogged rent {rent} · tax/fee {tax}',
+    ntProfitNoUtil: 'Normal-operation profit (excl. utilities)',
+    ntProfitUtil: 'incl. utilities reference {v}',
+    ntBepTitle: '④ Monthly BEP (break-even sales)',
+    ntBepSub: 'contribution margin {m}% · fixed costs ÷ margin',
+    ntBepCol1: 'Basis',
+    ntBepCol2: 'Monthly fixed',
+    ntBepCol3: 'Monthly BEP',
+    ntBepRow1: 'Fixed costs (payroll + rent net + tax/fee)',
+    ntBepRow2: '+ utilities reference included',
+    ntBepRow3: 'gross rent basis (+ utilities)',
+    ntVs: 'Period sales {sales} → {p} of BEP {bep} ({d})',
+    ntOver: 'above by {v}',
+    ntUnder: 'short by {v}',
+    ntNoProfit: '※ Range view skips the monthly fixed-cost deduction and the BEP comparison (see month view).',
+    ntNoData: '※ No sales or expenses in this period — normal-operation profit is not shown.',
+    ntFoot: '※ Arrears are reference amounts not included in this P&L. Payroll is already inside expenses, so it is not deducted again. All values can be edited in the Settings sheet.'
   },
   my: {
     langMix: 'ကိုရီးယား+ထိုင်း', printBtn: 'ပရင့်ထုတ် / PDF သိမ်း', closeBtn: 'ပိတ်ရန်',
@@ -7580,7 +7823,50 @@ var EXEC_TXT = {
     chkUnpaidNone: 'မပေးရသေး မရှိ',
     chkNoInv: 'ဘေလ်စာရင်း မရှိသဖြင့် ချွေတာနိုင်သည့်အချက်များကို တွက်၍မရပါ — စစ်ဆေးရန်ကျန်သေး။',
     noInvTable: 'ဘေလ်စာရင်း မရှိ — စစ်ဆေးရန်ကျန်သေး',
-    foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။ ယခင်လမှ ကျန်ခဲ့သော ပစ္စည်းများကို ရက်စွဲနှင့် မှတ်ချက်များအရ အလိုအလျောက် ခွဲခြားထားပါသည်။'
+    foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။ ယခင်လမှ ကျန်ခဲ့သော ပစ္စည်းများကို ရက်စွဲနှင့် မှတ်ချက်များအရ အလိုအလျောက် ခွဲခြားထားပါသည်။',
+    ntTitle: 'မှတ်ချက် · မပေးရသေးသော ငွေများ · ပုံမှန်လည်ပတ်မှု အခြေခံ & BEP',
+    ntSrc: 'အခြေခံ: ဆက်တင် စာရင်း (တန်ဖိုးပြင်လျှင် အလိုအလျောက် ပြင်)',
+    ntArrTitle: '① မပေးရသေးသော စုစုပေါင်း',
+    ntArrSub: 'ဤကာလ အမြတ်အစွန်းနှင့် ခွဲထားသည် — ကိုးကားရန်',
+    ntMall: 'ဆိုင်ခန်းငှားရမ်းခ · ဝန်ဆောင်ခ မပေးရသေးခြင်း',
+    ntMallNote: '12/08 အကြောင်းကြားစာ · စာချုပ် JAV2512000015 · နောက်ကျကြေး မပါ',
+    ntMallNet: 'မဖြတ်မီ {g} · WHT 3% ဖြတ်ပြီး လွှဲငွေ {v}',
+    ntSky: 'SKY ALLIANCE (အခွန်·စာရင်းကိုင်) မပေးရသေး',
+    ntSkyDetail: 'နိုဝင်ဘာ {a} (ယခင်ကုမ္ပဏီ စစ်ဆေးမှု {b} ပါ) + ဒီဇင်ဘာ {c} (ထပ်နေမှု {d} · တိုးမြှင့် {e} စစ်ဆေးရန် ဆိုင်းငံ့) + 2026 အခွန် ချိန်ညှိမှု {f}',
+    ntOther: 'အခြား မပေးရသေးသည့် စစ်ဆေးရန်များ',
+    ntOtherRemit: 'လွှဲငွေ {v}',
+    ntOtherDue: 'သက်တမ်းကုန် {d}',
+    ntArrTotal: 'ကိုးကား မပေးရသေး စုစုပေါင်း (မဖြတ်မီ · ရိုးရှင်းစုစုပေါင်း)',
+    ntFixTitle: '② ယခုလ ပုံမှန် ပုံသေကုန်ကျစရိတ်',
+    ntFixSub: 'ယခုလ အသုံးစရိတ်ထဲ ထည့်ပြီးသားငွေကို ထပ်မနုတ်ပါ',
+    ntRent: 'ငှားရမ်းခ ၄ ခု (လွှဲငွေ အနှုတ်)',
+    ntRentGross: 'မဖြတ်မီ {v}',
+    ntTax: 'အခွန်·စာရင်းကိုင် (လစဉ်)',
+    ntPayroll: 'လစာ (ယခုလ အမှန်စုစုပေါင်း)',
+    ntUtil: 'မီးရေ ကိုးကား (11/30 အကြောင်းကြားစာ)',
+    ntStLogged: 'အသုံးစရိတ်ထဲ ထည့်ပြီးသား · ထပ်ထည့် 0',
+    ntStUnlogged: 'မထည့်ရသေးပါ → {v} ထပ်ထည့်',
+    ntStPartial: 'တစ်စိတ်တစ်ပိုင်း ထည့်ပြီး {l} → မထည့်ရသေး {u}',
+    ntStRef: 'ကိုးကားရန်သာ · မထည့်ရသေး',
+    ntPxTitle: '③ ပုံမှန်လည်ပတ်မှု အခြေခံ အမြတ်အစွန်း',
+    ntBase: 'စာရင်းအရ လုပ်ငန်းအမြတ်အစွန်း (ရောင်းရငွေ − အသုံးစရိတ်)',
+    ntMinus: '− မထည့်ရသေးသော ငှားရမ်းခ {rent} · အခွန်/စာရင်းကိုင် {tax}',
+    ntProfitNoUtil: 'ပုံမှန်လည်ပတ်မှု အခြေခံ အမြတ်အစွန်း (မီးရေ မပါ)',
+    ntProfitUtil: 'မီးရေ ကိုးကား {v} ပါ ထည့်တွက်လျှင်',
+    ntBepTitle: '④ လစဉ် ရောင်းရငွေ BEP (ရှေ့အမြတ်အစွန်းမှတ်)',
+    ntBepSub: 'အမြတ်အစွန်းနှုန်း {m}% · ပုံသေကုန်ကျစရိတ် ÷ အမြတ်အစွန်းနှုန်း',
+    ntBepCol1: 'အခြေခံ',
+    ntBepCol2: 'လစဉ် ပုံသေကုန်ကျစရိတ်',
+    ntBepCol3: 'လစဉ် BEP',
+    ntBepRow1: 'ပုံသေကုန်ကျစရိတ် (လစာ + ငှားရမ်းခ အနှုတ် + အခွန်/စာရင်းကိုင်)',
+    ntBepRow2: '+ မီးရေ ကိုးကား ပါ',
+    ntBepRow3: 'ငှားရမ်းခ မဖြတ်မီ အခြေခံ (+ မီးရေ)',
+    ntVs: 'ဤကာလ ရောင်းရငွေ {sales} → BEP {bep} နှင့် နှိုင်းယှဉ် {p} ({d})',
+    ntOver: 'ပိုသည် {v}',
+    ntUnder: 'လိုသည် {v}',
+    ntNoProfit: '※ ရက်စွဲအပိုင်းအခြား ကြည့်ရှုမှုတွင် လစဉ်ပုံသေကုန်ကျစရိတ် နုတ်ခြင်းနှင့် BEP နှိုင်းယှဉ်ခြင်းကို ချန်ထားသည် (လကြည့်ရှုမှုတွင် ကြည့်ပါ)။',
+    ntNoData: '※ ဤကာလတွင် ရောင်းရငွေ·အသုံးစရိတ် ဒေတာ မရှိသဖြင့် ပုံမှန်လည်ပတ်မှု အခြေခံ အမြတ်အစွန်းကို မပြပါ။',
+    ntFoot: '※ မပေးရသေးသော ငွေများသည် ဤအမြတ်အစွန်းတွင် မပါဝင်သော ကိုးကားငွေများဖြစ်သည်။ လစာသည် အသုံးစရိတ်ထဲ ထည့်ပြီးသားဖြစ်၍ ထပ်မနုတ်ပါ။ တန်ဖိုးများကို ဆက်တင် စာရင်းတွင် ပြင်နိုင်သည်။'
   }
 };
 function execFill(tpl, map) { return apFill(tpl, map); }
@@ -7818,7 +8104,8 @@ function buildExecModel(summaryOverride) {
     curTotal: hasInv ? curTotal : null, carryTotal: hasInv ? carryTotal : null, curCount: curCount, carryCount: carryCount,
     target: target, achievement: ach,
     paidAmt: paidAmt, unpaidAmt: uAmt, unpaidCount: uCount, reviewAmt: rAmt, reviewCount: rCount, dupAmt: dAmt, dupCount: dCount,
-    invTotal: invTotal, categories: cats, expenseNote: execExpenseNote(s)
+    invTotal: invTotal, categories: cats, expenseNote: execExpenseNote(s),
+    no: (s && s.normalOps && typeof s.normalOps === 'object') ? s.normalOps : null   /* v7.23: 비고·미납금·정상 운영 기준 & BEP */
   };
 }
 function execChecklist(lang, D, m) {
@@ -7870,6 +8157,132 @@ function execChecklist(lang, D, m) {
   } else out.push(D.chkUnpaidNone);
   return out.slice(0, 5);
 }
+/* ===================== v7.23: 비고 · 미납금 · 정상 운영 기준 & BEP ===================== */
+function execSignedThb(v) {
+  var n = execNumOrNull(v);
+  if (n == null) return '';
+  return (n > 0 ? '+฿' : (n < 0 ? '-฿' : '฿')) + fmt2(Math.abs(n));
+}
+function execKrwApprox(v, fx) {
+  var n = execNumOrNull(v);
+  if (n == null) return '';
+  var x = Math.round(Math.abs(n) * (Number(fx) || 0));
+  return '≈ ' + (n < 0 ? '-' : '') + '₩' + fmt0(x);
+}
+function buildExecNotesHtml(lang, D, m) {
+  var no = m && m.no;
+  if (!no || !no.arrears || !no.config || !no.bep) return '';
+  var fx = m.fx;
+  var dash = D.dash;
+  function num(v) { return execNumOrNull(v); }
+  function th(v) { var n = num(v); return n == null ? dash : ('฿' + fmt2(n)); }
+  var arr = no.arrears, mall = arr.mall || {}, sky = arr.sky || {};
+  var cfg = no.config, fixed = no.fixed || {}, bep = no.bep || {}, prof = no.profit || {};
+  var lg = no.logged || {}, ac = no.accrual || {};
+  var full = no.fullMonth !== false;
+  var hasData = no.hasData !== false;
+  var h = '<div class="ex-notes' + (lang === 'mix' ? ' ex-notes-mix' : '') + '" id="execNotes">';
+  h += '<div class="ex-sec-title ex-notes-title"><span id="execNotesTitle">' + esc(D.ntTitle) + '</span>' +
+       '<span class="ex-sec-sub" id="execNotesSrc">' + esc(D.ntSrc) + '</span></div>';
+
+  /* ① 총 미납금 현황 — 당월 손익과 분리한 참고 블록 */
+  h += '<div class="ex-nblock arrears" id="execArrearsBlock">' +
+       '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntArrTitle) + '</span><span class="ex-nbh-sub">' + esc(D.ntArrSub) + '</span></div>' +
+       '<div class="ex-nrow" id="execArrMall"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntMall) + '</span>' +
+       '<span class="ex-nr-note">' + esc(D.ntMallNote) + '</span></div>' +
+       '<div class="ex-nr-r"><span class="ex-nr-v" id="execArrMallGross">' + esc(th(mall.gross)) + '</span>' +
+       '<span class="ex-nr-sub" id="execArrMallNet">' + esc(execFill(D.ntMallNet, { g: th(mall.gross), v: th(mall.net) })) + '</span></div></div>';
+  h += '<div class="ex-nrow" id="execArrSky"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntSky) + '</span>' +
+       '<span class="ex-nr-note" id="execArrSkyDetail">' + esc(execFill(D.ntSkyDetail, {
+         a: th(sky.nov), b: th(sky.novPrevFirm), c: th(sky.dec), d: th(sky.decDup), e: th(sky.decIncrease), f: th(sky.taxAdjust)
+       })) + '</span></div>' +
+       '<div class="ex-nr-r"><span class="ex-nr-v" id="execArrSkyTotal">' + esc(th(sky.total)) + '</span></div></div>';
+  var others = arr.other || [];
+  if (others.length) {
+    h += '<div class="ex-nrow headrow" id="execArrOtherHead"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntOther) + '</span></div><div class="ex-nr-r"></div></div>';
+    others.forEach(function (o) {
+      var subs = [];
+      if ((num(o.remit) || 0) > 0) subs.push(execFill(D.ntOtherRemit, { v: th(o.remit) }));
+      if (o.due) subs.push(execFill(D.ntOtherDue, { d: String(o.due) }));
+      h += '<div class="ex-nrow ex-nrow-oth" data-vendor="' + esc(String(o.name || '')) + '"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(String(o.name || '')) + '</span>' +
+        (subs.length ? '<span class="ex-nr-note">' + esc(subs.join(' · ')) + '</span>' : '') + '</div>' +
+        '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(o.amount)) + '</span></div></div>';
+    });
+  }
+  h += '<div class="ex-nrow total" id="execArrTotal"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntArrTotal) + '</span></div>' +
+       '<div class="ex-nr-r"><span class="ex-nr-v" id="execArrTotalV">' + esc(th(arr.totalGross)) + '</span></div></div>';
+  h += '</div>';
+
+  /* ② 당월 정상 고정비 발생분 + 이번 달 지출 반영 상태 (급여 이중 계산 금지) */
+  function stOf(logged, accrual) {
+    var l = num(logged) || 0, a = num(accrual) || 0;
+    if (l <= 0.004) return { cls: 'warn', txt: execFill(D.ntStUnlogged, { v: th(a) }) };
+    if (a <= 0.004) return { cls: 'ok', txt: D.ntStLogged };
+    return { cls: 'warn', txt: execFill(D.ntStPartial, { l: th(l), u: th(a) }) };
+  }
+  var stRent = stOf(lg.rent, ac.rent), stTax = stOf(lg.tax, ac.tax), stPay = stOf(lg.payroll, ac.payroll), stUtil = stOf(lg.utilities, ac.utilities);
+  if ((num(lg.utilities) || 0) <= 0.004) stUtil = { cls: 'ref', txt: D.ntStRef };   // 전기·수도는 참고치
+  h += '<div class="ex-nblock fixed" id="execFixedBlock">' +
+       '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntFixTitle) + '</span><span class="ex-nbh-sub">' + esc(D.ntFixSub) + '</span></div>' +
+       '<div class="ex-nrow" id="execFixRent"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntRent) + '</span>' +
+         '<span class="ex-nr-note">' + esc(execFill(D.ntRentGross, { v: th(cfg.rentGross) })) + '</span>' +
+         '<span class="ex-nr-note ex-nst ' + stRent.cls + '" id="execFixRentSt">' + esc(stRent.txt) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(cfg.rentNet)) + '</span></div></div>' +
+       '<div class="ex-nrow" id="execFixTax"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntTax) + '</span>' +
+         '<span class="ex-nr-note ex-nst ' + stTax.cls + '" id="execFixTaxSt">' + esc(stTax.txt) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(cfg.taxMonthly)) + '</span></div></div>' +
+       '<div class="ex-nrow" id="execFixPayroll"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntPayroll) + '</span>' +
+         '<span class="ex-nr-note ex-nst ' + stPay.cls + '" id="execFixPayrollSt">' + esc(stPay.txt) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(fixed.payroll)) + '</span></div></div>' +
+       '<div class="ex-nrow" id="execFixUtil"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntUtil) + '</span>' +
+         '<span class="ex-nr-note ex-nst ' + stUtil.cls + '" id="execFixUtilSt">' + esc(stUtil.txt) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(cfg.utilitiesMonthly)) + '</span></div></div>' +
+       '</div>';
+
+  /* ③ 정상 운영 기준 예상 손익 (월 보기 + 데이터 있을 때만) */
+  if (prof.applicable) {
+    var pBase = num(prof.base) || 0, pNo = num(prof.noUtil), pWith = num(prof.withUtil);
+    var accrSum = Math.round(((pBase - (pNo == null ? pBase : pNo)) + Number.EPSILON) * 100) / 100;
+    h += '<div class="ex-nblock profit" id="execProfitBlock">' +
+         '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntPxTitle) + '</span></div>' +
+         '<div class="ex-nrow" id="execNormBaseRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntBase) + '</span></div>' +
+           '<div class="ex-nr-r"><span class="ex-nr-v' + (pBase < 0 ? ' neg' : '') + '" id="execNormBase">' + esc(execSignedThb(pBase)) + '</span></div></div>' +
+         '<div class="ex-nrow" id="execNormMinusRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(execFill(D.ntMinus, { rent: th(ac.rent), tax: th(ac.tax) })) + '</span>' +
+           ((num(ac.payroll) || 0) > 0.004 ? '<span class="ex-nr-note">' + esc(D.ntPayroll + ' — ' + execFill(D.ntStUnlogged, { v: th(ac.payroll) })) + '</span>' : '') + '</div>' +
+           '<div class="ex-nr-r"><span class="ex-nr-v' + (accrSum > 0 ? ' neg' : '') + '" id="execNormMinus">' + esc(execSignedThb(-accrSum)) + '</span></div></div>' +
+         '<div class="ex-nrow sum" id="execNormProfitRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntProfitNoUtil) + '</span>' +
+           '<span class="ex-nr-note">' + esc(execKrwApprox(pNo, fx)) + '</span></div>' +
+           '<div class="ex-nr-r"><span class="ex-nr-v ' + ((num(pNo) || 0) < 0 ? 'neg' : 'pos') + '" id="execNormProfitNoUtil">' + esc(execSignedThb(pNo)) + '</span></div></div>' +
+         '<div class="ex-nrow" id="execNormProfitWithUtilRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(execFill(D.ntProfitUtil, { v: th(ac.utilities) })) + '</span></div>' +
+           '<div class="ex-nr-r"><span class="ex-nr-v ' + ((num(pWith) || 0) < 0 ? 'neg' : 'pos') + '" id="execNormProfitWithUtil">' + esc(execSignedThb(pWith)) + '</span></div></div>' +
+         '</div>';
+  } else {
+    h += '<div class="ex-nblock profit" id="execProfitBlock">' +
+         '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntPxTitle) + '</span></div>' +
+         '<div class="ex-notes-warn" id="execNormProfitSkipped">' + esc(hasData ? D.ntNoProfit : D.ntNoData) + '</div></div>';
+  }
+
+  /* ④ 월 매출 BEP (손익분기점) */
+  var b1 = num(bep.noUtil), b2 = num(bep.withUtil), b3 = num(bep.grossWithUtil);
+  var marginPct = Math.round((num(bep.margin) || 0) * 100);
+  h += '<div class="ex-nblock bep" id="execBepBlock">' +
+       '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntBepTitle) + '</span><span class="ex-nbh-sub" id="execBepSub">' + esc(execFill(D.ntBepSub, { m: String(marginPct) })) + '</span></div>' +
+       '<table class="ex-tbl ex-tbl-bep" id="execBepTable"><colgroup><col style="width:52%"><col style="width:24%"><col style="width:24%"></colgroup>' +
+       '<thead><tr><th>' + esc(D.ntBepCol1) + '</th><th style="text-align:right">' + esc(D.ntBepCol2) + '</th><th style="text-align:right">' + esc(D.ntBepCol3) + '</th></tr></thead><tbody>' +
+       '<tr data-bep="noUtil"><td class="cat">' + esc(D.ntBepRow1) + '</td><td class="num">' + esc(num(fixed.noUtil) == null ? dash : fmt2(fixed.noUtil)) + '</td><td class="num bepv" id="execBepNoUtil">' + esc(b1 == null ? dash : ('฿' + fmt0(b1))) + '</td></tr>' +
+       '<tr data-bep="withUtil"><td class="cat">' + esc(D.ntBepRow2) + '</td><td class="num">' + esc(num(fixed.withUtil) == null ? dash : fmt2(fixed.withUtil)) + '</td><td class="num bepv" id="execBepWithUtil">' + esc(b2 == null ? dash : ('฿' + fmt0(b2))) + '</td></tr>' +
+       '<tr data-bep="grossWithUtil"><td class="cat">' + esc(D.ntBepRow3) + '</td><td class="num">' + esc(num(fixed.grossWithUtil) == null ? dash : fmt2(fixed.grossWithUtil)) + '</td><td class="num bepv" id="execBepGrossWithUtil">' + esc(b3 == null ? dash : ('฿' + fmt0(b3))) + '</td></tr>' +
+       '</tbody></table>';
+  if (full && hasData && m.totalSales != null && b2 > 0) {
+    var ratio = m.totalSales / b2, diff = Math.round((m.totalSales - b2) * 100) / 100;
+    var vsTxt = execFill(D.ntVs, { sales: '฿' + fmt2(m.totalSales), bep: '฿' + fmt0(b2), p: pct(ratio), d: execFill(diff >= 0 ? D.ntOver : D.ntUnder, { v: '฿' + fmt0(Math.abs(diff)) }) });
+    h += '<div class="ex-bep-vs' + (diff < 0 ? ' under' : '') + '" id="execBepVs">' + esc(vsTxt) + '</div>';
+  }
+  h += '</div>';
+  h += '<div class="ex-notes-foot" id="execNotesFoot">' + esc(D.ntFoot) + '</div>';
+  h += '</div>';
+  return h;
+}
 function buildExecReportHtml(lang, D, m) {
   var fx = m.fx;
   var dash = D.dash;
@@ -7892,6 +8305,7 @@ function buildExecReportHtml(lang, D, m) {
     h += '<div class="exec-empty-period" id="execEmptyPeriod">' +
       '<div class="ex-empty-t" id="execEmptyTitle">' + esc(D.emptyTitle) + '</div>' +
       '<div class="ex-empty-s" id="execEmptySub">' + esc(D.emptySub) + '</div></div>' +
+      buildExecNotesHtml(lang, D, m) +   /* v7.23: 빈 달에도 미납금·고정비·BEP 참고 블록은 보여 준다 */
       '<div class="ex-foot" id="execFoot">' + esc(D.foot) + '</div>';
     return h;
   }
@@ -8026,6 +8440,7 @@ function buildExecReportHtml(lang, D, m) {
   var items = execChecklist(lang, D, m);
   h += '<div class="ex-sec-title"><span>' + esc(D.checkTitle) + '</span></div>' +
     '<ol class="ex-check" id="execCheckList">' + items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>';
+  h += buildExecNotesHtml(lang, D, m);   /* v7.23: 비고 · 미납금 · 정상 운영 기준 & BEP */
   h += '<div class="ex-foot" id="execFoot">' + esc(D.foot) + '</div>';
   return h;
 }
