@@ -788,10 +788,34 @@ body.img-lightbox-open{overflow:hidden}
 .ps-note{font-size:9.5px; color:#666; margin-top:12px; line-height:1.55}
 .ps-dates{font-size:10.5px; color:#333; margin-top:4px; line-height:1.6}
 /* ---------- v7.4: 월간 마감 경영 보고서 modal/document ---------- */
-.exec-overlay{position:fixed; inset:0; z-index:90; background:rgba(29,27,25,.55); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:12px 10px 42px}
+.exec-overlay{position:fixed; inset:0; z-index:90; background:rgba(29,27,25,.55); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:calc(12px + env(safe-area-inset-top)) 10px calc(42px + env(safe-area-inset-bottom))}
 .exec-overlay[hidden]{display:none !important}
 .exec-shell{max-width:760px; margin:0 auto}
 .exec-toolbar{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:10px}
+/* v7.22: 기간 선택 바 (월 선택 / 기간 지정) — 인쇄 시 툴바와 함께 숨김 */
+.exec-period{flex:1 1 100%; display:flex; flex-direction:column; gap:6px; padding:8px; border-radius:16px; background:#fff; box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.exec-mode-seg{display:flex; gap:2px; padding:3px; border-radius:12px; background:var(--sand)}
+.exec-mode-seg button{flex:1 1 0; min-height:32px; padding:5px 6px; border-radius:9px; font-size:11.5px; font-weight:800; color:var(--muted); line-height:1.2}
+.exec-mode-seg button.active{background:var(--denim); color:#fff}
+.exec-month-row, .exec-range-row{display:flex; align-items:center; gap:6px; min-width:0}
+.exec-month-row[hidden], .exec-range-row[hidden]{display:none !important}
+.exec-period-input{flex:1 1 auto; min-width:0; width:100%; height:36px; padding:0 9px; border-radius:10px; border:1.5px solid var(--line); background:var(--cream); font-size:12.5px; font-weight:700; color:var(--ink); outline:none}
+.exec-period-input:focus{border-color:var(--denim); background:#fff}
+.exec-range-row .exec-period-input{width:auto; flex:1 1 0; min-width:0; padding:0 6px}
+.exec-range-sep{flex:0 0 auto; font-size:12px; font-weight:800; color:var(--muted)}
+.exec-apply-btn{flex:0 0 auto; height:36px; padding:0 12px; border-radius:10px; background:var(--denim); color:#fff; font-size:12px; font-weight:800; white-space:nowrap}
+.exec-apply-btn:active{transform:translateY(1px)}
+.exec-period-note{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:10.5px; font-weight:700; line-height:1.4; color:var(--red); padding:0 2px}
+.exec-period-note[hidden]{display:none !important}
+.exec-period-note.loading{color:var(--denim)}
+.exec-retry-btn{flex:0 0 auto; height:28px; padding:0 10px; border-radius:8px; background:var(--red); color:#fff; font-size:10.5px; font-weight:800}
+.exec-retry-btn[hidden]{display:none !important}
+@media (max-width:390px){ .exec-range-row{flex-wrap:wrap} .exec-apply-btn{flex:1 1 100%} }
+.exec-empty-period{border:1.5px dashed #B9C6D4; border-radius:10px; padding:22px 14px; text-align:center; background:#F8FAFC; margin:6px 0 4px}
+.exec-empty-period .ex-empty-t{font-size:12.5px; font-weight:800; color:#1B365D; line-height:1.4}
+.exec-empty-period .ex-empty-s{font-size:9.5px; color:#555; margin-top:5px; line-height:1.5}
+.ex-state-doc{border:1px solid #B9C6D4; border-radius:10px; padding:22px 14px; text-align:center; color:#33475B; font-size:11px; font-weight:700; line-height:1.5; background:#F6F8FB}
+.ex-state-doc.err{color:#9C2A15; border-color:#E2B5AA; background:#FDF3F0}
 .exec-langseg{display:flex; flex-wrap:wrap; gap:2px; padding:3px; border-radius:16px; background:#fff; flex:1 1 100%; min-width:0; box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .exec-langseg button{flex:1 1 auto; min-height:32px; padding:6px 6px; border-radius:999px; font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; line-height:1.2}
 .exec-langseg button.active{background:var(--denim); color:#fff}
@@ -917,9 +941,9 @@ body.img-lightbox-open{overflow:hidden}
   @page{size:A4; margin:10mm}
   @page exec-report-a4{size:A4; margin:10mm}
   body.exec-report-open{background:#fff !important}
-  body.exec-report-open > #app{display:block !important; position:static !important; max-width:none !important; width:auto !important; min-height:0 !important; margin:0 !important; background:#fff !important; box-shadow:none !important}
-  body.exec-report-open > #app > *{display:none !important}
-  body.exec-report-open > #app > #execReportSheet{display:block !important; position:static !important; inset:auto !important; background:#fff !important; padding:0 !important; overflow:visible !important; box-shadow:none !important; z-index:auto !important}
+  body.exec-report-open > #app{display:none !important}
+  body.exec-report-open > #execReportSheet{display:block !important; position:static !important; inset:auto !important; background:#fff !important; padding:0 !important; overflow:visible !important; box-shadow:none !important; z-index:auto !important}
+  body.exec-report-open > #execReportSheet[hidden]{display:none !important}
   body.exec-report-open .exec-shell{max-width:none !important; margin:0 !important}
   body.exec-report-open .exec-toolbar{display:none !important}
   body.exec-report-open .exec-doc{display:block !important; page:exec-report-a4; width:auto !important; max-width:none !important; border-radius:0 !important; box-shadow:none !important; padding:0 !important; margin:0 !important; font-size:9.8px; line-height:1.36; print-color-adjust:exact; -webkit-print-color-adjust:exact}
@@ -1357,6 +1381,10 @@ html[lang="my"] .staff-actions{flex-wrap:wrap}
 html[lang="my"] .staff-actions .mini-btn{white-space:normal; word-break:break-word; overflow-wrap:anywhere; line-height:1.3; font-size:10.5px; padding:3px 6px; height:auto; min-height:34px}
 html[lang="my"] .exec-langseg{flex:1 1 100%; flex-wrap:wrap}
 html[lang="my"] .exec-langseg button{white-space:normal; font-size:10px; padding:4px 5px; line-height:1.25}
+html[lang="my"] .exec-mode-seg button{white-space:normal; font-size:10px; padding:4px 5px; line-height:1.25}
+html[lang="my"] .exec-apply-btn{white-space:normal; line-height:1.2; height:auto; min-height:36px}
+html[lang="my"] .ex-title{line-height:1.5}
+html[lang="my"] .exec-empty-period .ex-empty-t{line-height:1.55}
 html[lang="my"] .ap-langseg{flex-wrap:wrap}
 .attfix-card{padding:13px 14px}
 .attfix-card .att-me-top{display:flex; align-items:center; justify-content:space-between; gap:8px}
@@ -2302,25 +2330,45 @@ html[lang="my"] .ap-langseg{flex-wrap:wrap}
     </div>
   </div>
 
-  <!-- ================= v7.4: 월간 마감 경영 보고서 (A4 1페이지 인쇄) ================= -->
-  <div class="exec-overlay" id="execReportSheet" hidden role="dialog" aria-modal="true" aria-labelledby="execDocTitle">
-    <div class="exec-shell">
-      <div class="exec-toolbar" id="execToolbar">
-        <div class="exec-langseg" id="execLangSeg" role="group" aria-label="Language">
-          <button type="button" data-exlang="ko" class="active">한국어</button>
-          <button type="button" data-exlang="th">ไทย</button>
-          <button type="button" data-exlang="en">EN</button>
-          <button type="button" data-exlang="my">မြန်မာ</button>
-          <button type="button" data-exlang="mix" id="execLangMixBtn">혼용(한·태)</button>
-        </div>
-        <button type="button" class="exec-tool-btn primary" id="execPrintBtn">인쇄 / PDF 저장</button>
-        <button type="button" class="exec-tool-btn" id="execCloseBtn">닫기</button>
-      </div>
-      <div class="exec-doc" id="execDoc"></div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
+</div>
+
+<!-- ================= v7.4: 월간 마감 경영 보고서 (A4 1페이지 인쇄) — v7.22: #app 밖(body 직계)으로 이동 (iOS fixed 오버레이 보장) ================= -->
+<div class="exec-overlay" id="execReportSheet" hidden role="dialog" aria-modal="true" aria-labelledby="execDocTitle">
+  <div class="exec-shell">
+    <div class="exec-toolbar" id="execToolbar">
+      <!-- v7.22: 기간 선택 바 — 월 선택 / 기간 지정(시작~종료) -->
+      <div class="exec-period" id="execPeriodBar">
+        <div class="exec-mode-seg" id="execModeSeg" role="group" aria-label="Period mode">
+          <button type="button" data-exmode="month" class="active" aria-pressed="true">월 선택</button>
+          <button type="button" data-exmode="range" aria-pressed="false">기간 지정</button>
+        </div>
+        <div class="exec-month-row" id="execMonthRow">
+          <select id="execMonthSelect" class="exec-period-input" aria-label="기준 월"></select>
+        </div>
+        <div class="exec-range-row" id="execRangeRow" hidden>
+          <input type="date" id="execStartDate" class="exec-period-input" aria-label="시작일">
+          <span class="exec-range-sep" aria-hidden="true">~</span>
+          <input type="date" id="execEndDate" class="exec-period-input" aria-label="종료일">
+          <button type="button" class="exec-apply-btn" id="execRangeApply">조회</button>
+        </div>
+        <div class="exec-period-note" id="execPeriodNote" hidden>
+          <span id="execPeriodNoteTxt"></span>
+          <button type="button" class="exec-retry-btn" id="execRetryBtn" hidden>다시 시도</button>
+        </div>
+      </div>
+      <div class="exec-langseg" id="execLangSeg" role="group" aria-label="Language">
+        <button type="button" data-exlang="ko" class="active">한국어</button>
+        <button type="button" data-exlang="th">ไทย</button>
+        <button type="button" data-exlang="en">EN</button>
+        <button type="button" data-exlang="my">မြန်မာ</button>
+        <button type="button" data-exlang="mix" id="execLangMixBtn">혼용(한·태)</button>
+      </div>
+      <button type="button" class="exec-tool-btn primary" id="execPrintBtn">인쇄 / PDF 저장</button>
+      <button type="button" class="exec-tool-btn" id="execCloseBtn">닫기</button>
+    </div>
+    <div class="exec-doc" id="execDoc"></div>
+  </div>
 </div>
 
 <!-- ================= PAYSLIP OVERLAY (outside #app — print only) ================= -->
@@ -2449,7 +2497,7 @@ var Bridge = {
   updateInvoice: function (token, payload) { return gsRun('updateInvoice', token, payload); },
   deleteInvoice: function (token, payload) { return gsRun('deleteInvoice', token, payload); },
   getPriceTrends: function (token) { return gsRun('getPriceTrends', token); },
-  getSummary: function (token) { return gsRun('getDashboardSummary', token); },
+  getSummary: function (token, filter) { return filter ? gsRun('getDashboardSummary', token, filter) : gsRun('getDashboardSummary', token); },
   getStaffAdminData: function (token) { return gsRun('getStaffAdminData', token); },
   saveStaffMember: function (token, payload) { return gsRun('saveStaffMember', token, payload); },
   resetStaffPin: function (token, id) { return gsRun('resetStaffPin', token, id); },
@@ -7252,6 +7300,11 @@ var EXEC_TXT = {
   ko: {
     langMix: '혼용(한·태)', printBtn: '인쇄 / PDF 저장', closeBtn: '닫기',
     dash: '— (미입력)',
+    modeMonth: '월 선택', modeRange: '기간 지정', monthLabel: '기준 월', startLabel: '시작일', endLabel: '종료일', applyBtn: '조회',
+    loadingMsg: '보고서를 불러오는 중…', loadErrorMsg: '보고서를 불러오지 못했습니다.', retryBtn: '다시 시도',
+    rangeInvalid: '시작일이 종료일보다 늦습니다. 날짜를 다시 선택해 주세요.', rangeMissing: '시작일과 종료일을 모두 선택해 주세요.',
+    emptyTitle: '선택한 기간의 매출·지출 데이터가 없습니다', emptySub: '다른 월을 선택하거나 기간을 바꿔서 다시 조회해 보세요.',
+    periodRange: '{range} · 매출 집계 기준일 {asOf}',
     docTitle: '월간 마감 경영 보고서 (Executive Monthly P&L)',
     period: '{month} · 매출 집계 기준일 {asOf}',
     gen: '생성일 {date}',
@@ -7304,6 +7357,11 @@ var EXEC_TXT = {
   th: {
     langMix: 'ไทย+เกาหลี', printBtn: 'พิมพ์ / บันทึก PDF', closeBtn: 'ปิด',
     dash: '— (ยังไม่กรอก)',
+    modeMonth: 'เลือกเดือน', modeRange: 'กำหนดช่วงวันที่', monthLabel: 'เดือน', startLabel: 'วันเริ่มต้น', endLabel: 'วันสิ้นสุด', applyBtn: 'เรียกดู',
+    loadingMsg: 'กำลังโหลดรายงาน…', loadErrorMsg: 'โหลดรายงานไม่สำเร็จ', retryBtn: 'ลองอีกครั้ง',
+    rangeInvalid: 'วันเริ่มต้นต้องไม่ช้ากว่าวันสิ้นสุด กรุณาเลือกวันใหม่อีกครั้ง', rangeMissing: 'กรุณาเลือกทั้งวันเริ่มต้นและวันสิ้นสุด',
+    emptyTitle: 'ไม่มีข้อมูลรายได้และรายจ่ายในช่วงเวลาที่เลือก', emptySub: 'เลือกเดือนอื่นหรือเปลี่ยนช่วงวันที่แล้วลองเรียกดูอีกครั้ง',
+    periodRange: '{range} · ข้อมูลยอดขาย ณ วันที่ {asOf}',
     docTitle: 'รายงานสรุปผลประกอบการประจำเดือน (Executive Monthly P&L)',
     period: '{month} · ข้อมูลยอดขาย ณ วันที่ {asOf}',
     gen: 'สร้างวันที่ {date}',
@@ -7356,6 +7414,11 @@ var EXEC_TXT = {
   mix: {
     langMix: '혼용(한·태) / ไทย+เกาหลี', printBtn: '인쇄 / PDF 저장 · พิมพ์ / บันทึก PDF', closeBtn: '닫기 / ปิด',
     dash: '— (미입력) / — (ยังไม่กรอก)',
+    modeMonth: '월 선택 / เลือกเดือน', modeRange: '기간 지정 / กำหนดช่วงวันที่', monthLabel: '기준 월 / เดือน', startLabel: '시작일 / วันเริ่มต้น', endLabel: '종료일 / วันสิ้นสุด', applyBtn: '조회 / เรียกดู',
+    loadingMsg: '보고서를 불러오는 중… / กำลังโหลดรายงาน…', loadErrorMsg: '보고서를 불러오지 못했습니다 / โหลดรายงานไม่สำเร็จ', retryBtn: '다시 시도 / ลองอีกครั้ง',
+    rangeInvalid: '시작일이 종료일보다 늦습니다 / วันเริ่มต้นต้องไม่ช้ากว่าวันสิ้นสุด', rangeMissing: '시작일과 종료일을 모두 선택해 주세요 / กรุณาเลือกทั้งวันเริ่มต้นและวันสิ้นสุด',
+    emptyTitle: '선택한 기간의 매출·지출 데이터가 없습니다 / ไม่มีข้อมูลรายได้และรายจ่ายในช่วงเวลาที่เลือก', emptySub: '다른 월을 선택하거나 기간을 바꿔서 다시 조회해 보세요 / เลือกเดือนอื่นหรือเปลี่ยนช่วงวันที่แล้วลองเรียกดูอีกครั้ง',
+    periodRange: '{range} · 매출 집계 기준일 / ข้อมูลยอดขาย ณ วันที่ {asOf}',
     docTitle: '월간 마감 경영 보고서 (Executive Monthly P&L) / รายงานสรุปผลประกอบการประจำเดือน',
     period: '{month} · 매출 집계 기준일 / ข้อมูลยอดขาย ณ วันที่ {asOf}',
     gen: '생성일 / สร้างวันที่ {date}',
@@ -7408,6 +7471,11 @@ var EXEC_TXT = {
   en: {
     langMix: 'Korean+Thai', printBtn: 'Print / Save PDF', closeBtn: 'Close',
     dash: '— (not entered)',
+    modeMonth: 'By month', modeRange: 'Custom range', monthLabel: 'Month', startLabel: 'Start date', endLabel: 'End date', applyBtn: 'View',
+    loadingMsg: 'Loading report…', loadErrorMsg: 'Could not load the report.', retryBtn: 'Retry',
+    rangeInvalid: 'The start date must be on or before the end date. Please choose the dates again.', rangeMissing: 'Please choose both a start date and an end date.',
+    emptyTitle: 'No sales or expense data for the selected period', emptySub: 'Choose another month or change the date range and view again.',
+    periodRange: '{range} · sales as of {asOf}',
     docTitle: 'Monthly Closing Report (Executive Monthly P&L)',
     period: '{month} · sales as of {asOf}',
     gen: 'Generated {date}',
@@ -7460,6 +7528,11 @@ var EXEC_TXT = {
   my: {
     langMix: 'ကိုရီးယား+ထိုင်း', printBtn: 'ပရင့်ထုတ် / PDF သိမ်း', closeBtn: 'ပိတ်ရန်',
     dash: '— (မထည့်ရသေး)',
+    modeMonth: 'လ ရွေးရန်', modeRange: 'ရက်စွဲ အပိုင်းအခြား', monthLabel: 'လ', startLabel: 'စတင်ရက်', endLabel: 'ပြီးဆုံးရက်', applyBtn: 'ကြည့်ရန်',
+    loadingMsg: 'အစီရင်ခံစာ ဖွင့်နေသည်…', loadErrorMsg: 'အစီရင်ခံစာကို ဖွင့်၍မရပါ', retryBtn: 'ထပ်ကြိုးစားရန်',
+    rangeInvalid: 'စတင်ရက်သည် ပြီးဆုံးရက်ထက် မနောက်ကျရပါ။ ရက်စွဲကို ပြန်ရွေးပါ။', rangeMissing: 'စတင်ရက်နှင့် ပြီးဆုံးရက်ကို နှစ်ခုလုံး ရွေးပါ။',
+    emptyTitle: 'ရွေးထားသော ကာလအတွက် ရောင်းရငွေ·အသုံးစရိတ် ဒေတာ မရှိပါ', emptySub: 'အခြားလ ရွေးပါ သို့မဟုတ် ရက်စွဲအပိုင်းအခြားကို ပြောင်းပြီး ပြန်ကြည့်ပါ။',
+    periodRange: '{range} · ရောင်းရငွေ အခြေခံရက် {asOf}',
     docTitle: 'လစဉ်ပိတ်သိမ်း စီမံခန့်ခွဲမှု အစီရင်ခံစာ (Executive Monthly P&L)',
     period: '{month} · ရောင်းရငွေ အခြေခံရက် {asOf}',
     gen: 'ဖန်တီးသည့်ရက် {date}',
@@ -7595,13 +7668,81 @@ function classifyExpenseMonth(inv, reportMonth) {
   }
   return current();
 }
-function buildExecModel() {
-  var s = state.summary || {};
+/* ---------------- v7.22: 기간 선택(월/사용자 지정 기간) · 보고서 오버레이 상태 ---------------- */
+function execState() {
+  var ex = state.report.exec;
+  if (!ex || typeof ex !== 'object') ex = state.report.exec = { open: false, lang: '' };
+  if (!ex.filter || typeof ex.filter !== 'object') ex.filter = { mode: 'month', month: '', startDate: '', endDate: '' };
+  if (typeof ex.detailOpen === 'undefined') ex.detailOpen = false;
+  if (typeof ex.loading === 'undefined') ex.loading = false;
+  if (typeof ex.error === 'undefined') ex.error = '';
+  if (typeof ex.rangeError === 'undefined') ex.rangeError = '';
+  if (!Array.isArray(ex.availableMonths)) ex.availableMonths = [];
+  return ex;
+}
+function execMonthOptionList(ex) {
+  var out = [];
+  var arr = (ex && Array.isArray(ex.availableMonths)) ? ex.availableMonths : [];
+  if (!arr.length && state.summary && Array.isArray(state.summary.availableMonths)) arr = state.summary.availableMonths;
+  arr.forEach(function (m) { var v = String(m == null ? '' : m).slice(0, 7); if (/^\d{4}-\d{2}$/.test(v) && out.indexOf(v) < 0) out.push(v); });
+  var cur = todayBangkok().slice(0, 7);
+  if (out.indexOf(cur) < 0) out.push(cur);
+  var sm = String((state.summary && state.summary.month) || '').slice(0, 7);
+  if (/^\d{4}-\d{2}$/.test(sm) && out.indexOf(sm) < 0) out.push(sm);
+  var sel = ex && ex.filter && String(ex.filter.month || '').slice(0, 7);
+  if (sel && /^\d{4}-\d{2}$/.test(sel) && out.indexOf(sel) < 0) out.push(sel);
+  out.sort();
+  out.reverse();
+  return out;
+}
+function execDefaultFilter() {
+  var sm = String((state.summary && state.summary.month) || '').slice(0, 7);
+  if (/^\d{4}-\d{2}$/.test(sm)) return { mode: 'month', month: sm, startDate: '', endDate: '' };
+  var list = execMonthOptionList(null);
+  return { mode: 'month', month: list.length ? list[0] : todayBangkok().slice(0, 7), startDate: '', endDate: '' };
+}
+function execMonthBounds(ym) {
+  var y = Number(String(ym).slice(0, 4)), m = Number(String(ym).slice(5, 7));
+  if (!(y && m)) return { start: '', end: '' };
+  var last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { start: ym + '-01', end: ym + '-' + (last < 10 ? '0' : '') + last };
+}
+function execServerFiltered() {
+  var ex = state.report.exec;
+  return !!(ex && ex.data && ex.data.filter && ex.data.filter.mode);
+}
+function execInvoiceInPeriod(x, f) {
+  if (!x || !f) return true;
+  var d = String(x.date == null ? '' : x.date).slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return false;
+  if (f.mode === 'month') return d.slice(0, 7) === f.month;
+  if (f.mode === 'range') return d >= f.startDate && d <= f.endDate;
+  return true;
+}
+function execModelSource(ex) {
+  ex = ex || state.report.exec || {};
+  if (ex.data && ex.data.kpi) return ex.data;
+  if (!ex.open) return state.summary || null;
+  if (ex.error) return null;
+  // 서버 응답 전이라도 기본 월(요약의 최신 월)과 같은 달이면 지금 가진 요약으로 즉시 내용 표시(빈 화면 방지)
+  var s = state.summary;
+  if (!s || !s.kpi) return null;
+  var f = ex.filter || {};
+  var sm = String(s.month || '').slice(0, 7);
+  if ((f.mode || 'month') === 'month' && f.month && sm && f.month === sm) return s;
+  return null;
+}
+function buildExecModel(summaryOverride) {
+  var ex = (state.report.exec && typeof state.report.exec === 'object') ? state.report.exec : {};
+  var s = (summaryOverride && summaryOverride.kpi) ? summaryOverride : (execModelSource(ex) || {});
   var k = s.kpi || null;
   var fx0 = execNumOrNull(s.fx);
   var fx = (fx0 != null && fx0 > 0) ? fx0 : APPROVAL_FX;
   var rawList = state.invoice.list || [];
   var invs = rawList.filter(function (x) { return x && !x.amountsHidden && execNumOrNull(x.total) != null; });
+  // v7.22: 서버가 기간 필터를 적용해 응답한 경우(s.filter)에는 인보이스도 같은 기간(월/날짜 범위)만 사용
+  var activeFilter = (s.filter && s.filter.mode) ? s.filter : (execServerFiltered() ? (ex.filter || null) : null);
+  if (activeFilter) invs = invs.filter(function (x) { return execInvoiceInPeriod(x, activeFilter); });
   var hasInv = invs.length > 0;
   var totalSales = k ? execNumOrNull(k.totalSales) : null;
   var totalExpense = k ? execNumOrNull(k.totalExpense) : null;
@@ -7611,12 +7752,25 @@ function buildExecModel() {
   //        월 목표(설정 시트 B5 = monthlyTarget) 기준으로 표시한다. (예: 12/30 기준 860,000 → 월 목표 900,000 · 940,966.80/900,000 = 104.6%)
   var monthTarget721 = k ? execNumOrNull(k.monthlyTarget) : null;
   var useMonthTarget721 = (monthTarget721 != null && monthTarget721 > 0);
-  var target = useMonthTarget721 ? monthTarget721 : (k ? execNumOrNull(k.cumTarget) : null);
-  var ach = useMonthTarget721 ? (k ? execNumOrNull(k.monthProgress) : null) : (k ? execNumOrNull(k.achievement) : null);
+  // v7.22: 기간(reportTargetMode='range') 보기는 그 기간의 일별 목표 합(rangeTarget) 기준
+  var targetMode = String(s.reportTargetMode || (k && k.reportTargetMode) || '');
+  var target, ach;
+  if (targetMode === 'range') {
+    var rt722 = k ? execNumOrNull(k.rangeTarget) : null;
+    target = (rt722 != null) ? rt722 : monthTarget721;
+    ach = (k && execNumOrNull(k.rangeProgress) != null) ? execNumOrNull(k.rangeProgress) : (k ? execNumOrNull(k.monthProgress) : null);
+    if (!(target != null && target > 0)) { target = k ? execNumOrNull(k.cumTarget) : null; ach = k ? execNumOrNull(k.achievement) : null; }
+  } else {
+    target = useMonthTarget721 ? monthTarget721 : (k ? execNumOrNull(k.cumTarget) : null);
+    ach = useMonthTarget721 ? (k ? execNumOrNull(k.monthProgress) : null) : (k ? execNumOrNull(k.achievement) : null);
+  }
   if (ach == null && totalSales != null && target != null && target > 0) ach = totalSales / target;
   // v7.15(#21) — 보고서 기준월 (summary.month → asOf → 방콕 오늘)
-  var reportMonth = String(s.month || '').slice(0, 7);
+  // v7.22: 사용자 지정 기간은 시작일이 속한 달을 기준월로 사용
+  var reportMonth = (s.filter && s.filter.mode === 'range') ? String(s.filter.startDate || s.month || '').slice(0, 7) : String(s.month || '').slice(0, 7);
   if (!/^\d{4}-\d{2}$/.test(reportMonth)) reportMonth = /^\d{4}-\d{2}/.test(String(s.asOf || '')) ? String(s.asOf).slice(0, 7) : todayBangkok().slice(0, 7);
+  var periodLabel722 = (s.filter && s.filter.label) ? String(s.filter.label) : String(s.month || '');
+  var isEmpty722 = (s.hasData === false);
   var catMap = {}, cats = [], invTotal = 0, curTotal = 0, carryTotal = 0, curCount = 0, carryCount = 0;
   var reviewAmt = 0, reviewCount = 0, dupAmt = 0, dupCount = 0, unpaidAmt = 0, unpaidCount = 0;
   for (var i = 0; i < invs.length; i++) {
@@ -7658,6 +7812,7 @@ function buildExecModel() {
   var curNetProfit = (hasInv && totalSales != null) ? Math.round((totalSales - curTotal) * 100) / 100 : null;
   return {
     s: s, k: k, fx: fx, month: s.month || '', asOf: s.asOf || '', store: s.store || '', reportMonth: reportMonth,
+    periodLabel: periodLabel722, filterMode: (s.filter && s.filter.mode) || '', isEmpty: isEmpty722, targetMode: targetMode,
     hasInv: hasInv, invoiceCount: invs.length,
     totalSales: totalSales, totalExpense: totalExpense, netProfit: netProfit, curNetProfit: curNetProfit,
     curTotal: hasInv ? curTotal : null, carryTotal: hasInv ? carryTotal : null, curCount: curCount, carryCount: carryCount,
@@ -7722,14 +7877,24 @@ function buildExecReportHtml(lang, D, m) {
   function amt(v) { return v == null ? dash : thb(v); }
   function krwOf(v) { return v == null ? dash : krw(Math.round(v * fx)); }
   var h = '';
+  var periodTxt722 = m.periodLabel || m.month || '';
   var metaLines = [
-    execFill(D.period, { month: m.month || dash, asOf: m.asOf || dash }),
+    execFill(D.period, { month: periodTxt722 || dash, asOf: m.asOf || dash }),
     execFill(D.gen, { date: todayBangkok() }),
     execFill(D.fx, { fx: String(fx) })
   ];
   h += '<div class="ex-head"><div><div class="ex-company">' + esc(m.store || 'Elder Burger Thonglor') + '</div>' +
     '<div class="ex-title" id="execDocTitle">' + esc(D.docTitle) + '</div></div>' +
     '<div class="ex-meta">' + metaLines.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div></div>';
+
+  // v7.22: 선택한 기간에 매출·지출 데이터가 없으면 빈 공간·NaN 대신 안내 문구
+  if (m.isEmpty) {
+    h += '<div class="exec-empty-period" id="execEmptyPeriod">' +
+      '<div class="ex-empty-t" id="execEmptyTitle">' + esc(D.emptyTitle) + '</div>' +
+      '<div class="ex-empty-s" id="execEmptySub">' + esc(D.emptySub) + '</div></div>' +
+      '<div class="ex-foot" id="execFoot">' + esc(D.foot) + '</div>';
+    return h;
+  }
 
   var salesSub;
   if (m.totalSales == null) salesSub = dash;
@@ -7864,8 +8029,64 @@ function buildExecReportHtml(lang, D, m) {
   h += '<div class="ex-foot" id="execFoot">' + esc(D.foot) + '</div>';
   return h;
 }
+function execStateHtml(lang, D, kind) {
+  if (kind === 'error') return '<div class="ex-state-doc err" id="execStateDoc">' + esc(D.loadErrorMsg) + '</div>';
+  return '<div class="ex-state-doc" id="execStateDoc">' + esc(D.loadingMsg) + '</div>';
+}
+function renderExecToolbar(lang, D, ex) {
+  var segs = document.querySelectorAll('#execLangSeg button');
+  for (var i = 0; i < segs.length; i++) {
+    var b = segs[i];
+    b.classList.toggle('active', b.getAttribute('data-exlang') === lang);
+    if (b.getAttribute('data-exlang') === 'mix') b.textContent = D.langMix;
+  }
+  if ($('execPrintBtn')) $('execPrintBtn').textContent = D.printBtn;
+  if ($('execCloseBtn')) $('execCloseBtn').textContent = D.closeBtn;
+  var f = ex.filter || {};
+  var mode = f.mode === 'range' ? 'range' : 'month';
+  var mbtns = document.querySelectorAll('#execModeSeg button');
+  for (var m = 0; m < mbtns.length; m++) {
+    var mb = mbtns[m];
+    var isRange = mb.getAttribute('data-exmode') === 'range';
+    mb.textContent = isRange ? D.modeRange : D.modeMonth;
+    mb.classList.toggle('active', mb.getAttribute('data-exmode') === mode);
+    mb.setAttribute('aria-pressed', mb.getAttribute('data-exmode') === mode ? 'true' : 'false');
+  }
+  var sel = $('execMonthSelect');
+  if (sel) {
+    var months = execMonthOptionList(ex);
+    var sig = months.join(',') + '|' + lang;
+    if (sel.getAttribute('data-sig') !== sig) {
+      var html = '';
+      for (var j = 0; j < months.length; j++) html += '<option value="' + esc(months[j]) + '">' + esc(months[j]) + '</option>';
+      sel.innerHTML = html;
+      sel.setAttribute('data-sig', sig);
+    }
+    var cur = (f.month && months.indexOf(String(f.month)) >= 0) ? String(f.month) : (months[0] || '');
+    sel.value = cur;
+    sel.setAttribute('aria-label', D.monthLabel);
+  }
+  if ($('execMonthRow')) $('execMonthRow').hidden = mode !== 'month';
+  if ($('execRangeRow')) $('execRangeRow').hidden = mode !== 'range';
+  if ($('execStartDate')) { $('execStartDate').setAttribute('aria-label', D.startLabel); if (f.startDate) $('execStartDate').value = f.startDate; }
+  if ($('execEndDate')) { $('execEndDate').setAttribute('aria-label', D.endLabel); if (f.endDate) $('execEndDate').value = f.endDate; }
+  if ($('execRangeApply')) $('execRangeApply').textContent = D.applyBtn;
+  var note = $('execPeriodNote'), noteTxt = $('execPeriodNoteTxt'), retry = $('execRetryBtn');
+  if (note && noteTxt && retry) {
+    var msg = '', showRetry = false, loading = false;
+    if (ex.rangeError === 'rangeInvalid') { msg = D.rangeInvalid; }
+    else if (ex.rangeError === 'rangeMissing') { msg = D.rangeMissing; }
+    else if (ex.loading) { msg = D.loadingMsg; loading = true; }
+    else if (ex.error) { msg = D.loadErrorMsg; showRetry = true; }
+    note.hidden = !msg;
+    note.className = 'exec-period-note' + (loading ? ' loading' : '');
+    noteTxt.textContent = msg;
+    retry.hidden = !showRetry;
+    retry.textContent = D.retryBtn;
+  }
+}
 function renderExecReport() {
-  var ex = state.report.exec || (state.report.exec = { open: false, lang: '' });
+  var ex = execState();
   var ov = $('execReportSheet');
   if (!ov) return;
   if (!ex.open) {
@@ -7877,29 +8098,102 @@ function renderExecReport() {
   if (lang !== 'ko' && lang !== 'th' && lang !== 'en' && lang !== 'my' && lang !== 'mix') lang = docLang();
   ex.lang = lang;
   var D = EXEC_TXT[lang] || EXEC_TXT.ko;
-  var segs = document.querySelectorAll('#execLangSeg button');
-  for (var i = 0; i < segs.length; i++) {
-    var b = segs[i];
-    b.classList.toggle('active', b.getAttribute('data-exlang') === lang);
-    if (b.getAttribute('data-exlang') === 'mix') b.textContent = D.langMix;
+  renderExecToolbar(lang, D, ex);
+  var docEl = $('execDoc');
+  if (docEl) {
+    var src = execModelSource(ex);
+    try {
+      if (src) docEl.innerHTML = buildExecReportHtml(lang, D, buildExecModel(src));
+      else if (ex.error) docEl.innerHTML = execStateHtml(lang, D, 'error');
+      else docEl.innerHTML = execStateHtml(lang, D, 'loading');
+    } catch (e) {
+      // v7.22: 데이터 모양이 달라도 빈 화면으로 두지 않는다 — 오류 문구 + 다시 시도 버튼
+      ex.error = 'RENDER';
+      docEl.innerHTML = execStateHtml(lang, D, 'error');
+      renderExecToolbar(lang, D, ex);
+    }
   }
-  $('execPrintBtn').textContent = D.printBtn;
-  $('execCloseBtn').textContent = D.closeBtn;
-  $('execDoc').innerHTML = buildExecReportHtml(lang, D, buildExecModel());
   ov.hidden = false;
   document.body.classList.add('exec-report-open');
+}
+function fetchExecReport() {
+  var ex = execState();
+  if (!ex.open) return;
+  var f = ex.filter || {};
+  if (!state.auth.token || IS_DEMO) { ex.loading = false; ex.error = ''; renderExecReport(); return; }
+  var reqId = (ex.reqId || 0) + 1;
+  ex.reqId = reqId;
+  ex.loading = true;
+  ex.rangeError = '';
+  ex.error = '';
+  ex.data = null;
+  renderExecReport();
+  var filterArg = { mode: (f.mode === 'range') ? 'range' : 'month' };
+  if (f.mode === 'range') { filterArg.startDate = f.startDate; filterArg.endDate = f.endDate; }
+  else filterArg.month = f.month;
+  Bridge.getSummary(state.auth.token, filterArg).then(function (res) {
+    var cur = state.report.exec;
+    if (!cur || !cur.open || cur.reqId !== reqId) return;
+    cur.loading = false;
+    if (res && res.ok && res.filter) {
+      cur.data = res;
+      if (Array.isArray(res.availableMonths) && res.availableMonths.length) cur.availableMonths = res.availableMonths;
+      cur.error = '';
+      renderExecReport();
+    } else if (res && res.ok) {
+      // 구버전 서버(필터 미지원): 기본 월이면 지금 있는 요약으로 폴백, 다른 기간이면 오류 안내
+      cur.data = null;
+      var sm = String((state.summary && state.summary.month) || '').slice(0, 7);
+      var isDefaultMonth = (filterArg.mode === 'month' && filterArg.month === sm);
+      cur.error = isDefaultMonth ? '' : 'UNSUPPORTED';
+      renderExecReport();
+    } else if (res && (res.error === 'INVALID_SESSION' || res.error === 'NO_SESSION')) {
+      handleSessionExpired();
+    } else {
+      cur.error = 'FETCH';
+      cur.data = null;
+      renderExecReport();
+    }
+  }, function () {
+    var cur = state.report.exec;
+    if (!cur || !cur.open || cur.reqId !== reqId) return;
+    cur.loading = false;
+    cur.data = null;
+    cur.error = 'NETWORK';
+    renderExecReport();
+  });
 }
 function openExecReport() {
   var staff = state.auth.staff;
   if (!staff || !(isOwner() || can('report'))) return;
-  state.report.exec = { open: true, lang: docLang() };
-  if (!(state.invoice.list || []).length && state.auth.token) loadInvoices();
-  renderExecReport();
-  var ov = $('execReportSheet');
-  if (ov) ov.scrollTop = 0;
+  var prev = state.report.exec || {};
+  var flt = execDefaultFilter();
+  state.report.exec = {
+    open: true, lang: docLang(), detailOpen: false, filter: flt, data: null, loading: true, error: '', rangeError: '',
+    availableMonths: (prev && Array.isArray(prev.availableMonths)) ? prev.availableMonths.slice() : [],
+    reqId: (prev.reqId || 0) + 1
+  };
+  try {
+    if (!(state.invoice.list || []).length && state.auth.token) loadInvoices();
+    renderExecReport();
+    var ov = $('execReportSheet');
+    if (ov) ov.scrollTop = 0;
+  } catch (e) {
+    // v7.22: 여는 과정에서 무슨 일이 있어도 시트는 화면에 보이게 둔다(무반응·빈 화면 금지)
+    var ov2 = $('execReportSheet');
+    if (ov2) ov2.hidden = false;
+    document.body.classList.add('exec-report-open');
+    if ($('execDoc')) $('execDoc').innerHTML = execStateHtml(docLang(), EXEC_TXT[docLang()] || EXEC_TXT.ko, 'error');
+  }
+  fetchExecReport();
 }
 function closeExecReport() {
-  state.report.exec = { open: false, lang: '' };
+  var ex = state.report.exec;
+  if (ex && typeof ex === 'object') {
+    ex.open = false; ex.lang = ''; ex.loading = false; ex.error = ''; ex.rangeError = ''; ex.data = null; ex.reqId = (ex.reqId || 0) + 1;
+  } else {
+    state.report.exec = { open: false, lang: '' };
+  }
   var ov = $('execReportSheet');
   if (ov) ov.hidden = true;
   document.body.classList.remove('exec-report-open');
@@ -7908,6 +8202,50 @@ function setExecReportLang(lang) {
   if (!state.report.exec || !state.report.exec.open) return;
   state.report.exec.lang = (lang === 'th' || lang === 'en' || lang === 'my' || lang === 'mix') ? lang : 'ko';
   renderExecReport();
+}
+/* v7.22: 기간 선택 — 월 선택 / 기간 지정 모드 전환 */
+function setExecMode(mode) {
+  var ex = execState();
+  if (!ex.open) return;
+  var want = mode === 'range' ? 'range' : 'month';
+  var f = ex.filter || (ex.filter = { mode: 'month', month: '', startDate: '', endDate: '' });
+  ex.rangeError = '';
+  if (want === 'range') {
+    if (!f.startDate || !f.endDate) {
+      var m = f.month || execDefaultFilter().month;
+      var b = execMonthBounds(m);
+      var asOf = String((state.summary && state.summary.asOf) || '').slice(0, 10);
+      f.startDate = b.start;
+      f.endDate = (asOf && asOf >= b.start && asOf <= b.end) ? asOf : b.end;
+    }
+    f.mode = 'range';
+    renderExecReport();
+    return;
+  }
+  if (!f.month) f.month = (f.startDate ? String(f.startDate).slice(0, 7) : execDefaultFilter().month);
+  f.mode = 'month';
+  fetchExecReport();
+}
+function applyExecMonth(ym) {
+  var ex = execState();
+  if (!ex.open) return;
+  var v = String(ym || '').slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(v)) return;
+  ex.filter = { mode: 'month', month: v, startDate: '', endDate: '' };
+  ex.rangeError = '';
+  fetchExecReport();
+}
+function applyExecRange() {
+  var ex = execState();
+  if (!ex.open) return;
+  var sd = String(($('execStartDate') && $('execStartDate').value) || '').trim();
+  var ed = String(($('execEndDate') && $('execEndDate').value) || '').trim();
+  function okDate(d) { return /^\d{4}-\d{2}-\d{2}$/.test(d); }
+  if (!okDate(sd) || !okDate(ed)) { ex.rangeError = 'rangeMissing'; renderExecReport(); return; }
+  if (sd > ed) { ex.rangeError = 'rangeInvalid'; renderExecReport(); return; }
+  ex.filter = { mode: 'range', month: sd.slice(0, 7), startDate: sd, endDate: ed };
+  ex.rangeError = '';
+  fetchExecReport();
 }
 /* v7.16(#22): 6열 상세 표 접힘 토글 (기본 접힘, 언어 전환에도 상태 유지) */
 function setExecDetailOpen(open) {
@@ -10022,6 +10360,25 @@ function bindEvents() {
     if (!b) return;
     setExecReportLang(b.getAttribute('data-exlang'));
   });
+  // v7.22: 경영 보고서 기간 선택(월/기간) 바
+  $('execModeSeg').addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('button[data-exmode]') : null;
+    if (!b) return;
+    setExecMode(b.getAttribute('data-exmode'));
+  });
+  $('execMonthSelect').addEventListener('change', function () { applyExecMonth(this.value); });
+  $('execRangeApply').addEventListener('click', applyExecRange);
+  $('execStartDate').addEventListener('change', function () {
+    var ex = execState();
+    if (ex.open) { ex.filter.startDate = this.value || ''; ex.rangeError = ''; }
+  });
+  $('execEndDate').addEventListener('change', function () {
+    var ex = execState();
+    if (ex.open) { ex.filter.endDate = this.value || ''; ex.rangeError = ''; }
+  });
+  $('execRetryBtn').addEventListener('click', function () { fetchExecReport(); });
+  $('execStartDate').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); applyExecRange(); } });
+  $('execEndDate').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); applyExecRange(); } });
   $('vendorFolders').addEventListener('click', function (ev) {
     var btn = ev.target.closest ? ev.target.closest('.vendor-folder') : null;
     if (!btn) return;
