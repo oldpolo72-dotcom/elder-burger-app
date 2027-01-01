@@ -986,6 +986,15 @@ body.img-lightbox-open{overflow:hidden}
 .ex-bep-vs.under{color:#8A2B12; background:#FBEDE7}
 .ex-notes-warn{font-size:8px; font-weight:600; color:#5A6877; line-height:1.4; margin-top:4px}
 .ex-notes-foot{font-size:7.2px; color:#5A6877; line-height:1.42; margin-top:5px; border-top:1px solid #D8DEE6; padding-top:4px}
+/* v7.24 — ② 진짜 이번달 성적표(영수증형 계산) · ③ 단일 BEP 큰 숫자 + 산출 근거 한 줄 */
+.ex-nblock.score{border-color:#C3D0DE; border-left:3px solid #1E3A5F; background:#F6F9FC}
+.ex-nblock.score .ex-nbh-t{color:#1B365D}
+.ex-ndiv{height:0; border-top:1.6px solid #8FA6BC; margin:5px 0 1px}
+.ex-nrow.profitrow .ex-nr-v{font-size:11.2px}
+.ex-nrow.profitrow .ex-nr-k{font-size:9.2px; font-weight:800}
+.ex-bep-big{font-size:21px; font-weight:900; color:#123A22; text-align:center; letter-spacing:-0.3px; line-height:1.15; margin:5px 0 3px; font-variant-numeric:tabular-nums}
+.ex-bep-basis{font-size:7.6px; font-weight:600; color:#2F5A41; line-height:1.42; text-align:center; padding:3px 6px; border-radius:6px; background:#E6F1E9; word-break:break-word}
+.ex-notes-mix .ex-bep-basis{text-align:left}
 @media (max-width:430px){
   .ex-nr-k{font-size:8.1px}
   .ex-nr-v{font-size:8.5px}
@@ -994,6 +1003,8 @@ body.img-lightbox-open{overflow:hidden}
   .ex-tbl.ex-tbl-bep th{font-size:7.1px}
   .ex-tbl-bep th,.ex-tbl-bep td{padding:2px 3px}
   .ex-bep-vs{font-size:7.5px}
+  .ex-bep-big{font-size:20px}
+  .ex-bep-basis{font-size:7.2px}
 }
 /* ---------- v7.4: 월간 마감 경영 보고서 A4 print (body.exec-report-open 일 때만) ---------- */
 @media print{
@@ -1035,6 +1046,9 @@ body.img-lightbox-open{overflow:hidden}
   body.exec-report-open .ex-tbl.ex-tbl-bep{font-size:8.6px}
   body.exec-report-open .ex-bep-vs{font-size:8.3px}
   body.exec-report-open .ex-notes-foot{font-size:7.4px}
+  body.exec-report-open .ex-bep-big{font-size:23px}
+  body.exec-report-open .ex-bep-basis{font-size:8px}
+  body.exec-report-open .ex-nrow.profitrow .ex-nr-v{font-size:12px}
 }
 /* ---------- v7.8: 수지출 → 지출 내역 대분류별 분리 보기 ---------- */
 .exp-detail-card{padding:0; overflow:hidden}
@@ -7424,7 +7438,7 @@ var EXEC_TXT = {
     chkNoInv: '인보이스 목록이 없어 절감 포인트를 산출하지 못했습니다 — 확인 전.',
     noInvTable: '인보이스 목록 없음 — 확인 전',
     foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 인보이스 날짜가 기준월 이전이거나 비고에 전월 거래일·전월분·미납·후결제가 명시된 건으로 자동 분류합니다.',
-    ntTitle: '비고 · 미납금 · 정상 운영 기준 & BEP',
+    ntTitle: '비고 · 미납금 · 진짜 이번달 성적표 & BEP',
     ntSrc: '기준: 시트 설정 (값만 바꾸면 자동 반영)',
     ntArrTitle: '① 총 미납금 현황',
     ntArrSub: '당월 손익과 분리 — 참고',
@@ -7466,7 +7480,35 @@ var EXEC_TXT = {
     ntUnder: '부족 {v}',
     ntNoProfit: '※ 기간 보기에서는 월 고정비 차감·BEP 비교를 생략합니다 (월 보기에서 확인).',
     ntNoData: '※ 이 기간에는 매출·지출 데이터가 없어 정상 운영 기준 예상 손익을 표시하지 않습니다.',
-    ntFoot: '※ 미납금은 당월 손익에 넣지 않은 참고 금액입니다. 급여는 지출 통합에 이미 반영된 금액이라 손익에서 다시 빼지 않습니다. 모든 값은 시트 설정에서 바꿀 수 있습니다.'
+    nsTitle: '② 진짜 이번달 성적표',
+    nsSub: '이번 달에 실제로 쓴 돈만 — 지난달 이월분 제외',
+    nsSales: '이번 달 매출',
+    nsExpense: '− 시트 당월분 지출',
+    nsPayPart: '급여 {v}',
+    nsUnpaidPart: '미결제 {n}건 {v} 이미 포함',
+    nsUnpaidNone: '미결제 없음',
+    nsCarryExcluded: '이월분 {v} 제외',
+    nsFixed: '− 당월 미반영 고정비 (급여 제외)',
+    nsFixedWithPay: '− 당월 미반영 고정비 (미반영 급여 포함)',
+    nsFixRent: '월세 실송금 {v}',
+    nsFixTax: '세무·기장료 {v}',
+    nsFixUtil: '전기·수도 {v}',
+    nsFixPay: '급여 {v}',
+    nsFixedNone: '미반영 고정비 없음',
+    nsDelivery: '− 배달 수수료 (추정 · 시트 미반영)',
+    nsGrabPart: 'Grab {r}% ({v})',
+    nsLineManPart: 'LINE MAN {r}% ({v})',
+    nsTrueExpense: '진짜 이번달 총지출',
+    nsVsSales: '매출 대비 {p}',
+    nsTrueProfit: '진짜 이번달 손익',
+    nsProfitPct: '매출 대비 {p}',
+    nsCarryFoot: '※ 이월분 {v} — 지난 달 밀린 정산이라 이번 달 성적표에서 뺐습니다.',
+    nsNoData: '※ 이 기간에는 매출·지출 데이터가 없어 성적표를 표시하지 않습니다.',
+    nsRangeSkip: '※ 기간 보기에서는 월 성적표를 표시하지 않습니다 (월 선택에서 확인).',
+    nbTitle: '③ 월 매출 BEP (손익분기점)',
+    nbBasisActual: '산출 근거: 월 고정비 {f}(급여·월세·세무·전기수도) ÷ 실측 공헌이익률 {m}% (변동비·배달수수료 {v}% 제외)',
+    nbBasisConfig: '산출 근거: 월 고정비 {f}(급여·월세·세무·전기수도) ÷ 설정 공헌이익률 {m}%',
+    ntFoot: '※ 미납금은 당월 손익에 넣지 않은 참고 금액입니다. 배달 수수료는 일일 매출의 Grab·LINE MAN × 설정 수수료율 추정치입니다. 모든 값은 시트 설정에서 바꿀 수 있습니다.'
   },
   th: {
     langMix: 'ไทย+เกาหลี', printBtn: 'พิมพ์ / บันทึก PDF', closeBtn: 'ปิด',
@@ -7524,7 +7566,7 @@ var EXEC_TXT = {
     chkNoInv: 'ยังไม่มีรายการใบเสร็จ จึงยังคำนวณจุดประหยัดไม่ได้ — รอตรวจสอบ',
     noInvTable: 'ยังไม่มีรายการใบเสร็จ — รอตรวจสอบ',
     foot: 'รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมา (รายการก่อนเดือนนี้ · ของเดือนก่อน · ซื้อเชื่อชำระภายหลัง) แยกอัตโนมัติตามวันที่และหมายเหตุ',
-    ntTitle: 'หมายเหตุ · ยอดค้างชำระ · เกณฑ์ดำเนินงานปกติ & BEP',
+    ntTitle: 'หมายเหตุ · ยอดค้างชำระ · ผลงานจริงเดือนนี้ & BEP',
     ntSrc: 'ที่มา: ชีตตั้งค่า (แก้ค่าแล้วมีผลอัตโนมัติ)',
     ntArrTitle: '① ยอดค้างชำระรวม',
     ntArrSub: 'แยกจากกำไร/ขาดทุนของงวดนี้ — อ้างอิง',
@@ -7566,7 +7608,35 @@ var EXEC_TXT = {
     ntUnder: 'ขาด {v}',
     ntNoProfit: '※ มุมมองช่วงวันที่จะข้ามการหักต้นทุนคงที่รายเดือนและการเทียบ BEP (ดูในมุมมองรายเดือน)',
     ntNoData: '※ งวดนี้ไม่มีข้อมูลรายได้และรายจ่าย จึงไม่แสดงกำไรตามเกณฑ์ดำเนินงานปกติ',
-    ntFoot: '※ ยอดค้างชำระเป็นข้อมูลอ้างอิงที่ไม่ได้รวมในกำไร/ขาดทุนนี้ · เงินเดือนอยู่ในค่าใช้จ่ายแล้วจึงไม่หักซ้ำ · แก้ไขค่าได้ที่ชีตตั้งค่า'
+    nsTitle: '② ผลงานจริงเดือนนี้',
+    nsSub: 'เฉพาะเงินที่ใช้จริงเดือนนี้ — ไม่รวมยอดยกมาจากเดือนก่อน',
+    nsSales: 'ยอดขายเดือนนี้',
+    nsExpense: '− รายจ่ายตามชีต (เฉพาะเดือนนี้)',
+    nsPayPart: 'เงินเดือน {v}',
+    nsUnpaidPart: 'ค้างชำระ {n} รายการ {v} รวมอยู่แล้ว',
+    nsUnpaidNone: 'ไม่มียอดค้างชำระ',
+    nsCarryExcluded: 'ไม่รวมยอดยกมา {v}',
+    nsFixed: '− ต้นทุนคงที่เดือนนี้ที่ยังไม่บันทึก (ไม่รวมเงินเดือน)',
+    nsFixedWithPay: '− ต้นทุนคงที่เดือนนี้ที่ยังไม่บันทึก (รวมเงินเดือนที่ยังไม่บันทึก)',
+    nsFixRent: 'ค่าเช่าสุทธิ {v}',
+    nsFixTax: 'ค่าทำบัญชี·ภาษี {v}',
+    nsFixUtil: 'ค่าไฟ·ค่าน้ำ {v}',
+    nsFixPay: 'เงินเดือน {v}',
+    nsFixedNone: 'ไม่มีต้นทุนคงที่ที่ยังไม่บันทึก',
+    nsDelivery: '− ค่าคอมมิชชันแอปส่งอาหาร (ประมาณ · ยังไม่ในชีต)',
+    nsGrabPart: 'Grab {r}% ({v})',
+    nsLineManPart: 'LINE MAN {r}% ({v})',
+    nsTrueExpense: 'รายจ่ายจริงเดือนนี้',
+    nsVsSales: 'เทียบยอดขาย {p}',
+    nsTrueProfit: 'กำไร/ขาดทุนจริงเดือนนี้',
+    nsProfitPct: 'เทียบยอดขาย {p}',
+    nsCarryFoot: '※ ยอดยกมา {v} เป็นการชำระของเดือนก่อน จึงไม่นำมาใส่ในผลงานเดือนนี้',
+    nsNoData: '※ งวดนี้ไม่มีข้อมูลรายได้และรายจ่าย จึงไม่แสดงผลงานจริงเดือนนี้',
+    nsRangeSkip: '※ มุมมองช่วงวันจะไม่แสดงผลงานรายเดือน (ดูในมุมมองรายเดือน)',
+    nbTitle: '③ BEP ยอดขายต่อเดือน (จุดคุ้มทุน)',
+    nbBasisActual: 'ที่มา: ต้นทุนคงที่/เดือน {f} (เงินเดือน·ค่าเช่า·บัญชี·ค่าไฟ) ÷ อัตรากำไรส่วนเกินจริง {m}% (หักต้นทุนผันแปร·ค่าคอมมิชชัน {v}%)',
+    nbBasisConfig: 'ที่มา: ต้นทุนคงที่/เดือน {f} (เงินเดือน·ค่าเช่า·บัญชี·ค่าไฟ) ÷ อัตรากำไรส่วนเกินตั้งค่า {m}%',
+    ntFoot: '※ ยอดค้างชำระเป็นข้อมูลอ้างอิงที่ไม่ได้รวมในกำไร/ขาดทุนนี้ · ค่าคอมมิชชันแอปส่งอาหารเป็นค่าประมาณจากยอดขาย Grab·LINE MAN × อัตราในชีตตั้งค่า · แก้ไขค่าได้ที่ชีตตั้งค่า'
   },
   mix: {
     langMix: '혼용(한·태) / ไทย+เกาหลี', printBtn: '인쇄 / PDF 저장 · พิมพ์ / บันทึก PDF', closeBtn: '닫기 / ปิด',
@@ -7624,7 +7694,7 @@ var EXEC_TXT = {
     chkNoInv: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
     noInvTable: '인보이스 목록 없음 / ยังไม่มีรายการใบเสร็จ — 확인 전 / รอตรวจสอบ',
     foot: '본 보고서는 시트에 등록된 매출·지출 기준 자동 집계이며, 미반영 외상/임대료·마감 전 매출은 제외될 수 있습니다. 이월분은 날짜·비고 기준 자동 분류. / รายงานนี้อ้างอิงข้อมูลรายได้และรายจ่ายที่บันทึกในชีตและสรุปอัตโนมัติ · อาจไม่รวมเครดิต/ค่าเช่าที่ยังไม่บันทึกหรือยอดขายก่อนปิดยอด · รายการยกมาแยกอัตโนมัติตามวันที่และหมายเหตุ',
-    ntTitle: '비고 · 미납금 · 정상 운영 기준 & BEP / หมายเหตุ · ยอดค้างชำระ · เกณฑ์ดำเนินงานปกติ & BEP',
+    ntTitle: '비고 · 미납금 · 진짜 이번달 성적표 & BEP / หมายเหตุ · ยอดค้างชำระ · ผลงานจริงเดือนนี้ & BEP',
     ntSrc: '기준: 시트 설정 (값만 바꾸면 자동 반영) / ที่มา: ชีตตั้งค่า (แก้ค่าแล้วมีผลอัตโนมัติ)',
     ntArrTitle: '① 총 미납금 현황 / ① ยอดค้างชำระรวม',
     ntArrSub: '당월 손익과 분리 — 참고 / แยกจากกำไร/ขาดทุนของงวดนี้ — อ้างอิง',
@@ -7666,7 +7736,35 @@ var EXEC_TXT = {
     ntUnder: '부족 {v} / ขาด {v}',
     ntNoProfit: '※ 기간 보기에서는 월 고정비 차감·BEP 비교를 생략합니다 (월 보기에서 확인). / ※ มุมมองช่วงวันที่จะข้ามการหักต้นทุนคงที่รายเดือนและการเทียบ BEP (ดูในมุมมองรายเดือน)',
     ntNoData: '※ 이 기간에는 매출·지출 데이터가 없어 정상 운영 기준 예상 손익을 표시하지 않습니다. / ※ งวดนี้ไม่มีข้อมูลรายได้และรายจ่าย จึงไม่แสดงกำไรตามเกณฑ์ดำเนินงานปกติ',
-    ntFoot: '※ 미납금은 당월 손익에 넣지 않은 참고 금액입니다. 급여는 지출 통합에 이미 반영된 금액이라 손익에서 다시 빼지 않습니다. 모든 값은 시트 설정에서 바꿀 수 있습니다. / ※ ยอดค้างชำระเป็นข้อมูลอ้างอิงที่ไม่ได้รวมในกำไร/ขาดทุนนี้ · เงินเดือนอยู่ในค่าใช้จ่ายแล้วจึงไม่หักซ้ำ · แก้ไขค่าได้ที่ชีตตั้งค่า'
+    nsTitle: '② 진짜 이번달 성적표 / ② ผลงานจริงเดือนนี้',
+    nsSub: '이번 달에 실제로 쓴 돈만 — 지난달 이월분 제외 / เฉพาะเงินที่ใช้จริงเดือนนี้ — ไม่รวมยอดยกมาจากเดือนก่อน',
+    nsSales: '이번 달 매출 / ยอดขายเดือนนี้',
+    nsExpense: '− 시트 당월분 지출 / − รายจ่ายตามชีต (เฉพาะเดือนนี้)',
+    nsPayPart: '급여 {v} / เงินเดือน {v}',
+    nsUnpaidPart: '미결제 {n}건 {v} 이미 포함 / ค้างชำระ {n} รายการ {v} รวมอยู่แล้ว',
+    nsUnpaidNone: '미결제 없음 / ไม่มียอดค้างชำระ',
+    nsCarryExcluded: '이월분 {v} 제외 / ไม่รวมยอดยกมา {v}',
+    nsFixed: '− 당월 미반영 고정비 (급여 제외) / − ต้นทุนคงที่เดือนนี้ที่ยังไม่บันทึก (ไม่รวมเงินเดือน)',
+    nsFixedWithPay: '− 당월 미반영 고정비 (미반영 급여 포함) / − ต้นทุนคงที่เดือนนี้ที่ยังไม่บันทึก (รวมเงินเดือนที่ยังไม่บันทึก)',
+    nsFixRent: '월세 실송금 {v} / ค่าเช่าสุทธิ {v}',
+    nsFixTax: '세무·기장료 {v} / ค่าทำบัญชี·ภาษี {v}',
+    nsFixUtil: '전기·수도 {v} / ค่าไฟ·ค่าน้ำ {v}',
+    nsFixPay: '급여 {v} / เงินเดือน {v}',
+    nsFixedNone: '미반영 고정비 없음 / ไม่มีต้นทุนคงที่ที่ยังไม่บันทึก',
+    nsDelivery: '− 배달 수수료 (추정 · 시트 미반영) / − ค่าคอมมิชชันแอปส่งอาหาร (ประมาณ · ยังไม่ในชีต)',
+    nsGrabPart: 'Grab {r}% ({v}) / Grab {r}% ({v})',
+    nsLineManPart: 'LINE MAN {r}% ({v}) / LINE MAN {r}% ({v})',
+    nsTrueExpense: '진짜 이번달 총지출 / รายจ่ายจริงเดือนนี้',
+    nsVsSales: '매출 대비 {p} / เทียบยอดขาย {p}',
+    nsTrueProfit: '진짜 이번달 손익 / กำไร/ขาดทุนจริงเดือนนี้',
+    nsProfitPct: '매출 대비 {p} / เทียบยอดขาย {p}',
+    nsCarryFoot: '※ 이월분 {v} — 지난 달 밀린 정산이라 이번 달 성적표에서 뺐습니다. / ※ ยอดยกมา {v} เป็นการชำระของเดือนก่อน จึงไม่นำมาใส่ในผลงานเดือนนี้',
+    nsNoData: '※ 이 기간에는 매출·지출 데이터가 없어 성적표를 표시하지 않습니다. / ※ งวดนี้ไม่มีข้อมูลรายได้และรายจ่าย จึงไม่แสดงผลงานจริงเดือนนี้',
+    nsRangeSkip: '※ 기간 보기에서는 월 성적표를 표시하지 않습니다 (월 선택에서 확인). / ※ มุมมองช่วงวันจะไม่แสดงผลงานรายเดือน (ดูในมุมมองรายเดือน)',
+    nbTitle: '③ 월 매출 BEP (손익분기점) / ③ BEP ยอดขายต่อเดือน (จุดคุ้มทุน)',
+    nbBasisActual: '산출 근거: 월 고정비 {f}(급여·월세·세무·전기수도) ÷ 실측 공헌이익률 {m}% (변동비·배달수수료 {v}% 제외) / ที่มา: ต้นทุนคงที่/เดือน {f} (เงินเดือน·ค่าเช่า·บัญชี·ค่าไฟ) ÷ อัตรากำไรส่วนเกินจริง {m}% (หักต้นทุนผันแปร·ค่าคอมมิชชัน {v}%)',
+    nbBasisConfig: '산출 근거: 월 고정비 {f}(급여·월세·세무·전기수도) ÷ 설정 공헌이익률 {m}% / ที่มา: ต้นทุนคงที่/เดือน {f} (เงินเดือน·ค่าเช่า·บัญชี·ค่าไฟ) ÷ อัตรากำไรส่วนเกินตั้งค่า {m}%',
+    ntFoot: '※ 미납금은 당월 손익에 넣지 않은 참고 금액입니다. 배달 수수료는 일일 매출의 Grab·LINE MAN × 설정 수수료율 추정치입니다. 모든 값은 시트 설정에서 바꿀 수 있습니다. / ※ ยอดค้างชำระเป็นข้อมูลอ้างอิงที่ไม่ได้รวมในกำไร/ขาดทุนนี้ · ค่าคอมมิชชันแอปส่งอาหารเป็นค่าประมาณจากยอดขาย Grab·LINE MAN × อัตราในชีตตั้งค่า · แก้ไขค่าได้ที่ชีตตั้งค่า'
   },
   en: {
     langMix: 'Korean+Thai', printBtn: 'Print / Save PDF', closeBtn: 'Close',
@@ -7724,7 +7822,7 @@ var EXEC_TXT = {
     chkNoInv: 'No invoice list — cannot compute savings points yet (pending check).',
     noInvTable: 'No invoice list — pending check',
     foot: 'This report is auto-calculated from sales and expenses recorded in the sheet; unbilled credit/rent and sales before closing may be excluded. Carryover items (prior-period · previous-month · unpaid or later-paid credit) are classified automatically from the date and memo.',
-    ntTitle: 'Notes · arrears · normal-operation basis & BEP',
+    ntTitle: 'Notes · arrears · true monthly scorecard & BEP',
     ntSrc: 'Source: Settings sheet (edit values → applied automatically)',
     ntArrTitle: '① Total arrears',
     ntArrSub: 'separate from this period P&L — reference',
@@ -7766,7 +7864,35 @@ var EXEC_TXT = {
     ntUnder: 'short by {v}',
     ntNoProfit: '※ Range view skips the monthly fixed-cost deduction and the BEP comparison (see month view).',
     ntNoData: '※ No sales or expenses in this period — normal-operation profit is not shown.',
-    ntFoot: '※ Arrears are reference amounts not included in this P&L. Payroll is already inside expenses, so it is not deducted again. All values can be edited in the Settings sheet.'
+    nsTitle: '② True scorecard this month',
+    nsSub: 'only money actually spent this month — prior-month carryover excluded',
+    nsSales: 'Sales this month',
+    nsExpense: '− Sheet expenses, this month only',
+    nsPayPart: 'payroll {v}',
+    nsUnpaidPart: '{n} unpaid {v} already included',
+    nsUnpaidNone: 'no unpaid items',
+    nsCarryExcluded: 'carryover {v} excluded',
+    nsFixed: '− Unlogged fixed costs this month (payroll excluded)',
+    nsFixedWithPay: '− Unlogged fixed costs this month (unlogged payroll included)',
+    nsFixRent: 'rent net {v}',
+    nsFixTax: 'tax & bookkeeping {v}',
+    nsFixUtil: 'utilities {v}',
+    nsFixPay: 'payroll {v}',
+    nsFixedNone: 'no unlogged fixed costs',
+    nsDelivery: '− Delivery app fees (estimated · not in sheet)',
+    nsGrabPart: 'Grab {r}% ({v})',
+    nsLineManPart: 'LINE MAN {r}% ({v})',
+    nsTrueExpense: 'True total expense this month',
+    nsVsSales: '{p} of sales',
+    nsTrueProfit: 'True profit this month',
+    nsProfitPct: '{p} of sales',
+    nsCarryFoot: '※ Carryover {v} is last month’s overdue settlement, so it is excluded from this month’s scorecard.',
+    nsNoData: '※ No sales or expenses in this period — scorecard is not shown.',
+    nsRangeSkip: '※ Range view skips the monthly scorecard (see month view).',
+    nbTitle: '③ Monthly BEP (break-even sales)',
+    nbBasisActual: 'Basis: monthly fixed {f} (payroll·rent·tax·utilities) ÷ actual contribution margin {m}% (variable costs·delivery fees {v}% excluded)',
+    nbBasisConfig: 'Basis: monthly fixed {f} (payroll·rent·tax·utilities) ÷ configured contribution margin {m}%',
+    ntFoot: '※ Arrears are reference amounts not included in this P&L. Delivery fees are estimates from Grab·LINE MAN sales × the rate in the Settings sheet. All values can be edited in the Settings sheet.'
   },
   my: {
     langMix: 'ကိုရီးယား+ထိုင်း', printBtn: 'ပရင့်ထုတ် / PDF သိမ်း', closeBtn: 'ပိတ်ရန်',
@@ -7824,7 +7950,7 @@ var EXEC_TXT = {
     chkNoInv: 'ဘေလ်စာရင်း မရှိသဖြင့် ချွေတာနိုင်သည့်အချက်များကို တွက်၍မရပါ — စစ်ဆေးရန်ကျန်သေး။',
     noInvTable: 'ဘေလ်စာရင်း မရှိ — စစ်ဆေးရန်ကျန်သေး',
     foot: 'ဤအစီရင်ခံစာသည် စာရင်းသို့ ထည့်သွင်းထားသော ရောင်းရငွေ·အသုံးစရိတ်များအပေါ် အလိုအလျောက် တွက်ချက်ထားခြင်းဖြစ်ပြီး မမှတ်တမ်းတင်ရသေးသော အကြွေး/ငှားရမ်းခ နှင့် ပိတ်သိမ်းမတိုင်မီ ရောင်းရငွေများ မပါဝင်နိုင်ပါ။ ယခင်လမှ ကျန်ခဲ့သော ပစ္စည်းများကို ရက်စွဲနှင့် မှတ်ချက်များအရ အလိုအလျောက် ခွဲခြားထားပါသည်။',
-    ntTitle: 'မှတ်ချက် · မပေးရသေးသော ငွေများ · ပုံမှန်လည်ပတ်မှု အခြေခံ & BEP',
+    ntTitle: 'မှတ်ချက် · မပေးရသေးသော ငွေများ · ယခုလ အမှန်စာရင်း & BEP',
     ntSrc: 'အခြေခံ: ဆက်တင် စာရင်း (တန်ဖိုးပြင်လျှင် အလိုအလျောက် ပြင်)',
     ntArrTitle: '① မပေးရသေးသော စုစုပေါင်း',
     ntArrSub: 'ဤကာလ အမြတ်အစွန်းနှင့် ခွဲထားသည် — ကိုးကားရန်',
@@ -7866,7 +7992,35 @@ var EXEC_TXT = {
     ntUnder: 'လိုသည် {v}',
     ntNoProfit: '※ ရက်စွဲအပိုင်းအခြား ကြည့်ရှုမှုတွင် လစဉ်ပုံသေကုန်ကျစရိတ် နုတ်ခြင်းနှင့် BEP နှိုင်းယှဉ်ခြင်းကို ချန်ထားသည် (လကြည့်ရှုမှုတွင် ကြည့်ပါ)။',
     ntNoData: '※ ဤကာလတွင် ရောင်းရငွေ·အသုံးစရိတ် ဒေတာ မရှိသဖြင့် ပုံမှန်လည်ပတ်မှု အခြေခံ အမြတ်အစွန်းကို မပြပါ။',
-    ntFoot: '※ မပေးရသေးသော ငွေများသည် ဤအမြတ်အစွန်းတွင် မပါဝင်သော ကိုးကားငွေများဖြစ်သည်။ လစာသည် အသုံးစရိတ်ထဲ ထည့်ပြီးသားဖြစ်၍ ထပ်မနုတ်ပါ။ တန်ဖိုးများကို ဆက်တင် စာရင်းတွင် ပြင်နိုင်သည်။'
+    nsTitle: '② ယခုလ အမှန်စာရင်း',
+    nsSub: 'ယခုလ အမှန်သုံးခဲ့သော ငွေသာ — ယခင်လ ကျန်ခဲ့ငွေ မပါ',
+    nsSales: 'ယခုလ ရောင်းရငွေ',
+    nsExpense: '− စာရင်းအရ ယခုလ အသုံးစရိတ်',
+    nsPayPart: 'လစာ {v}',
+    nsUnpaidPart: 'မပေးရသေး {n} ခု {v} ပါဝင်ပြီး',
+    nsUnpaidNone: 'မပေးရသေး မရှိ',
+    nsCarryExcluded: 'ကျန်ခဲ့ငွေ {v} မပါ',
+    nsFixed: '− ယခုလ မထည့်ရသေးသော ပုံသေကုန်ကျစရိတ် (လစာ မပါ)',
+    nsFixedWithPay: '− ယခုလ မထည့်ရသေးသော ပုံသေကုန်ကျစရိတ် (မထည့်ရသေးသော လစာ ပါ)',
+    nsFixRent: 'ငှားရမ်းခ အနှုတ် {v}',
+    nsFixTax: 'အခွန်·စာရင်းကိုင် {v}',
+    nsFixUtil: 'မီးရေ {v}',
+    nsFixPay: 'လစာ {v}',
+    nsFixedNone: 'မထည့်ရသေးသော ပုံသေကုန်ကျစရိတ် မရှိ',
+    nsDelivery: '− ပို့ဆောင်ရေး ဝန်ဆောင်ခလွှဲ (ခန့်မှန်း · စာရင်းမပါ)',
+    nsGrabPart: 'Grab {r}% ({v})',
+    nsLineManPart: 'LINE MAN {r}% ({v})',
+    nsTrueExpense: 'ယခုလ အမှန် စုစုပေါင်းအသုံးစရိတ်',
+    nsVsSales: 'ရောင်းရငွေ၏ {p}',
+    nsTrueProfit: 'ယခုလ အမှန် အမြတ်/အရှုံး',
+    nsProfitPct: 'ရောင်းရငွေ၏ {p}',
+    nsCarryFoot: '※ ကျန်ခဲ့ငွေ {v} သည် ယခင်လ ၏ ကျန်ငွေဖြစ်သဖြင့် ယခုလ အမှန်စာရင်းမှ နုတ်ထားသည်။',
+    nsNoData: '※ ဤကာလတွင် ရောင်းရငွေ·အသုံးစရိတ် ဒေတာ မရှိသဖြင့် အမှန်စာရင်းကို မပြပါ။',
+    nsRangeSkip: '※ ရက်စွဲအပိုင်းအခြား ကြည့်ရှုမှုတွင် လစဉ် အမှန်စာရင်းကို မပြပါ (လကြည့်ရှုမှုတွင် ကြည့်ပါ)။',
+    nbTitle: '③ လစဉ် ရောင်းရငွေ BEP (ရှေ့အမြတ်အစွန်းမှတ်)',
+    nbBasisActual: 'တွက်နည်း: လစဉ် ပုံသေကုန်ကျစရိတ် {f} (လစာ·ငှားရမ်းခ·အခွန်·မီးရေ) ÷ အမှန်တွက်ချက်ထားသော အမြတ်အစွန်းနှုန်း {m}% (ကုန်ပစ္စည်းကုန်ကျစရိတ်·ပို့ဆောင်ခ {v}% နုတ်ပြီး)',
+    nbBasisConfig: 'တွက်နည်း: လစဉ် ပုံသေကုန်ကျစရိတ် {f} (လစာ·ငှားရမ်းခ·အခွန်·မီးရေ) ÷ သတ်မှတ်ထားသော အမြတ်အစွန်းနှုန်း {m}%',
+    ntFoot: '※ မပေးရသေးသော ငွေများသည် ဤအမြတ်အစွန်းတွင် မပါဝင်သော ကိုးကားငွေများဖြစ်သည်။ ပို့ဆောင်ရေး ဝန်ဆောင်ခကို Grab·LINE MAN ရောင်းရငွေ × ဆက်တင်စာရင်းရှိ နှုန်းဖြင့် ခန့်မှန်းထားသည်။ တန်ဖိုးများကို ဆက်တင် စာရင်းတွင် ပြင်နိုင်သည်။'
   }
 };
 function execFill(tpl, map) { return apFill(tpl, map); }
@@ -8213,72 +8367,82 @@ function buildExecNotesHtml(lang, D, m) {
        '<div class="ex-nr-r"><span class="ex-nr-v" id="execArrTotalV">' + esc(th(arr.totalGross)) + '</span></div></div>';
   h += '</div>';
 
-  /* ② 당월 정상 고정비 발생분 + 이번 달 지출 반영 상태 (급여 이중 계산 금지) */
-  function stOf(logged, accrual) {
-    var l = num(logged) || 0, a = num(accrual) || 0;
-    if (l <= 0.004) return { cls: 'warn', txt: execFill(D.ntStUnlogged, { v: th(a) }) };
-    if (a <= 0.004) return { cls: 'ok', txt: D.ntStLogged };
-    return { cls: 'warn', txt: execFill(D.ntStPartial, { l: th(l), u: th(a) }) };
-  }
-  var stRent = stOf(lg.rent, ac.rent), stTax = stOf(lg.tax, ac.tax), stPay = stOf(lg.payroll, ac.payroll), stUtil = stOf(lg.utilities, ac.utilities);
-  if ((num(lg.utilities) || 0) <= 0.004) stUtil = { cls: 'ref', txt: D.ntStRef };   // 전기·수도는 참고치
-  h += '<div class="ex-nblock fixed" id="execFixedBlock">' +
-       '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntFixTitle) + '</span><span class="ex-nbh-sub">' + esc(D.ntFixSub) + '</span></div>' +
-       '<div class="ex-nrow" id="execFixRent"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntRent) + '</span>' +
-         '<span class="ex-nr-note">' + esc(execFill(D.ntRentGross, { v: th(cfg.rentGross) })) + '</span>' +
-         '<span class="ex-nr-note ex-nst ' + stRent.cls + '" id="execFixRentSt">' + esc(stRent.txt) + '</span></div>' +
-         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(cfg.rentNet)) + '</span></div></div>' +
-       '<div class="ex-nrow" id="execFixTax"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntTax) + '</span>' +
-         '<span class="ex-nr-note ex-nst ' + stTax.cls + '" id="execFixTaxSt">' + esc(stTax.txt) + '</span></div>' +
-         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(cfg.taxMonthly)) + '</span></div></div>' +
-       '<div class="ex-nrow" id="execFixPayroll"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntPayroll) + '</span>' +
-         '<span class="ex-nr-note ex-nst ' + stPay.cls + '" id="execFixPayrollSt">' + esc(stPay.txt) + '</span></div>' +
-         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(fixed.payroll)) + '</span></div></div>' +
-       '<div class="ex-nrow" id="execFixUtil"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntUtil) + '</span>' +
-         '<span class="ex-nr-note ex-nst ' + stUtil.cls + '" id="execFixUtilSt">' + esc(stUtil.txt) + '</span></div>' +
-         '<div class="ex-nr-r"><span class="ex-nr-v">' + esc(th(cfg.utilitiesMonthly)) + '</span></div></div>' +
-       '</div>';
-
-  /* ③ 정상 운영 기준 예상 손익 (월 보기 + 데이터 있을 때만) */
-  if (prof.applicable) {
-    var pBase = num(prof.base) || 0, pNo = num(prof.noUtil), pWith = num(prof.withUtil);
-    var accrSum = Math.round(((pBase - (pNo == null ? pBase : pNo)) + Number.EPSILON) * 100) / 100;
-    h += '<div class="ex-nblock profit" id="execProfitBlock">' +
-         '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntPxTitle) + '</span></div>' +
-         '<div class="ex-nrow" id="execNormBaseRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntBase) + '</span></div>' +
-           '<div class="ex-nr-r"><span class="ex-nr-v' + (pBase < 0 ? ' neg' : '') + '" id="execNormBase">' + esc(execSignedThb(pBase)) + '</span></div></div>' +
-         '<div class="ex-nrow" id="execNormMinusRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(execFill(D.ntMinus, { rent: th(ac.rent), tax: th(ac.tax) })) + '</span>' +
-           ((num(ac.payroll) || 0) > 0.004 ? '<span class="ex-nr-note">' + esc(D.ntPayroll + ' — ' + execFill(D.ntStUnlogged, { v: th(ac.payroll) })) + '</span>' : '') + '</div>' +
-           '<div class="ex-nr-r"><span class="ex-nr-v' + (accrSum > 0 ? ' neg' : '') + '" id="execNormMinus">' + esc(execSignedThb(-accrSum)) + '</span></div></div>' +
-         '<div class="ex-nrow sum" id="execNormProfitRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.ntProfitNoUtil) + '</span>' +
-           '<span class="ex-nr-note">' + esc(execKrwApprox(pNo, fx)) + '</span></div>' +
-           '<div class="ex-nr-r"><span class="ex-nr-v ' + ((num(pNo) || 0) < 0 ? 'neg' : 'pos') + '" id="execNormProfitNoUtil">' + esc(execSignedThb(pNo)) + '</span></div></div>' +
-         '<div class="ex-nrow" id="execNormProfitWithUtilRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(execFill(D.ntProfitUtil, { v: th(ac.utilities) })) + '</span></div>' +
-           '<div class="ex-nr-r"><span class="ex-nr-v ' + ((num(pWith) || 0) < 0 ? 'neg' : 'pos') + '" id="execNormProfitWithUtil">' + esc(execSignedThb(pWith)) + '</span></div></div>' +
-         '</div>';
+  /* ② 진짜 이번달 성적표 (v7.24) — 시트 당월분 지출만 + 당월 미반영 고정비 + 배달 수수료 → 진짜 총지출·손익 */
+  var curExp = num(no.currentMonthExpense) || 0;
+  var carryExp = num(no.carryoverExpense) || 0;
+  var fUn = no.fixedUnlogged || {};
+  var del = no.deliveryFee || {};
+  var unpCur = no.unpaidInCurrentMonth || {};
+  var payInCur = num(no.payrollInCurrentMonth) || 0;
+  var scoreOk = (no.trueExpense != null && no.deliveryFee != null && no.fixedUnlogged != null);
+  var sSales = (m.totalSales != null) ? num(m.totalSales) : null;
+  var canScore = full && hasData && sSales != null && scoreOk;
+  h += '<div class="ex-nblock score" id="execScoreBlock">' +
+       '<div class="ex-nbh"><span class="ex-nbh-t" id="execScoreTitle">' + esc(D.nsTitle) + '</span><span class="ex-nbh-sub" id="execScoreSub">' + esc(D.nsSub) + '</span></div>';
+  if (!canScore) {
+    h += '<div class="ex-notes-warn" id="execScoreSkipped">' + esc(hasData ? D.nsRangeSkip : D.nsNoData) + '</div></div>';
   } else {
-    h += '<div class="ex-nblock profit" id="execProfitBlock">' +
-         '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntPxTitle) + '</span></div>' +
-         '<div class="ex-notes-warn" id="execNormProfitSkipped">' + esc(hasData ? D.ntNoProfit : D.ntNoData) + '</div></div>';
+    var minusTxt = function (v) { var n = num(v) || 0; return (n > 0 ? '-' : '') + th(n); };
+    h += '<div class="ex-nrow" id="execScoreSalesRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.nsSales) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v" id="execScoreSales">' + esc(th(sSales)) + '</span></div></div>';
+
+    var expNoteParts = [];
+    if (payInCur > 0.004) expNoteParts.push(execFill(D.nsPayPart, { v: th(payInCur) }));
+    if ((num(unpCur.count) || 0) > 0) expNoteParts.push(execFill(D.nsUnpaidPart, { n: String(unpCur.count), v: th(unpCur.amount) }));
+    else expNoteParts.push(D.nsUnpaidNone);
+    var expNote = expNoteParts.join(' · ') + ' (' + execFill(D.nsCarryExcluded, { v: th(carryExp) }) + ')';
+    h += '<div class="ex-nrow" id="execScoreExpenseRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.nsExpense) + '</span>' +
+         '<span class="ex-nr-note" id="execScoreExpenseNote">' + esc(expNote) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v" id="execScoreExpense">' + esc(minusTxt(curExp)) + '</span></div></div>';
+
+    var fixParts = [];
+    if ((num(fUn.rent) || 0) > 0.004) fixParts.push(execFill(D.nsFixRent, { v: th(fUn.rent) }));
+    if ((num(fUn.tax) || 0) > 0.004) fixParts.push(execFill(D.nsFixTax, { v: th(fUn.tax) }));
+    if ((num(fUn.utilities) || 0) > 0.004) fixParts.push(execFill(D.nsFixUtil, { v: th(fUn.utilities) }));
+    var fixPay = num(fUn.payroll) || 0;
+    if (fixPay > 0.004) fixParts.push(execFill(D.nsFixPay, { v: th(fixPay) }));
+    var fixTotal = (num(fUn.total) != null) ? num(fUn.total) : (num(fUn.exPayroll) || 0);
+    h += '<div class="ex-nrow" id="execScoreFixedRow"><div class="ex-nr-l"><span class="ex-nr-k" id="execScoreFixedLabel">' + esc(fixPay > 0.004 ? D.nsFixedWithPay : D.nsFixed) + '</span>' +
+         '<span class="ex-nr-note" id="execScoreFixedNote">' + esc(fixParts.length ? fixParts.join(' + ') : D.nsFixedNone) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v" id="execScoreFixed">' + esc(minusTxt(fixTotal)) + '</span></div></div>';
+
+    var rateTxt724 = function (r) { return (Math.round((Number(r) || 0) * 1000) / 10).toFixed(1); };
+    var delNote = execFill(D.nsGrabPart, { r: rateTxt724(del.grabRate), v: th(del.grabFee) }) + ' + ' +
+                  execFill(D.nsLineManPart, { r: rateTxt724(del.lineManRate), v: th(del.lineManFee) });
+    h += '<div class="ex-nrow" id="execScoreDeliveryRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.nsDelivery) + '</span>' +
+         '<span class="ex-nr-note" id="execScoreDeliveryNote">' + esc(delNote) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v" id="execScoreDelivery">' + esc(minusTxt(del.total)) + '</span></div></div>';
+
+    var trueExp = num(no.trueExpense), trueProfit = num(no.trueProfit);
+    h += '<div class="ex-ndiv" id="execScoreDivider"></div>';
+    h += '<div class="ex-nrow sum" id="execScoreTotalRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.nsTrueExpense) + '</span>' +
+         '<span class="ex-nr-note" id="execScoreTotalRatio">' + esc(execFill(D.nsVsSales, { p: pct(no.trueExpenseRatio) })) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v" id="execScoreTotal">' + esc(th(trueExp)) + '</span></div></div>';
+    var pPos = (trueProfit || 0) >= 0;
+    h += '<div class="ex-nrow sum profitrow" id="execScoreProfitRow"><div class="ex-nr-l"><span class="ex-nr-k">' + esc(D.nsTrueProfit) + '</span>' +
+         '<span class="ex-nr-note" id="execScoreProfitPct">' + esc(execFill(D.nsProfitPct, { p: signedPct(no.trueProfitMargin) })) + '</span></div>' +
+         '<div class="ex-nr-r"><span class="ex-nr-v ' + (pPos ? 'pos' : 'neg') + '" id="execScoreProfit">' + esc(execSignedThb(trueProfit)) + '</span></div></div>';
+    h += '<div class="ex-notes-warn" id="execScoreCarryNote">' + esc(execFill(D.nsCarryFoot, { v: th(carryExp) })) + '</div>';
+    h += '</div>';
   }
 
-  /* ④ 월 매출 BEP (손익분기점) */
-  var b1 = num(bep.noUtil), b2 = num(bep.withUtil), b3 = num(bep.grossWithUtil);
-  var marginPct = Math.round((num(bep.margin) || 0) * 100);
+  /* ③ 월 매출 BEP (손익분기점) — 숫자 하나 + 산출 근거 한 줄 (v7.24) */
+  var bep724 = no.bep || {};
+  var bepVal = num(bep724.value), bepFixed = num(bep724.fixed), cmR = num(bep724.cmRatio), vrR = num(bep724.varRatio);
+  var one1 = function (x) { return (Number(x || 0) * 100).toFixed(1); };
   h += '<div class="ex-nblock bep" id="execBepBlock">' +
-       '<div class="ex-nbh"><span class="ex-nbh-t">' + esc(D.ntBepTitle) + '</span><span class="ex-nbh-sub" id="execBepSub">' + esc(execFill(D.ntBepSub, { m: String(marginPct) })) + '</span></div>' +
-       '<table class="ex-tbl ex-tbl-bep" id="execBepTable"><colgroup><col style="width:52%"><col style="width:24%"><col style="width:24%"></colgroup>' +
-       '<thead><tr><th>' + esc(D.ntBepCol1) + '</th><th style="text-align:right">' + esc(D.ntBepCol2) + '</th><th style="text-align:right">' + esc(D.ntBepCol3) + '</th></tr></thead><tbody>' +
-       '<tr data-bep="noUtil"><td class="cat">' + esc(D.ntBepRow1) + '</td><td class="num">' + esc(num(fixed.noUtil) == null ? dash : fmt2(fixed.noUtil)) + '</td><td class="num bepv" id="execBepNoUtil">' + esc(b1 == null ? dash : ('฿' + fmt0(b1))) + '</td></tr>' +
-       '<tr data-bep="withUtil"><td class="cat">' + esc(D.ntBepRow2) + '</td><td class="num">' + esc(num(fixed.withUtil) == null ? dash : fmt2(fixed.withUtil)) + '</td><td class="num bepv" id="execBepWithUtil">' + esc(b2 == null ? dash : ('฿' + fmt0(b2))) + '</td></tr>' +
-       '<tr data-bep="grossWithUtil"><td class="cat">' + esc(D.ntBepRow3) + '</td><td class="num">' + esc(num(fixed.grossWithUtil) == null ? dash : fmt2(fixed.grossWithUtil)) + '</td><td class="num bepv" id="execBepGrossWithUtil">' + esc(b3 == null ? dash : ('฿' + fmt0(b3))) + '</td></tr>' +
-       '</tbody></table>';
-  if (full && hasData && m.totalSales != null && b2 > 0) {
-    var ratio = m.totalSales / b2, diff = Math.round((m.totalSales - b2) * 100) / 100;
-    var vsTxt = execFill(D.ntVs, { sales: '฿' + fmt2(m.totalSales), bep: '฿' + fmt0(b2), p: pct(ratio), d: execFill(diff >= 0 ? D.ntOver : D.ntUnder, { v: '฿' + fmt0(Math.abs(diff)) }) });
-    h += '<div class="ex-bep-vs' + (diff < 0 ? ' under' : '') + '" id="execBepVs">' + esc(vsTxt) + '</div>';
+       '<div class="ex-nbh"><span class="ex-nbh-t" id="execBepTitle">' + esc(D.nbTitle) + '</span></div>';
+  if (bepVal != null) {
+    var basisTxt = (bep724.basis === 'actual')
+      ? execFill(D.nbBasisActual, { f: '฿' + fmt0(bepFixed), m: one1(cmR), v: one1(vrR) })
+      : execFill(D.nbBasisConfig, { f: '฿' + fmt0(bepFixed), m: one1(cmR) });
+    h += '<div class="ex-bep-big" id="execBepValue">' + esc('฿' + fmt0(bepVal)) + '</div>' +
+         '<div class="ex-bep-basis" id="execBepBasis">' + esc(basisTxt) + '</div>';
+  } else {
+    h += '<div class="ex-notes-warn" id="execBepBasis">' + esc(dash) + '</div>';
   }
   h += '</div>';
+
   h += '<div class="ex-notes-foot" id="execNotesFoot">' + esc(D.ntFoot) + '</div>';
   h += '</div>';
   return h;
